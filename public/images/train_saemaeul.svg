@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="floorShadow" cx="52%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#1E293B" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="redBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF4757"/>
+      <stop offset="22%" stop-color="#E11D38"/>
+      <stop offset="55%" stop-color="#C8102E"/>
+      <stop offset="88%" stop-color="#9B0B23"/>
+      <stop offset="100%" stop-color="#7A081B"/>
+    </linearGradient>
+    <linearGradient id="silverRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="40%" stop-color="#DCE4EE"/>
+      <stop offset="100%" stop-color="#A6B4C4"/>
+    </linearGradient>
+    <linearGradient id="silverLower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F1F5F9"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#8B98A8"/>
+    </linearGradient>
+    <linearGradient id="darkSkirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="cabGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="38%" stop-color="#28415D"/>
+      <stop offset="52%" stop-color="#6E99C2"/>
+      <stop offset="68%" stop-color="#1A2C40"/>
+      <stop offset="100%" stop-color="#0A101B"/>
+    </linearGradient>
+    <linearGradient id="winGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2D3E"/>
+      <stop offset="42%" stop-color="#3B5570"/>
+      <stop offset="100%" stop-color="#111A24"/>
+    </linearGradient>
+    <radialGradient id="headlightGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#DDF4FF"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="485" cy="418" rx="435" ry="26" fill="url(#floorShadow)"/>
+
+  <!-- Pantograph -->
+  <g stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="260" y="196" width="54" height="14" rx="4" fill="#64748B" stroke="none"/>
+    <polyline points="274,198 312,154 272,130"/>
+    <line x1="242" y1="130" x2="306" y2="130" stroke="#1E293B" stroke-width="6"/>
+    <line x1="252" y1="125" x2="296" y2="125" stroke="#F59E0B" stroke-width="3"/>
+  </g>
+
+  <!-- Rooftop AC Units -->
+  <rect x="112" y="196" width="118" height="16" rx="7" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="378" y="191" width="150" height="19" rx="8" fill="#CBD5E1" stroke="#94A3B8" stroke-width="2"/>
+
+  <!-- Wheels & Bogies -->
+  <g fill="#1E293B" stroke="#475569" stroke-width="2">
+    <rect x="82" y="378" width="136" height="24" rx="8"/>
+    <circle cx="115" cy="398" r="19" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="115" cy="398" r="8" fill="#94A3B8"/>
+    <circle cx="184" cy="398" r="19" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="184" cy="398" r="8" fill="#94A3B8"/>
+
+    <rect x="336" y="381" width="146" height="25" rx="8"/>
+    <circle cx="372" cy="401" r="20" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="372" cy="401" r="8" fill="#94A3B8"/>
+    <circle cx="446" cy="401" r="20" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="446" cy="401" r="8" fill="#94A3B8"/>
+
+    <rect x="628" y="383" width="152" height="25" rx="8"/>
+    <circle cx="666" cy="403" r="21" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="666" cy="403" r="9" fill="#94A3B8"/>
+    <circle cx="742" cy="403" r="21" fill="#0F172A" stroke="#64748B" stroke-width="3"/>
+    <circle cx="742" cy="403" r="9" fill="#94A3B8"/>
+  </g>
+
+  <!-- Main Rear Car + Lead Car Sleek Hull -->
+  <g>
+    <!-- Rear coupled car -->
+    <path d="M 38 228 Q 42 212 68 212 L 246 207 L 246 385 L 44 380 Q 38 378 38 368 Z" fill="url(#silverLower)" stroke="#94A3B8" stroke-width="2"/>
+    <path d="M 38 228 Q 42 212 68 212 L 246 207 L 246 250 L 38 256 Z" fill="url(#redBody)"/>
+    <rect x="44" y="254" width="198" height="58" rx="4" fill="#1E293B"/>
+    <path d="M 38 326 L 246 328 L 246 348 L 38 344 Z" fill="url(#redBody)"/>
+    <path d="M 38 360 L 246 364 L 246 386 L 44 380 Z" fill="url(#darkSkirt)"/>
+
+    <!-- Coupling bellows -->
+    <rect x="244" y="209" width="16" height="176" fill="#1E293B"/>
+    <line x1="252" y1="209" x2="252" y2="385" stroke="#475569" stroke-width="2"/>
+
+    <!-- Lead ITX-Saemaeul Car -->
+    <path d="M 260 206 L 732 197 C 788 197 826 226 862 276 C 892 318 914 344 912 369 C 910 388 892 396 860 398 L 260 389 Z" fill="url(#silverLower)" stroke="#8896A6" stroke-width="2"/>
+
+    <!-- Glossy Red Upper Roof & Aerodynamic Hood -->
+    <path d="M 260 206 L 732 197 C 780 197 816 218 846 256 L 732 250 L 260 250 Z" fill="url(#redBody)"/>
+    <path d="M 744 203 C 792 206 838 242 894 328 C 906 346 912 362 908 374 L 832 374 C 790 364 762 344 742 316 Z" fill="url(#redBody)"/>
+
+    <!-- Signature Black Side Window Band -->
+    <path d="M 260 250 L 764 246 L 800 310 L 260 312 Z" fill="#182230"/>
+
+    <!-- Red Dynamic Side Swoosh Stripe -->
+    <path d="M 260 326 L 774 326 C 804 326 838 342 890 360 L 908 368 L 892 378 L 260 352 Z" fill="url(#redBody)"/>
+
+    <!-- Dark Charcoal Lower Skirt -->
+    <path d="M 260 364 L 906 376 C 900 390 884 396 854 398 L 260 389 Z" fill="url(#darkSkirt)"/>
+
+    <!-- Specular Roof Highlight -->
+    <path d="M 274 214 L 728 205 C 765 205 790 218 806 232" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Passenger Windows (Rear + Lead) -->
+    <g fill="url(#winGlass)" stroke="#334155" stroke-width="2">
+      <rect x="64" y="262" width="44" height="40" rx="6"/>
+      <rect x="120" y="261" width="44" height="40" rx="6"/>
+      <rect x="176" y="260" width="44" height="40" rx="6"/>
+
+      <rect x="344" y="259" width="54" height="43" rx="7"/>
+      <rect x="410" y="258" width="54" height="43" rx="7"/>
+      <rect x="476" y="257" width="54" height="43" rx="7"/>
+      <rect x="542" y="257" width="54" height="43" rx="7"/>
+      <rect x="608" y="256" width="54" height="43" rx="7"/>
+    </g>
+
+    <!-- Passenger Entry Door -->
+    <g>
+      <rect x="278" y="246" width="46" height="122" rx="5" fill="#E2E8F0" stroke="#64748B" stroke-width="2.5"/>
+      <rect x="287" y="258" width="28" height="46" rx="5" fill="url(#winGlass)"/>
+      <rect x="278" y="325" width="46" height="22" fill="#C8102E"/>
+    </g>
+
+    <!-- Cab Side Window -->
+    <path d="M 684 256 L 748 255 L 774 298 L 684 300 Z" fill="url(#cabGlass)" stroke="#475569" stroke-width="2"/>
+
+    <!-- Aerodynamic Front Curved Windshield -->
+    <path d="M 754 212 C 794 212 826 234 868 296 L 804 300 C 782 260 766 232 754 212 Z" fill="url(#cabGlass)" stroke="#334155" stroke-width="2.5"/>
+    <!-- Wiper -->
+    <line x1="816" y1="296" x2="796" y2="246" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- LED Destination Display on Front Top -->
+    <rect x="772" y="220" width="44" height="13" rx="3" fill="#0B1220"/>
+    <text x="794" y="230" font-family="sans-serif" font-weight="800" font-size="9" fill="#FF6B6B" text-anchor="middle">ITX</text>
+
+    <!-- Bright LED Headlights -->
+    <ellipse cx="868" cy="340" rx="22" ry="12" fill="url(#headlightGlow)"/>
+    <path d="M 852 332 L 882 336 L 876 348 L 848 344 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+    <circle cx="864" cy="340" r="4" fill="#E0F2FE"/>
+    <circle cx="874" cy="342" r="3.5" fill="#E0F2FE"/>
+
+    <!-- Badge Text on Side -->
+    <text x="698" y="346" font-family="sans-serif" font-weight="900" font-size="14" fill="#FFFFFF" letter-spacing="0.5">ITX-새마을</text>
+  </g>
+</svg>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <title>신칸센 기찻길 글씨 놀이 · iPad PWA</title>
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0055B8" />
+
+  <!-- iOS Safari / iPadOS Standalone PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="기찻길 놀이" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Decorative Scenic Backdrop -->
+  <div class="scenery" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <svg class="fuji-bg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path d="M480,290 L675,78 Q720,42 765,78 L960,290 Z" fill="#8AB8E6" opacity="0.5" />
+      <path d="M632,124 L675,78 Q720,42 765,78 L808,124 Q770,110 745,126 Q720,108 695,126 Q665,112 632,124 Z" fill="#FFFFFF" opacity="0.9" />
+      <path d="M0,255 Q260,185 520,245 T1040,235 T1440,248 L1440,320 L0,320 Z" fill="#90D67E" opacity="0.65" />
+      <path d="M0,280 Q360,220 720,275 T1440,265 L1440,320 L0,320 Z" fill="#6EC25E" opacity="0.78" />
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-thumb">
+          <img id="headerTrainImg" src="./images/shinkansen_n700s.jpg" alt="선택한 기차" draggable="false" />
+        </div>
+        <div class="brand-text">
+          <h1>기찻길 글씨 놀이</h1>
+          <p id="headerTrainName">N700S 노조미</p>
+        </div>
+      </div>
+
+      <!-- Learning Category Tabs -->
+      <nav class="category-tabs" aria-label="학습 선택">
+        <button class="cat-btn active" data-category="numbers">
+          <span class="cat-icon">123</span>
+          <span>숫자</span>
+        </button>
+        <button class="cat-btn" data-category="hangul">
+          <span class="cat-icon">가</span>
+          <span>한글</span>
+        </button>
+        <button class="cat-btn" data-category="alphabet">
+          <span class="cat-icon">ABC</span>
+          <span>알파벳</span>
+        </button>
+      </nav>
+
+      <!-- Apple Pencil Palm Rejection Toggle (Default: Pencil Only) -->
+      <div class="input-mode-toggle" role="group" aria-label="입력 모드 선택">
+        <button id="btnInputPen" type="button" class="im-btn active" aria-pressed="true" title="애플 펜슬만 인식하고 손바닥 터치를 무시합니다">
+          ✏️ 펜슬 전용
+        </button>
+        <button id="btnInputAll" type="button" class="im-btn" aria-pressed="false" title="손가락, 애플 펜슬, 마우스 모두 사용합니다">
+          👆 손가락 겸용
+        </button>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="top-actions">
+        <button id="btnSpeak" class="icon-btn speak-btn" title="발음 다시 듣기" aria-label="발음 다시 듣기">
+          🔊<span>듣기</span>
+        </button>
+        <button id="btnDemo" class="icon-btn demo-btn" title="획순 시범 보기" aria-label="획순 시범 보기">
+          👀<span>시범</span>
+        </button>
+        <button id="btnReset" class="icon-btn reset-btn" title="다시 쓰기" aria-label="다시 쓰기">
+          🔄<span>다시</span>
+        </button>
+        <button id="btnVoice" class="icon-btn voice-btn" title="목소리 · 녹음" aria-label="목소리 · 녹음">
+          🎙️<span>목소리</span>
+        </button>
+        <button id="btnTimer" class="icon-btn timer-btn" title="놀이 타이머 설정" aria-label="타이머 설정">
+          ⏱️<span id="timerBadge">타이머</span>
+        </button>
+        <button id="btnMute" class="icon-btn mute-btn" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">
+          🔔
+        </button>
+      </div>
+    </header>
+
+    <!-- Visual Countdown Bar: Analog Pie-Clock + Animated Sand Hourglass -->
+    <div id="visualTimerBar" class="visual-timer-bar hidden" role="button" tabindex="0" title="타이머 설정 열기">
+      <div class="vt-left">
+        <div class="vt-clock-wrap" aria-hidden="true">
+          <svg id="vtClockSvg" viewBox="0 0 64 64" width="46" height="46">
+            <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3.5" />
+            <path id="vtClockSlice" d="" fill="#22B573" opacity="0.88" />
+            <g stroke="#64748B" stroke-width="2" stroke-linecap="round">
+              <line x1="32" y1="6" x2="32" y2="10" />
+              <line x1="58" y1="32" x2="54" y2="32" />
+              <line x1="32" y1="58" x2="32" y2="54" />
+              <line x1="6" y1="32" x2="10" y2="32" />
+            </g>
+            <line id="vtClockHand" x1="32" y1="32" x2="32" y2="11" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="32" cy="32" r="3.2" fill="#1E293B" />
+          </svg>
+        </div>
+
+        <div class="vt-hourglass-wrap" aria-hidden="true">
+          <svg id="vtHourglassSvg" viewBox="0 0 56 68" width="40" height="48">
+            <defs>
+              <clipPath id="hgTopClip">
+                <path d="M12,10 L44,10 L44,14 C44,24 33,31 28,34 C23,31 12,24 12,14 Z" />
+              </clipPath>
+              <clipPath id="hgBotClip">
+                <path d="M28,34 C33,37 44,44 44,54 L44,58 L12,58 L12,54 C12,44 23,37 28,34 Z" />
+              </clipPath>
+            </defs>
+            <path d="M11,10 L45,10 L45,14 C45,25 34,31 28,34 C34,37 45,43 45,54 L45,58 L11,58 L11,54 C11,43 22,37 28,34 C22,31 11,25 11,14 Z" fill="#FFFDF7" stroke="#94A3B8" stroke-width="2.5" />
+            <rect id="hgTopSand" x="10" y="10" width="36" height="24" fill="#F59E0B" clip-path="url(#hgTopClip)" />
+            <rect id="hgBotSand" x="10" y="58" width="36" height="0" fill="#F59E0B" clip-path="url(#hgBotClip)" />
+            <line id="hgStream" class="hg-stream" x1="28" y1="34" x2="28" y2="57" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="3 3" />
+            <rect x="7" y="5" width="42" height="6" rx="3" fill="#B45309" />
+            <rect x="7" y="57" width="42" height="6" rx="3" fill="#B45309" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="vt-center">
+        <div class="vt-label-row">
+          <span id="vtStatusText" class="vt-status-text">⏳ 기차 놀이 남은 시간</span>
+          <span id="vtTimeDigits" class="vt-time-digits">05:00</span>
+        </div>
+        <div class="vt-track-bar">
+          <div id="vtProgressFill" class="vt-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace-main">
+      <!-- Direct Main-Screen Train Picker -->
+      <aside class="train-dock" aria-label="기차 선택">
+        <div class="train-dock-header">
+          <span class="dock-title">🚂 기차 고르기</span>
+          <div class="train-group-tabs" role="tablist" aria-label="기차 종류">
+            <button class="tg-btn active" data-group="shinkansen" role="tab" aria-selected="true">신칸센</button>
+            <button class="tg-btn" data-group="korea" role="tab" aria-selected="false">KTX·기차</button>
+            <button class="tg-btn" data-group="subway" role="tab" aria-selected="false">지하철</button>
+          </div>
+        </div>
+        <div id="trainDockList" class="train-dock-list" role="listbox" aria-label="기차 목록"></div>
+      </aside>
+
+      <!-- Tracing Stage -->
+      <div class="stage-area">
+        <button id="btnPrev" class="side-nav-btn" aria-label="이전 문제">◀</button>
+
+        <section class="board-wrapper">
+          <div class="board-status-row">
+            <div class="char-badge">
+              <span id="currentCharBadge">1</span>
+              <small id="currentCharHint">하나, 일</small>
+            </div>
+            <div id="strokeSteps" class="stroke-steps" aria-label="획순 단계"></div>
+            <div class="auto-next-toggle" title="성공 후 자동으로 다음 문제로 넘어가기">
+              <label class="toggle-label">
+                <input type="checkbox" id="chkAutoNext" checked />
+                <span>자동 다음</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="canvas-frame" id="canvasFrame">
+            <canvas id="traceCanvas"></canvas>
+            <div id="inputModeChip" class="input-mode-chip pen-mode">✏️ 애플 펜슬 전용 (손바닥 무시 ON)</div>
+            <div id="guideToast" class="guide-toast">✏️ 애플 펜슬로 1번 역부터 따라가 보세요!</div>
+            <div id="victoryBanner" class="victory-banner hidden">
+              <span id="victoryBannerText">🚅 출발~! 기차가 달려가요!</span>
+            </div>
+          </div>
+        </section>
+
+        <button id="btnNext" class="side-nav-btn" aria-label="다음 문제">▶</button>
+      </div>
+    </main>
+
+    <!-- Bottom Quick Character Selector Strip -->
+    <footer class="picker-bar">
+      <div id="charPicker" class="char-picker" role="listbox" aria-label="글자 선택"></div>
+    </footer>
+  </div>
+
+  <!-- Celebration / Educational Reward Popup -->
+  <div id="rewardModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="reward-card">
+      <div class="reward-train-track">
+        <img id="rewardTrainImg" class="reward-train-img" src="./images/shinkansen_n700s.jpg" alt="달리는 기차" draggable="false" />
+        <div class="viaduct-rail"></div>
+      </div>
+      <div class="reward-header">
+        <span class="success-pill">🎉 성공! 참 잘했어요!</span>
+        <h2 id="rewardTitle" class="reward-title">1 · 사과 한 개</h2>
+      </div>
+      <div id="rewardBody" class="reward-body"></div>
+      <div id="autoProgressWrap" class="auto-progress-wrap hidden">
+        <div id="autoProgressBar" class="auto-progress-bar"></div>
+      </div>
+      <div class="reward-actions">
+        <button id="btnRewardSpeak" class="modal-btn secondary-btn">🔊 다시 듣기</button>
+        <button id="btnRewardReplay" class="modal-btn soft-btn">🔄 한 번 더</button>
+        <button id="btnRewardNext" class="modal-btn primary-btn">다음 출발! 🚅 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice Selection & Mom/Dad Recording Modal -->
+  <div id="voiceModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="voice-card">
+      <div class="voice-header">
+        <h2 id="voiceModalTitle">🎙️ 목소리 · 엄마아빠 녹음</h2>
+        <button id="btnCloseVoice" class="close-x-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="voice-mode-tabs" role="tablist">
+        <button class="vm-tab active" data-vtab="ai" role="tab">👩‍🏫 선생님 목소리</button>
+        <button class="vm-tab" data-vtab="record" role="tab">🎤 엄마·아빠 녹음</button>
+      </div>
+
+      <div id="voiceTabAI" class="voice-tab-pane">
+        <p class="voice-sub">카드를 누르면 목소리를 바로 미리 듣고 바꿀 수 있어요!</p>
+        <div class="voice-section">
+          <h3>🇰🇷 한국어 목소리 (한글 · 숫자 · 기차)</h3>
+          <div id="koVoiceList" class="voice-list"></div>
+        </div>
+        <div class="voice-section">
+          <h3>🇺🇸 영어 목소리 (알파벳 · 영어 단어)</h3>
+          <div id="enVoiceList" class="voice-list"></div>
+        </div>
+      </div>
+
+      <div id="voiceTabRecord" class="voice-tab-pane hidden">
+        <div class="rec-topbar">
+          <label class="toggle-label rec-toggle">
+            <input type="checkbox" id="chkUseCustomVoice" checked />
+            <span>엄마·아빠 녹음 목소리 우선 사용</span>
+          </label>
+          <span id="recCountBadge" class="rec-count-badge">녹음 0개</span>
+        </div>
+        <p id="recStatusMsg" class="rec-status-msg">녹음한 목소리는 기기(IndexedDB)에 영구 저장되어 앱을 껐다 켜도 유지됩니다!</p>
+        <div class="rec-cat-tabs">
+          <button class="rc-btn active" data-rcat="hangul">한글 (ㄱ~ㅣ)</button>
+          <button class="rc-btn" data-rcat="numbers">숫자 (1~10)</button>
+          <button class="rc-btn" data-rcat="alphabet">알파벳 (A~Z)</button>
+          <button class="rc-btn" data-rcat="trains">기차 이름</button>
+          <button class="rc-btn" data-rcat="special">인사·성공</button>
+        </div>
+        <div id="recItemList" class="rec-item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sunset Sleep Timer Modal -->
+  <div id="timerModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
+    <div class="timer-card">
+      <div class="voice-header">
+        <h2 id="timerModalTitle">🌅 놀이 타이머 설정</h2>
+        <button id="btnCloseTimer" class="close-x-btn" aria-label="닫기">✕</button>
+      </div>
+      <p class="timer-desc">
+        설정한 시간이 지나면 <strong>"시간이 다 지났어요, 다음에 또 만나요"</strong> 인사와 함께<br />
+        선택한 기차가 노을 진 산속 터널로 들어가며 화면이 까맣게 꺼집니다.
+      </p>
+      <div class="timer-preset-grid">
+        <button class="timer-preset-btn" data-min="1">1분</button>
+        <button class="timer-preset-btn" data-min="3">3분</button>
+        <button class="timer-preset-btn" data-min="5">5분</button>
+        <button class="timer-preset-btn" data-min="10">10분</button>
+      </div>
+      <div class="timer-extra-row">
+        <button id="btnTimerOff" class="modal-btn soft-btn">타이머 끄기</button>
+        <button id="btnTimerPreview" class="modal-btn secondary-btn">🌅 노을 터널 엔딩 미리보기</button>
+      </div>
+      <p class="timer-parent-tip">
+        🔒 화면이 꺼진 뒤에는 아이가 터치해도 불이 켜지지 않습니다.<br />
+        <strong>부모님 해제 방법:</strong> 까만 화면을 <strong>3초간 꾹 누르거나</strong> 키보드 <strong>ESC</strong> 키를 누르세요.
+      </p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Sunset Mountain Tunnel Ending & Pitch-Black Touch Lock -->
+  <div id="sunsetOverlay" class="sunset-overlay hidden" aria-hidden="true">
+    <canvas id="sunsetCanvas"></canvas>
+    <div id="sunsetCaption" class="sunset-caption">
+      <span>시간이 다 지났어요, 다음에 또 만나요 🌙</span>
+    </div>
+    <div id="blackoutLock" class="blackout-lock hidden"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

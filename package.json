@@ -1,0 +1,16 @@
+{
+  "name": "shinkansen-tracing-pwa",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "4살 아기를 위한 아이패드 & 애플 펜슬 최적화 기찻길 글씨 놀이 PWA",
+  "scripts": {
+    "prebuild": "node scripts/gen-offline-manifest.mjs",
+    "dev": "node scripts/gen-offline-manifest.mjs && vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
