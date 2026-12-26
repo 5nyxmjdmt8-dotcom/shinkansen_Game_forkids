@@ -1,10 +1,11 @@
 /**
- * Offline-First Service Worker for Shinkansen Railway Tracing PWA (iPad Ready)
+ * Offline-First Service Worker for both games: English adventure and letter tracing
  * - Precaches app shell, icons, and all 13 train images on install
  * - Background-caches all 400+ CLOVA voice MP3s so Airplane Mode works seamlessly
  * - Runtime cache automatically caches Vite-hashed JS/CSS bundles on first load
  */
-const CACHE_NAME = 'shinkansen-tracing-pwa-v2';
+// The build writes a content hash here (see vite.config.ts), so any changed file refreshes the cache
+const CACHE_NAME = 'shinkansen-pwa-__BUILD_ID__';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -97,14 +98,16 @@ self.addEventListener('fetch', (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+        .catch(() => caches
+            .match(req, { ignoreSearch: true, ignoreVary: true })
+            .then((r) => r || caches.match('./index.html')))
     );
     return;
   }
 
   // Static assets (JS, CSS, images, MP3 audio): Cache-First + background store
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
         if (resp && (resp.ok || resp.status === 206)) {

@@ -29,18 +29,18 @@ const icons = walk(path.join(PUBLIC_DIR, 'icons'), './icons');
 const images = walk(path.join(PUBLIC_DIR, 'images'), './images');
 const audio = walk(path.join(PUBLIC_DIR, 'audio'), './audio');
 
-// Prioritize default voices (kyuri + danna) first so offline caching warms the active voices immediately
+// The English adventure's clips are essential; the tracing game's default voices (kyuri + danna) come next
+const adventureAudio = audio.filter((p) => p.startsWith('./audio/en/'));
 const priorityAudio = audio.filter(
   (p) => p.includes('/voices/kyuri/') || p.includes('/voices/danna/')
 );
 const extraAudio = audio.filter(
-  (p) => !p.includes('/voices/kyuri/') && !p.includes('/voices/danna/')
+  (p) => !p.startsWith('./audio/en/') && !p.includes('/voices/kyuri/') && !p.includes('/voices/danna/')
 );
 
 const manifest = {
   version: 'v2.0.0',
-  generatedAt: new Date().toISOString(),
-  core: ['./', './index.html', './manifest.json', ...icons, ...images],
+  core: ['./', './index.html', './manifest.json', ...icons, ...images, ...adventureAudio],
   priorityAudio,
   extraAudio,
 };

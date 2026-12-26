@@ -1,0 +1,15 @@
+[
+  {
+    "letter": "A",
+    "word": "Apple",
+    "ko": "사과",
+    "art": "apple",
+    "letterSentence": "letter_a",
+    "wordSentence": "apple",
+    "sentences": ["i_see_an_apple", "the_apple_is_red"],
+    "mission": {
+      "prompt": "apples_on_the_train",
+      "counts": ["one_apple", "two_apples", "three_apples"]
+    }
+  }
+]

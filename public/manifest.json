@@ -1,15 +1,19 @@
 {
-  "name": "신칸센 기찻길 글씨 놀이",
-  "short_name": "기찻길 놀이",
-  "description": "4살 아기를 위한 신칸센·KTX·지하철 기찻길 한글·숫자·알파벳 따라쓰기 교육 앱",
+  "name": "Shinkansen English Adventure",
+  "short_name": "Shinkansen",
+  "description": "신칸센을 타고 영어를 듣고 느끼는 어린이 영어 여행 (4–7세)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#79C7FF",
-  "theme_color": "#0055B8",
-  "categories": ["education", "kids", "games"],
+  "background_color": "#bfe6f5",
+  "theme_color": "#00865f",
+  "categories": [
+    "education",
+    "kids",
+    "games"
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
