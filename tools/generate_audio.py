@@ -193,6 +193,19 @@ def quietest(audio, start, stop):
     return start * FRAME + hop * int(np.argmin(level)) + FRAME // 2
 
 
+def hush(seconds):
+    """"Shh!" The model cannot hold a hiss without sliding into a vowel, so this one is made from noise."""
+    count = int(RATE * seconds)
+    noise = np.random.default_rng(1).standard_normal(count)
+    freq = np.fft.rfftfreq(count, 1 / RATE)
+    # The two broad peaks of an English "sh".
+    shape = np.exp(-(((freq - 2900) / 900) ** 2)) + 0.6 * np.exp(-(((freq - 5200) / 1500) ** 2))
+    hiss = np.fft.irfft(np.fft.rfft(noise) * shape, count)
+    t = np.linspace(0, 1, count)
+    swell = np.interp(t, [0, 0.12, 0.35, 0.7, 1], [0, 0.8, 1, 0.7, 0])
+    return 0.3 * swell * hiss / np.abs(hiss).max()
+
+
 def trim(audio):
     loud = np.flatnonzero(np.abs(audio) > np.abs(audio).max() * 0.012)
     return audio[max(0, loud[0] - int(RATE * 0.04)):]
@@ -232,6 +245,11 @@ def main():
         if len(words) > 1:
             singles.update({word_key(w): w for w in words})
         if only and sid not in only:
+            continue
+        if sid == "shh":
+            for kind in kinds:
+                if kind != "words":
+                    write_mp3(hush(1.3 if kind == "slow" else 0.9), OUT / kind / "shh.mp3")
             continue
         spoken = [WORD_PHONEMES.get(word_key(w)) or SPECIAL_PHONEMES.get(word_key(w)) or director.phonemes(w) for w in words]
         commas = [w.endswith(",") for w in words]

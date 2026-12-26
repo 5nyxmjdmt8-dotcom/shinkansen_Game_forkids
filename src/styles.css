@@ -163,6 +163,14 @@ svg { display: block; }
 .facing-left { position: absolute; bottom: 0; transform: scaleX(-1); }
 .nod { animation: nod .9s ease-in-out infinite alternate; transform-origin: 170px 90px; }
 @keyframes nod { from { transform: rotate(-3deg); } to { transform: rotate(5deg); } }
+.dino { transition: opacity .5s; }
+.dino[data-pose='awake'] { opacity: 0; }
+.breathing { transform-origin: 50% 100%; animation: breathing 1.6s ease-in-out infinite alternate; }
+@keyframes breathing { to { transform: scale(1.015, 1.06); } }
+.dreaming { animation: dreaming 2.4s ease-out infinite; }
+@keyframes dreaming { from { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; } to { transform: translate(34px, -80px); opacity: 0; } }
+.waving { transform-origin: 322px 236px; animation: waving .35s ease-in-out infinite alternate; }
+@keyframes waving { from { transform: rotate(-14deg); } to { transform: rotate(20deg); } }
 .glow { position: absolute; filter: drop-shadow(0 0 14px rgba(190, 255, 190, .95)); }
 .glow.bat { animation: float .9s ease-in-out infinite alternate; }
 .flap { transform-origin: 90px 55px; animation: flap .28s ease-in-out infinite alternate; }
@@ -247,6 +255,7 @@ svg { display: block; }
 .action[data-action='light'] { --fill: #ffc21f; color: var(--ink); }
 .action[data-action='hot'] { --fill: #e8501e; }
 .action[data-action='jump'] { --fill: #7a4fd0; }
+.action[data-action='slow'] { --fill: #4f9a35; }
 .action[data-action='wash'] { --fill: #1e86c8; }
 .action[data-urgent] { animation: urgent .38s ease-in-out infinite alternate; }
 @keyframes bounce { from { translate: 0 6px; } to { translate: 0 -10px; } }

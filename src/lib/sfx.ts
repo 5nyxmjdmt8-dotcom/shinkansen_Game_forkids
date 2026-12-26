@@ -112,6 +112,13 @@ export const sfx = {
     tone(260, 0, 0.6, 0.14, 'triangle', 1040);
     noise(400, 3000, 0.1, 1.2, 0.1, 0.5);
   },
+  snore: () => {
+    noise(180, 320, 0, 0.9, 0.12, 0.5);
+    tone(620, 1.1, 0.7, 0.025, 'sine', 380);
+  },
+  tiptoe: () => [330, 392].forEach((f, i) => tone(f, i * 0.16, 0.12, 0.09, 'triangle')),
+  /** Waking up with a friendly yawn. */
+  yawn: () => tone(150, 0, 1, 0.12, 'sawtooth', 300),
   water: () => noise(1500, 1100, 0, 0.5, 0.1, 0.1),
   stamp: () => {
     tone(120, 0, 0.3, 0.32, 'sine', 55);

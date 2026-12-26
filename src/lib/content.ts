@@ -21,7 +21,7 @@ export interface Train {
   accentDark: string;
 }
 
-export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash';
+export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow';
 
 /** Something the child does. The train waits for it, and it always ends in success. */
 export interface Gate {
@@ -48,12 +48,16 @@ export interface Beat {
   gate?: Gate;
   /** How far the train may creep on while the gate waits. */
   creep?: number;
+  /** The train tiptoes this far while the gate waits, a part of the way for each touch. */
+  tiptoe?: number;
 }
 
 export type RouteId = 'hill' | 'bridge';
 
 export interface Route {
   ko: string;
+  /** Where the train stops at Rainbow Station. */
+  endX: number;
   /** Height of the rails, as [x, height] points. */
   track: [number, number][];
   /** Moves the camera down between the points and the merge, to show what is below the rails. */
@@ -66,7 +70,6 @@ export interface Route {
 export interface Journey {
   cruise: number;
   startX: number;
-  endX: number;
   length: number;
   river: { from: number; to: number };
   opening: Beat[];

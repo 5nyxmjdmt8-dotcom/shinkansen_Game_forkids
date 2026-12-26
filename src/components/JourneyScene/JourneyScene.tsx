@@ -9,7 +9,7 @@ import { ActionButton } from '../ActionButton/ActionButton';
 import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
 import {
-  CROSSING, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, ICE, MUD, SEA, SNOW, TUNNEL, Whale,
+  CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, ICE, MUD, SEA, SNOW, TUNNEL, Whale,
 } from './episodes';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt } from './scenery';
 
@@ -35,8 +35,8 @@ const HINT_AFTER = 1.6;
 const HELP_AFTER = 5;
 const HELPS = 2;
 const SELF_DRIVE = 260;
-/** Seconds of holding or rubbing that wash the train. */
-const WASHING = 2.4;
+/** Gates that also work by holding: seconds until done. */
+const HOLDING: Partial<Record<Action, number>> = { wash: 2.4, slow: 5 };
 
 interface Props {
   journey: Journey;
@@ -59,6 +59,8 @@ interface Finger {
   startY: number;
   onTrain: boolean;
   moved: boolean;
+  /** Already down when the gate opened, so it is still pulling, not answering the gate. */
+  stale?: boolean;
 }
 
 /** The scenery never changes during a ride, apart from the adventure being laid out at the fork. */
@@ -130,7 +132,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     const wings = [...stage.querySelectorAll<HTMLElement>('.wing')];
     const marker = stage.querySelector<HTMLElement>('[data-marker]')!;
     let items: { el: HTMLElement | SVGElement; x0: number; x1: number; shown: boolean }[] = [];
-    let parts: Partial<Record<'cut' | 'residents' | 'ice' | 'falls', HTMLElement>> = {};
+    let parts: Partial<Record<'cut' | 'residents' | 'ice' | 'falls' | 'asleep' | 'awake', HTMLElement>> = {};
     let cracks: SVGElement[] = [];
     let shards: SVGElement[] = [];
     /** Finds the scenery again after React has added the chosen adventure. */
@@ -138,7 +140,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       items = [...stage.querySelectorAll<HTMLElement | SVGElement>('[data-x0]')].map((el) => ({
         el, x0: Number(el.dataset.x0), x1: Number(el.dataset.x1), shown: el.style.display !== 'none',
       }));
-      parts = { cut: layer('cut'), residents: layer('residents'), ice: layer('ice'), falls: layer('falls') };
+      parts = { cut: layer('cut'), residents: layer('residents'), ice: layer('ice'), falls: layer('falls'), asleep: layer('asleep'), awake: layer('awake') };
       cracks = [...stage.querySelectorAll<SVGElement>('[data-crack]')];
       shards = [...stage.querySelectorAll<SVGElement>('[data-shard]')];
     };
@@ -210,6 +212,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       hot: sfx.sizzle,
       jump: sfx.jump,
       wash: sfx.splash,
+      slow: sfx.yawn,
     };
     /** Adds to the open gate and tells the child what happened. */
     const progress = (amount: number) => {
@@ -218,7 +221,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       const step = Math.round(ride.progress * (current.taps ?? 1));
       const done = act(ride, amount);
       const said = current.each?.[step];
-      if (current.action !== 'wash' || done) SOUND[current.action](step);
+      if (!HOLDING[current.action] || done) SOUND[current.action](step);
       if (done) {
         live.current.onSay([...(said ? [said] : []), ...current.cheer]);
         roll = 2.4;
@@ -234,6 +237,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       const current = openGate(ride);
       if (!current || live.current.paused) return;
       idle = 0;
+      if (current.action === 'slow') sfx.tiptoe();
       progress(whole ? 1 - ride.progress : current.action === 'wash' ? 0.2 : 1 / (current.taps ?? 1));
     };
     controls.current = { take, touch };
@@ -241,8 +245,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     const down = (event: PointerEvent) => {
       if (finger || live.current.paused) return;
       const target = event.target as Element;
-      const washing = openGate(ride)?.action === 'wash';
-      if (target.closest('button') && !(washing && target.closest('.action'))) return;
+      const holding = HOLDING[openGate(ride)?.action ?? 'go'];
+      if (target.closest('button') && !(holding && target.closest('.action'))) return;
       const x = event.clientX - bounds.left;
       const y = event.clientY - bounds.top;
       finger = { id: event.pointerId, x, y, startX: x, startY: y, moved: false, onTrain: !!target.closest('[data-car]') };
@@ -304,8 +308,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       const current = openGate(ride);
       const forking = atFork(ride, journey);
       const resting = !current && !forking && ride.velocity < 15 && !(ride.route && ride.beat === ride.beats.length - 1);
-      const washing = finger && current?.action === 'wash';
-      const waiting = !speaking && !washing && (current || forking || (resting && !finger));
+      const holding = finger && !finger.stale && current && HOLDING[current.action];
+      const waiting = !speaking && !holding && (current || forking || (resting && !finger));
       idle = waiting ? idle + dt : 0;
       if (idle > (helps < HELPS ? HELP_AFTER : 3)) {
         idle = 0;
@@ -387,6 +391,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         elephants.style.opacity = String(ramp(x, 11900, 12200));
       }
 
+      const awake = since.slow !== undefined && since.slow > 0.5;
+      if (parts.asleep) parts.asleep.style.opacity = awake ? '0' : '1';
+      if (parts.awake) parts.awake.style.opacity = awake ? '1' : '0';
+
       if (hill) {
         const heatNow = openGate(ride)?.action === 'hot' ? ride.progress : since.hot === undefined ? 0 : 1 - ramp(since.hot, 1.2, 2.6);
         heat.style.opacity = String(heatNow);
@@ -405,7 +413,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         const dirt = ramp(x, MUD.from + 60, MUD.from + 420);
         const washed = openGate(ride)?.action === 'wash' ? ride.progress : ramp(since.wash ?? -1, -1, 0.3);
         muds.forEach((m) => (m.style.opacity = String(dirt * (1 - (since.wash === undefined && openGate(ride)?.action !== 'wash' ? 0 : washed)))));
-        water += ((openGate(ride)?.action === 'wash' && (ride.progress > 0 || finger) ? 1 : since.wash !== undefined && since.wash < 1.2 ? 1 : 0) - water) * Math.min(1, dt * 5);
+        water += ((openGate(ride)?.action === 'wash' && (ride.progress > 0 || (finger && !finger.stale)) ? 1 : since.wash !== undefined && since.wash < 1.2 ? 1 : 0) - water) * Math.min(1, dt * 5);
         if (parts.falls) parts.falls.style.opacity = String(water);
       }
       snow.style.opacity = String(hill ? ramp(x, SNOW.from - 100, SNOW.from + 500) * (1 - 0.7 * ramp(x, 7900, 8500)) * (1 - ramp(x, 9200, 9900)) : 0);
@@ -419,7 +427,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
           item.el.style.display = shown ? '' : 'none';
         }
       }
-      marker.style.left = `${clamp((x - journey.startX) / (journey.endX - journey.startX), 0, 1) * 100}%`;
+      marker.style.left = `${clamp((x - journey.startX) / (journey.routes[ride.route ?? 'bridge'].endX - journey.startX), 0, 1) * 100}%`;
 
       once('sea', bridge && x > SEA.from + 200, sfx.splash);
       once('whale', bridge && x > 10420, sfx.whale);
@@ -430,7 +438,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       wasFlying = flyingNow;
     };
 
-    let waterSound = 0;
+    let holdSound = 0;
+    let snore = 0;
     const tick = (time: number) => {
       const dt = Math.min(0.05, (time - last) / 1000);
       last = time;
@@ -440,13 +449,20 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         if (beat) live.current.onSay(beat.say);
 
         const current = openGate(ride);
-        if (current?.action === 'wash' && finger) {
-          progress(dt / WASHING);
-          waterSound -= dt;
-          if (waterSound <= 0) {
-            waterSound = 0.4;
-            sfx.water();
+        const holding = current && HOLDING[current.action];
+        if (holding && finger && !finger.stale) {
+          progress(dt / holding);
+          holdSound -= dt;
+          if (holdSound <= 0) {
+            holdSound = current.action === 'wash' ? 0.4 : 0.8;
+            if (current.action === 'wash') sfx.water();
+            else sfx.tiptoe();
           }
+        }
+        snore -= dt;
+        if (ride.route === 'bridge' && ride.x > DINO - 700 && ride.since.slow === undefined && snore <= 0) {
+          snore = 3.2;
+          sfx.snore();
         }
 
         const forking = atFork(ride, journey);
@@ -467,7 +483,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
           idle = 0;
           setGate(nowGate ?? null);
           setOpening(ride.beat < journey.opening.length);
-          if (finger) Object.assign(finger, { startX: finger.x, startY: finger.y });
+          if (finger) Object.assign(finger, { startX: finger.x, startY: finger.y, stale: true });
         }
         help(dt, speaking);
         draw(dt);

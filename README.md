@@ -5,8 +5,8 @@ The child pulls a real Shinkansen along with a finger, chooses the way, and clea
 with one big touch. Every sentence is heard at the moment it happens on screen.
 
 ```
-GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─┬─ Rainbow Station
-                  └─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ────┘
+GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─ dinosaur ─┬─ Rainbow Station
+                  └─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ───────────────┘
 ```
 
 Nothing can be failed. A child who does nothing is shown and told where to touch, twice; then the
@@ -36,7 +36,7 @@ Content lives in `src/data/*.json`, separate from the components.
 - `journey.json`: the fork, and for each route the shape of the track and its `beats`. A beat's
   sentences (`say`) are spoken when the train's nose reaches `cue`; `holdAt` is how far the train may
   glide while the child is still listening. A `gate` stops the train until the child acts:
-  `taps` touches, each answered by `each`, then `cheer`. `auto` stretches are travelled without pulling.
+  `taps` touches, each answered by `each`, then `cheer`. With `tiptoe`, each touch moves the train part of the way. `auto` stretches are travelled without pulling.
 - `trains.json`: trains.
 
 Scenery is placed in `src/components/JourneyScene/episodes.tsx` to match those positions.

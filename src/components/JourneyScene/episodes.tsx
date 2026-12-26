@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Journey, RouteId } from '../../lib/content';
 import type { Track } from '../../lib/track';
-import { Bat, Duck, Elephant, Fish, Owl, Penguin, Whale } from './friends';
+import { Bat, Dino, Duck, Elephant, Fish, Owl, Penguin, SleepingDino, Whale } from './friends';
 import { Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
 
@@ -15,7 +15,10 @@ export const ICE = { from: 6690, to: 7030 };
 export const RAINBOW = { from: 10380, to: 11900 };
 export const MUD = { from: 12020, to: 12760 };
 export const FALLS = { from: 12760, to: 13360 };
-export const STATION_X = 14330;
+/** The dinosaur sleeps beside the stretch the train tiptoes along. */
+export const DINO = 14120;
+/** The platform begins this far before the place where the train stops. */
+const PLATFORM_BEFORE = 670;
 
 const RAINBOW_COLORS = ['#ef5350', '#ff9f3f', '#ffd93d', '#5ec46a', '#46a8e8', '#8a6fd8'];
 const flat = () => 0;
@@ -67,24 +70,26 @@ const RainbowArch = () => (
 );
 
 /** The finishing platform, the same for both adventures. */
-function RainbowStation({ track }: { track: Track }) {
+function RainbowStation({ track, endX }: { track: Track; endX: number }) {
+  const x = endX - PLATFORM_BEFORE;
   return (
     <>
-      <Prop x={STATION_X - 120} y={0} width={1500} height={760}>
+      <Prop x={x - 120} y={0} width={1500} height={760}>
         <RainbowArch />
       </Prop>
-      <Prop x={STATION_X} y={-8} width={1300} height={360}><Platform label="Rainbow" /></Prop>
-      <RoundTrees at={[14060, 15740, 16100]} height={track.heightAt} />
-      <Pines at={[15940, 16300]} height={track.heightAt} />
+      <Prop x={x} y={-8} width={1300} height={360}><Platform label="Rainbow" /></Prop>
+      <RoundTrees at={[endX - 940, endX + 740, endX + 1100]} height={track.heightAt} />
+      <Pines at={[endX + 940, endX + 1300]} height={track.heightAt} />
     </>
   );
 }
 
 const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }[]> = {
   bridge: [
-    { art: <Owl />, width: 90, height: 112 },
-    { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 110, height: 70 },
-    { art: <Elephant />, width: 170, height: 144 },
+    { art: <Dino />, width: 122, height: 133 },
+    { art: <Elephant />, width: 122, height: 103 },
+    { art: <Owl />, width: 76, height: 95 },
+    { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
   ],
   hill: [
     { art: <Penguin />, width: 86, height: 118 },
@@ -94,8 +99,8 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
 };
 
 /** Everyone met on the way, waiting on the platform. */
-export function Friends({ route }: { route: RouteId }) {
-  let x = 15012;
+export function Friends({ route, endX }: { route: RouteId; endX: number }) {
+  let x = endX + 12;
   return (
     <>
       <Prop x={x - 6} y={62} width={104} height={141}><div className="cheering"><StationCat /></div></Prop>
@@ -107,6 +112,46 @@ export function Friends({ route }: { route: RouteId }) {
           </Prop>
         );
       })}
+    </>
+  );
+}
+
+const Fern = ({ x, width = 200 }: { x: number; width?: number }) => (
+  <Prop x={x} y={-6} width={width} height={width * 0.62}>
+    <svg viewBox="0 0 200 124">
+      <path d="M100 124C80 70 40 44 4 52C44 62 74 90 92 124ZM100 124C92 60 76 26 44 6C70 44 84 84 92 124ZM98 124C98 60 104 26 120 0C126 44 118 88 108 124ZM100 124C120 70 160 44 196 52C156 62 126 90 108 124Z" fill="#2f8a48" />
+    </svg>
+  </Prop>
+);
+
+const GiantTree = ({ x, height }: { x: number; height: number }) => (
+  <Prop x={x} y={-6} width={height * 0.62} height={height}>
+    <svg viewBox="0 0 310 500">
+      <path d="M126 498C142 380 140 260 132 150H178C172 260 176 380 200 498Z" fill="#8a6244" />
+      <path d="M150 210L96 160M160 250L222 196" stroke="#8a6244" strokeWidth="18" strokeLinecap="round" />
+      <path d="M30 190C-14 176 4 116 50 122C44 62 104 26 150 50C192 10 270 36 262 100C312 104 316 168 268 182C220 206 90 210 30 190Z" fill="#3d9152" />
+      <path d="M50 122C70 92 120 88 140 112M170 84C200 70 238 82 246 108" stroke="#69b873" strokeWidth="13" fill="none" strokeLinecap="round" />
+    </svg>
+  </Prop>
+);
+
+function DinosaurForest() {
+  return (
+    <>
+      <Prop x={14480} y={-10} width={900} height={440}>
+        <svg viewBox="0 0 900 440">
+          <path d="M0 440C160 380 270 220 360 60H540C630 220 740 380 900 440Z" fill="#a37b78" />
+          <path d="M360 60H540L560 100C530 130 510 104 490 150C470 190 446 120 424 136C402 150 380 120 338 100Z" fill="#f0743c" />
+          <path d="M380 48C340 20 380 -30 424 -14C440 -60 520 -50 516 -8C560 -10 566 44 520 48Z" fill="#fff" opacity=".85" />
+        </svg>
+      </Prop>
+      {([[13620, 480], [13860, 400], [14760, 430], [15080, 500], [15400, 400]] as const).map(([x, height]) => <GiantTree key={x} x={x} height={height} />)}
+      <div className="prop dino" data-pose="asleep" data-layer="asleep" data-x0={DINO} data-x1={DINO + 600} style={{ left: DINO, top: -282, width: 600, height: 290 }}><SleepingDino /></div>
+      <div className="prop dino" data-pose="awake" data-layer="awake" data-x0={DINO} data-x1={DINO + 460} style={{ left: DINO, top: -492, width: 460, height: 500 }}><Dino /></div>
+      {[13560, 13980, 14740, 15000, 15300].map((x, i) => <Fern key={x} x={x} width={170 + (i % 3) * 40} />)}
+      <Prop x={14900} y={-6} width={150} height={90}>
+        <svg viewBox="0 0 150 90"><path d="M4 90C10 66 140 66 146 90Z" fill="#a9743f" /><path d="M34 78C28 40 44 22 56 22S84 40 78 78ZM76 78C70 46 84 30 96 30S122 46 116 78Z" fill="#fdf4dc" /><circle cx="52" cy="50" r="6" fill="#7fc48c" /><circle cx="66" cy="38" r="4" fill="#7fc48c" /><circle cx="98" cy="54" r="6" fill="#f2a24a" /></svg>
+      </Prop>
     </>
   );
 }
@@ -147,6 +192,7 @@ function BridgeBehind({ journey, track }: { journey: Journey; track: Track }) {
       <Ground rail={track.heightAt} from={SEA.from} to={SEA.to} colors={['#ecd9a0', '#dcc586']} />
       {[11840, 12080, 12360, 13290, 13560, 13820].map((x, i) => <Palm key={x} x={x} height={300 + (i % 3) * 46} />)}
       {[12240, 12560, 13400, 13720].map((x, i) => <Bush key={x} x={x} flower={['#ff7fa5', '#ffd34d'][i % 2]} />)}
+      <DinosaurForest />
       <Ground rail={track.heightAt} from={SEA.to} to={journey.length} colors={['#6db956', '#57a546']} />
       <Prop x={CROSSING - 90} y={-60} width={560} height={62}>
         <svg viewBox="0 0 560 62"><path d="M20 0H500L560 62H0Z" fill="#d9b77e" /><path d="M10 12H512M6 34H532" stroke="#5e6b76" strokeWidth="6" /></svg>
@@ -307,8 +353,8 @@ function HillFront() {
 export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journey: Journey; track: Track }) => (
   <>
     {route === 'bridge' ? <BridgeBehind journey={journey} track={track} /> : <HillBehind journey={journey} track={track} />}
-    <RainbowStation track={track} />
-    <Friends route={route} />
+    <RainbowStation track={track} endX={journey.routes[route].endX} />
+    <Friends route={route} endX={journey.routes[route].endX} />
   </>
 );
 

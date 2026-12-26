@@ -93,3 +93,50 @@ export const Duck = () => (
     <path d="M62 114V126H74M86 114V126H98" fill="none" stroke="#f28a2e" strokeWidth="6" strokeLinecap="round" />
   </svg>
 );
+
+/** A T. rex curled up asleep. */
+export const SleepingDino = () => (
+  <svg viewBox="0 0 620 300" aria-hidden="true">
+    <g transform="translate(620 0) scale(-1 1)">
+    <g className="breathing">
+      <path d="M40 288C-14 262 8 196 66 190C110 90 236 62 330 100C392 124 420 170 424 214L430 296H60Z" fill="#58a868" />
+      <path d="M40 288C-14 262 8 196 66 190C40 226 58 262 120 262H250V296H60Z" fill="#478f58" />
+      <path d="M128 122L140 84L170 100L190 64L220 82L246 52L270 80L304 62L318 96C250 72 176 84 128 122Z" fill="#f2a24a" />
+      <path d="M210 296C190 236 226 196 276 204C326 212 338 262 322 296Z" fill="#4c9a5d" />
+      <path d="M250 280H344C362 282 362 298 344 298H240Z" fill="#478f58" />
+      <circle cx="150" cy="156" r="14" fill="#478f58" /><circle cx="196" cy="126" r="11" fill="#478f58" /><circle cx="340" cy="140" r="12" fill="#478f58" />
+    </g>
+    <path d="M356 236C350 176 406 160 462 170C540 172 606 204 606 250C606 286 580 298 540 298H400C368 298 356 276 356 236Z" fill="#63b574" />
+    <path d="M430 272C480 284 550 282 604 256C606 284 584 298 540 298H436C424 290 422 278 430 272Z" fill="#d9efb8" />
+    <path d="M440 214C450 226 470 226 480 214" fill="none" stroke="#26303a" strokeWidth="6" strokeLinecap="round" />
+    <path d="M436 270C490 282 550 280 602 256" fill="none" stroke="#2f6e40" strokeWidth="5" strokeLinecap="round" />
+    <path d="M494 276L502 290L512 278ZM532 276L541 288L549 273Z" fill="#fff" />
+    <ellipse cx="582" cy="216" rx="6" ry="4" fill="#2f6e40" /><circle cx="456" cy="242" r="14" fill="#f39aa4" opacity=".6" />
+    </g>
+    {[0, 1, 2].map((i) => (
+      <text key={i} className="dreaming" style={{ animationDelay: `${-i * 0.8}s` }} x={20 + i * 26} y={150 - i * 12} fontSize={48 - i * 8} fontWeight="700" fill="#fff" stroke="#3c6f9c" strokeWidth="2">z</text>
+    ))}
+  </svg>
+);
+
+/** The same T. rex, up and waving. */
+export const Dino = () => (
+  <svg viewBox="0 0 460 500" aria-hidden="true">
+    <path d="M6 402C60 420 104 398 130 330L210 440C150 470 60 460 6 402Z" fill="#478f58" />
+    <path d="M150 180L112 196L132 224L92 246L120 272L84 300L118 322L190 260Z" fill="#f2a24a" />
+    <path d="M182 150C122 226 104 330 142 412C166 456 290 458 316 404C344 336 334 240 308 178Z" fill="#58a868" />
+    <path d="M234 210C214 280 212 360 236 430C290 440 318 412 324 360C334 300 326 250 310 204Z" fill="#d9efb8" />
+    <path d="M150 390C134 430 146 470 150 480H226C240 480 238 462 220 460C226 430 220 390 190 380ZM252 400C244 430 250 466 252 480H330C344 480 342 462 324 460C332 430 322 396 296 386Z" fill="#4c9a5d" />
+    <path d="M150 104C150 36 214 14 282 20C372 24 440 60 440 110C440 158 396 178 336 178H214C172 178 150 150 150 104Z" fill="#63b574" />
+    <path d="M244 134C300 152 384 148 438 116C436 160 394 178 336 178H262C240 170 234 146 244 134Z" fill="#c9414f" />
+    <path d="M262 178C284 158 352 156 392 168C376 176 356 178 336 178Z" fill="#f39aa4" />
+    <path d="M272 142L282 160L294 144ZM314 145L325 162L336 144ZM358 141L369 157L379 136Z" fill="#fff" />
+    <circle cx="242" cy="78" r="21" fill="#fff" /><circle cx="248" cy="80" r="12" fill="#26303a" /><circle cx="252" cy="75" r="4.5" fill="#fff" />
+    <ellipse cx="412" cy="74" rx="6" ry="5" fill="#2f6e40" /><circle cx="222" cy="122" r="14" fill="#f39aa4" opacity=".6" />
+    <path d="M296 280C320 292 340 288 352 276" fill="none" stroke="#478f58" strokeWidth="22" strokeLinecap="round" />
+    <g className="waving">
+      <path d="M314 238C342 240 362 224 368 202" fill="none" stroke="#63b574" strokeWidth="24" strokeLinecap="round" />
+      <path d="M360 204L352 184M370 202L372 180M378 208L392 192" stroke="#63b574" strokeWidth="10" strokeLinecap="round" />
+    </g>
+  </svg>
+);

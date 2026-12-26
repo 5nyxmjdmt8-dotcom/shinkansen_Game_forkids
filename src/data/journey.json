@@ -1,8 +1,7 @@
 {
   "cruise": 430,
   "startX": 1000,
-  "endX": 15000,
-  "length": 17000,
+  "length": 19000,
   "river": { "from": 3000, "to": 4400 },
   "opening": [
     {
@@ -15,6 +14,7 @@
   "routes": {
     "bridge": {
       "ko": "다리: 숲과 바다의 모험",
+      "endX": 16900,
       "track": [[8900, 0], [9700, -560], [10700, -560], [11900, 0]],
       "lift": 90,
       "auto": [[10700, 11900, 330]],
@@ -40,11 +40,16 @@
           "say": ["bye_bye"],
           "gate": { "action": "go", "word": "go", "heard": ["go"], "cheer": ["lets_go"] }
         },
-        { "say": ["rainbow_station"], "cue": 14250 }
+        {
+          "say": ["shh", "sleeping_dinosaur", "go_slow"], "cue": 14000, "holdAt": 14780, "tiptoe": 620,
+          "gate": { "action": "slow", "word": "go_slow", "heard": ["slow", "slowly"], "taps": 3, "cheer": ["wow", "hello_dinosaur"] }
+        },
+        { "say": ["rainbow_station"], "cue": 16150 }
       ]
     },
     "hill": {
       "ko": "언덕: 얼음과 하늘의 모험",
+      "endX": 15000,
       "track": [[2200, 0], [3300, 320], [3800, 320], [5100, 0], [8000, 0], [9100, 300], [9200, 300], [9900, 640], [10500, 470], [10700, 470], [11900, 0]],
       "auto": [[6600, 8000, 640], [9110, 11000, 400]],
       "beats": [

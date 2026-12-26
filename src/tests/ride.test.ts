@@ -62,7 +62,7 @@ describe('ride', () => {
   });
 
   it('gives each route its own story', () => {
-    expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go']);
+    expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go', 'slow']);
     expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash']);
   });
 
@@ -86,6 +86,23 @@ describe('ride', () => {
     wait(430);
     expect(atFork(state, journey)).toBe(true);
     expect(state.x).toBeLessThanOrEqual(journey.fork.at);
+  });
+
+  it('tiptoes past the dinosaur a step at a time', () => {
+    const state = startRide(journey);
+    choose(state, journey, 'bridge');
+    state.beat = state.beats.findIndex((b) => b.gate?.action === 'slow');
+    const { cue, tiptoe } = state.beats[state.beat];
+    state.x = cue!;
+    const wait = () => {
+      for (let i = 0; i < 600; i++) advanceRide(state, journey, 1 / 60, { speed: 430, speaking: false });
+    };
+    wait();
+    expect(state.x - cue!).toBeLessThan(20);
+    act(state, 1 / 3);
+    wait();
+    expect(state.x - cue!).toBeGreaterThan(tiptoe! / 3 - 5);
+    expect(state.x - cue!).toBeLessThan(tiptoe! / 3 + 20);
   });
 
   it('never lands or stops in mid-air', () => {
@@ -113,7 +130,7 @@ describe('ride', () => {
     for (const route of ROUTES) {
       const { time } = play(route);
       expect(time).toBeGreaterThan(60);
-      expect(time).toBeLessThan(130);
+      expect(time).toBeLessThan(140);
     }
   });
 

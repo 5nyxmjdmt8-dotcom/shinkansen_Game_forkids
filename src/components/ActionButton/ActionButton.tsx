@@ -35,6 +35,18 @@ const ART: Record<Exclude<Action, 'fish'>, { ko: string; word: string; art: Reac
     ko: '점프', word: 'Jump!',
     art: <path d="M50 84V22M22 48L50 18L78 48" fill="none" stroke="#fff" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" />,
   },
+  slow: {
+    ko: '천천히', word: 'Slow!',
+    art: (
+      <>
+        <path d="M18 66C6 64 4 70 6 74H26M28 70L22 86H36L42 72M62 72L68 86H82L74 70" fill="#cdeb9a" stroke="#2f5a1e" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M70 60C74 38 96 38 96 54C96 66 84 70 70 70Z" fill="#cdeb9a" stroke="#2f5a1e" strokeWidth="4" />
+        <path d="M14 70C14 38 30 22 46 22C62 22 78 38 78 70Z" fill="#fff" stroke="#2f5a1e" strokeWidth="4" />
+        <path d="M34 68L38 48H54L58 68M38 48L32 32M54 48L60 32" fill="none" stroke="#5a8f3c" strokeWidth="4" />
+        <circle cx="87" cy="52" r="3.5" fill="#26303a" />
+      </>
+    ),
+  },
   wash: {
     ko: '씻기', word: 'Wash!',
     art: (

@@ -32,6 +32,7 @@ export interface Pull {
 const PAUSE_AFTER_SPEECH = 0.4;
 const GLIDE = 40;
 const CREEP_SPEED = 55;
+const TIPTOE_SPEED = 150;
 /** The train takes itself in from the last cue, so no child is left short of the platform. */
 const HOMEWARD_SPEED = 300;
 
@@ -86,7 +87,8 @@ export function act(state: RideState, amount: number) {
  * playing and never reaches the next cue early.
  */
 export function advanceRide(state: RideState, journey: Journey, dt: number, pull: Pull): Beat | null {
-  const { cruise, endX, fork } = journey;
+  const { cruise, fork } = journey;
+  const endX = state.route ? journey.routes[state.route].endX : fork.at;
   for (const action of Object.keys(state.since) as Action[]) state.since[action]! += dt;
   state.quiet = pull.speaking ? 0 : state.quiet + dt;
   const busy = state.quiet < PAUSE_AFTER_SPEECH;
@@ -97,14 +99,14 @@ export function advanceRide(state: RideState, journey: Journey, dt: number, pull
   const self = state.auto.find(([from, to]) => state.x >= from && state.x < to);
 
   let stop = endX;
-  if (!state.route) stop = fork.at;
-  if (gate) stop = Math.min(stop, current?.cue === undefined ? state.x : current.cue + (current.creep ?? 12));
+  if (gate) stop = Math.min(stop, current?.cue === undefined ? state.x : current.cue + (current.creep ?? 12) + (current.tiptoe ?? 0) * state.progress);
   // A beat without a cue belongs to the place where the one before it ended.
   if (next && next.cue === undefined) stop = Math.min(stop, state.x);
   if (next?.cue !== undefined && (busy || gate)) stop = Math.min(stop, next.cue - 0.01);
 
   let target: number;
-  if (gate) target = current?.creep ? CREEP_SPEED : Math.min(pull.speed, cruise);
+  if (gate && current?.tiptoe) target = TIPTOE_SPEED;
+  else if (gate) target = current?.creep ? CREEP_SPEED : Math.min(pull.speed, cruise);
   else if (self) target = self[2];
   else {
     target = homeward ? HOMEWARD_SPEED : Math.min(pull.speed, cruise);
