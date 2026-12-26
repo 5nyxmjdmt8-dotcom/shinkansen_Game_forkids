@@ -1,15 +1,17 @@
 import { useCallback, useState } from 'react';
-import type { Speed, TrainId } from '../lib/content';
+import type { RouteId, Speed, TrainId } from '../lib/content';
 
 interface Saved {
   train: TrainId;
   speed: Speed;
-  /** Letters of the stations that have earned their star. */
+  /** Adventures finished; each earns its golden star once. */
   stars: string[];
+  /** Listen for spoken words; a grown-up switches this on. */
+  mic: boolean;
 }
 
 const KEY = 'shinkansen-adventure.v1';
-const FRESH: Saved = { train: 'e5', speed: 'normal', stars: [] };
+const FRESH: Saved = { train: 'e5', speed: 'normal', stars: [], mic: false };
 
 function read(): Saved {
   try {
@@ -38,10 +40,12 @@ export function useProgress() {
     stars: saved.stars,
     speed: saved.speed,
     trainId: saved.train,
+    mic: saved.mic,
+    setMic: useCallback((mic: boolean) => update(() => ({ mic })), [update]),
     setSpeed: useCallback((speed: Speed) => update(() => ({ speed })), [update]),
     setTrain: useCallback((train: TrainId) => update(() => ({ train })), [update]),
     earnStar: useCallback(
-      (letter: string) => update(({ stars }) => ({ stars: stars.includes(letter) ? stars : [...stars, letter] })),
+      (route: RouteId) => update(({ stars }) => ({ stars: stars.includes(route) ? stars : [...stars, route] })),
       [update],
     ),
   };

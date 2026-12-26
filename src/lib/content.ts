@@ -1,5 +1,4 @@
-import alphabetData from '../data/alphabet.json';
-import journeyData from '../data/journeys.json';
+import journeyData from '../data/journey.json';
 import sentenceData from '../data/sentences.json';
 import trainData from '../data/trains.json';
 
@@ -22,45 +21,63 @@ export interface Train {
   accentDark: string;
 }
 
-export interface Beat {
-  sentence: SentenceId;
-  /** Track position of the train's nose at which the sentence is spoken. */
-  cue: number;
-  /** Stay in this scene (glide slowly up to here) while the child is still listening. */
-  holdAt?: number;
-  /** How many times the sentence is spoken on its own. */
-  times?: number;
-  /** Stand still until the sentence has finished. */
-  waitForAudio?: boolean;
+export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash';
+
+/** Something the child does. The train waits for it, and it always ends in success. */
+export interface Gate {
+  action: Action;
+  /** Said again after "Touch here!" when the child needs help. */
+  word: SentenceId;
+  /** Spoken words that count as doing it, when the microphone is on. */
+  heard: string[];
+  /** Touches needed; 1 when left out. */
+  taps?: number;
+  /** Said after each touch. */
+  each?: SentenceId[];
+  /** Said when it is done. */
+  cheer: SentenceId[];
 }
 
-export interface Journey {
-  id: string;
-  station: string;
-  cruise: number;
-  startX: number;
-  endX: number;
+export interface Beat {
+  /** Sentences spoken one after the other. */
+  say: SentenceId[];
+  /** Track position of the train's nose at which they are spoken; left out, they follow the beat before. */
+  cue?: number;
+  /** Stay in this scene (glide slowly up to here) while the child is still listening. */
+  holdAt?: number;
+  gate?: Gate;
+  /** How far the train may creep on while the gate waits. */
+  creep?: number;
+}
+
+export type RouteId = 'hill' | 'bridge';
+
+export interface Route {
+  ko: string;
+  /** Height of the rails, as [x, height] points. */
   track: [number, number][];
-  tunnel: { from: number; to: number };
-  sunRise: { from: number; to: number };
+  /** Moves the camera down between the points and the merge, to show what is below the rails. */
+  lift?: number;
+  /** Stretches the train travels by itself: [from, to, speed]. */
+  auto: [number, number, number][];
   beats: Beat[];
 }
 
-export interface Station {
-  letter: string;
-  word: string;
-  ko: string;
-  art: string;
-  letterSentence: SentenceId;
-  wordSentence: SentenceId;
-  sentences: SentenceId[];
-  mission: { prompt: SentenceId; counts: SentenceId[] };
+export interface Journey {
+  cruise: number;
+  startX: number;
+  endX: number;
+  length: number;
+  river: { from: number; to: number };
+  opening: Beat[];
+  /** The line splits at `at`; at `merge` the two routes are level again and each goes its own way. */
+  fork: { at: number; merge: number; ask: SentenceId };
+  routes: Record<RouteId, Route>;
 }
 
 export const sentences = sentenceData as Record<SentenceId, Sentence>;
 export const trains = trainData as Train[];
-export const journeys = journeyData as unknown as Journey[];
-export const stations = alphabetData as Station[];
+export const journey = journeyData as unknown as Journey;
 
 /** Must match word_key() in tools/generate_audio.py. */
 export const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z]/g, '');

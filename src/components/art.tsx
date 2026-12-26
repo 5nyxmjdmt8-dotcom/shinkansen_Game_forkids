@@ -1,17 +1,5 @@
 /** Reusable illustrations. Each fills the box it is given. */
 
-export function Apple({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 104" aria-hidden="true">
-      <path d="M51 30C49 18 52 9 60 3" fill="none" stroke="#7a4a25" strokeWidth="6" strokeLinecap="round" />
-      <path d="M56 19C64 5 82 4 92 11C84 25 68 28 56 19Z" fill="#5aa845" />
-      <path d="M50 30C36 19 6 23 6 56C6 82 25 102 39 101C45 100 47 98 50 98C53 98 55 100 61 101C75 102 94 82 94 56C94 23 64 19 50 30Z" fill="#dd2c33" />
-      <path d="M50 98C53 98 55 100 61 101C75 102 94 82 94 56C94 43 89 34 82 29C90 58 74 86 50 98Z" fill="#b51a2b" />
-      <path d="M18 54C18 42 25 35 33 34" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="7" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function Star({ className, empty }: { className?: string; empty?: boolean }) {
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
@@ -59,25 +47,6 @@ export function StationCat({ className }: { className?: string }) {
       <path d="M34 42C36 16 104 16 106 42C86 34 54 34 34 42Z" fill="#24416b" />
       <path d="M32 44C54 32 86 32 108 44L104 51C84 41 56 41 36 51Z" fill="#cf2f3e" />
       <circle cx="70" cy="27" r="6" fill="#f3c644" />
-    </svg>
-  );
-}
-
-export function AppleTree({ apples = true, className }: { apples?: boolean; className?: string }) {
-  const spots = [[70, 90], [128, 62], [186, 96], [104, 132], [160, 136]];
-  return (
-    <svg className={className} viewBox="0 0 256 320" aria-hidden="true">
-      <path d="M112 316C120 270 118 220 112 180H146C140 220 140 270 150 316Z" fill="#8a5a33" />
-      <path d="M128 236L166 190" stroke="#8a5a33" strokeWidth="13" strokeLinecap="round" />
-      <path d="M52 186C10 184 4 128 38 112C24 66 74 34 108 48C126 8 194 14 202 58C244 62 254 122 224 140C226 184 176 202 150 186C122 208 78 206 52 186Z" fill="#4c9f47" />
-      <path d="M50 116C50 86 82 66 108 74C126 44 168 46 182 70C150 66 134 84 124 100C98 92 70 98 50 116Z" fill="#6bbb58" />
-      {apples && spots.map(([x, y]) => (
-        <g key={x} transform={`translate(${x} ${y})`}>
-          <circle r="14" fill="#dd2c33" />
-          <path d="M-7 -4C-6 -8 -3 -9 -1 -9" stroke="#fff" strokeOpacity=".8" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-          <path d="M0 -13C0 -18 3 -21 6 -22" stroke="#7a4a25" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        </g>
-      ))}
     </svg>
   );
 }

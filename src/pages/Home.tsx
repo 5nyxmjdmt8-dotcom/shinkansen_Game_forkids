@@ -27,7 +27,7 @@ export function Home({ train, stars, onPlay, onTrains }: Props) {
         <StationCat className="home-cat" />
       </div>
       <div className="home-stars" aria-label={`별 ${stars}개`}><Star empty={stars === 0} /><b>{stars}</b></div>
-      <h1 className="home-title" lang="en">Shinkansen <span>English Adventure</span></h1>
+      <h1 className="home-title" lang="en">Super Shinkansen <span>Adventure</span></h1>
       <button className="play" onClick={onPlay} aria-label="여행 시작"><PlayIcon /></button>
       <button className="home-pick" onClick={onTrains} aria-label="기차 바꾸기">
         <TrainFront train={train.id} />

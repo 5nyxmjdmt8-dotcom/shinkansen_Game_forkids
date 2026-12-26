@@ -139,6 +139,19 @@ class Speech {
     return this.end(ticket);
   }
 
+  /** Speaks several sentences as one stretch of speech; `getState` names the one being heard. */
+  async sayAll(ids: SentenceId[], speed: Speed) {
+    if (!ids.length) return true;
+    const ticket = this.begin(ids[0]);
+    for (const id of ids) {
+      if (ticket !== this.ticket) return false;
+      if (id !== this.state.sentence) this.setState({ sentence: id, word: null });
+      await this.playClip(sentenceClip(id, speed), ticket);
+      if (ticket === this.ticket) await wait(180);
+    }
+    return this.end(ticket);
+  }
+
   /** Speaks each word on its own, then the whole sentence. */
   async sayWords(id: SentenceId, speed: Speed) {
     const ticket = this.begin(id);

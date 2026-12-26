@@ -41,8 +41,11 @@ export const PauseIcon = () => (
 export const HomeIcon = () => (
   <Icon><path d="M6 24L24 8L42 24M12 21V40H36V21" /></Icon>
 );
-export const NextIcon = () => (
-  <Icon><path d="M8 24H38M26 11L39 24L26 37" strokeWidth="6" /></Icon>
+export const MicIcon = () => (
+  <Icon>
+    <rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor" />
+    <path d="M9 22C9 40 39 40 39 22M24 36V43" />
+  </Icon>
 );
 export const AgainIcon = () => (
   <Icon><path d="M39 25A15 15 0 1 1 34 13M35 4V14H25" /></Icon>

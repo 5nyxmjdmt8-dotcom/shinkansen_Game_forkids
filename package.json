@@ -1,9 +1,9 @@
 {
   "name": "shinkansen-english-adventure",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Shinkansen English Adventure: an English listening journey for ages 4-7 (iPad PWA), with the original letter-tracing game at tracing.html",
+  "description": "Super Shinkansen Adventure: an English listening adventure for ages 3-4 (iPad PWA), with the original letter-tracing game at tracing.html",
   "scripts": {
     "gen:offline": "node scripts/gen-offline-manifest.mjs",
     "dev": "npm run gen:offline && vite",

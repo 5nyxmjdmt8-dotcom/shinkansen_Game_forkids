@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react';
+import type { Action, Gate } from '../../lib/content';
+
+const ART: Record<Exclude<Action, 'fish'>, { ko: string; word: string; art: ReactNode }> = {
+  go: {
+    ko: '출발', word: 'GO!',
+    art: <path d="M24 50H70M50 26L76 50L50 74" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />,
+  },
+  stop: {
+    ko: '멈추기', word: 'STOP',
+    art: (
+      <path d="M32 52V30C32 22 42 22 42 30V22C42 14 52 14 52 22V24C52 16 62 16 62 24V32C62 25 71 25 71 33V60C71 76 62 86 50 86C38 86 32 78 24 64C19 55 27 50 32 57Z" fill="#fff" />
+    ),
+  },
+  light: {
+    ko: '불 켜기', word: 'Light!',
+    art: (
+      <>
+        <path d="M50 8C28 8 17 25 17 42C17 57 31 64 34 77H66C69 64 83 57 83 42C83 25 72 8 50 8Z" fill="#fff6c9" stroke="#8a5a00" strokeWidth="5" />
+        <path d="M36 85H64M42 94H58" stroke="#5e6b76" strokeWidth="7" strokeLinecap="round" />
+        <path d="M40 46L50 55L60 46M50 55V75" fill="none" stroke="#8a5a00" strokeWidth="4" strokeLinecap="round" />
+      </>
+    ),
+  },
+  hot: {
+    ko: '뜨겁게', word: 'Hot!',
+    art: (
+      <>
+        <path d="M50 6C54 26 82 36 82 64C82 84 68 95 50 95C32 95 18 84 18 64C18 50 28 44 32 30C38 36 41 40 42 46C50 36 52 22 50 6Z" fill="#fff" />
+        <path d="M51 40C54 52 69 58 69 72C69 84 60 90 50 90C40 90 32 83 32 73C32 64 39 60 41 53C45 56 47 58 48 62C51 56 52 48 51 40Z" fill="#ffb02e" />
+      </>
+    ),
+  },
+  jump: {
+    ko: '점프', word: 'Jump!',
+    art: <path d="M50 84V22M22 48L50 18L78 48" fill="none" stroke="#fff" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" />,
+  },
+  wash: {
+    ko: '씻기', word: 'Wash!',
+    art: (
+      <>
+        <path d="M50 10C62 30 76 44 76 62C76 78 65 90 50 90C35 90 24 78 24 62C24 44 38 30 50 10Z" fill="#fff" />
+        <path d="M36 62C36 72 43 79 52 79" fill="none" stroke="#3aa5dc" strokeWidth="7" strokeLinecap="round" />
+        <circle cx="16" cy="28" r="9" fill="#fff" opacity=".8" />
+        <circle cx="86" cy="24" r="7" fill="#fff" opacity=".8" />
+      </>
+    ),
+  },
+};
+
+interface Props {
+  gate: Gate;
+  /** Shine brightly: the child needs help. */
+  urgent: boolean;
+  /** At the start the button waits in the corner, as on a platform. */
+  corner?: boolean;
+  onAct: () => void;
+}
+
+/** The one big thing to touch. The train is waiting for it. */
+export function ActionButton({ gate, urgent, corner, onAct }: Props) {
+  if (gate.action === 'fish') return null;
+  const { ko, word, art } = ART[gate.action];
+  return (
+    <button className="action" data-action={gate.action} data-urgent={urgent || undefined} data-corner={corner || undefined} onClick={onAct} aria-label={ko}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">{art}</svg>
+      <b lang="en">{word}</b>
+    </button>
+  );
+}

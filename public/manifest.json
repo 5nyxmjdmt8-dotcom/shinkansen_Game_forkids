@@ -1,7 +1,7 @@
 {
-  "name": "Shinkansen English Adventure",
+  "name": "Super Shinkansen Adventure",
   "short_name": "Shinkansen",
-  "description": "신칸센을 타고 영어를 듣고 느끼는 어린이 영어 여행 (4–7세)",
+  "description": "신칸센을 직접 이끌며 쉬운 영어로 모험하는 유아 게임 (만 3–4세)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

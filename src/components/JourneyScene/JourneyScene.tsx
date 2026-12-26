@@ -1,12 +1,17 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
-import { stations, type Beat, type Journey, type TrainId } from '../../lib/content';
-import { advanceRide, startRide } from '../../lib/ride';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import type { Action, Gate, Journey, RouteId, SentenceId, TrainId } from '../../lib/content';
+import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../../lib/ride';
 import { sfx } from '../../lib/sfx';
 import { speech } from '../../lib/speech';
-import { clamp, createTrack, ramp } from '../../lib/track';
-import { Fuji } from '../art';
+import { clamp, ramp, type Track } from '../../lib/track';
+import { listenFor } from '../../lib/voice';
+import { ActionButton } from '../ActionButton/ActionButton';
+import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
-import { Cloud, Ground, Hills, SceneryBehind, SceneryFront, Sun } from './scenery';
+import {
+  CROSSING, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, ICE, MUD, SEA, SNOW, TUNNEL, Whale,
+} from './episodes';
+import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt } from './scenery';
 
 const CARS: CarKind[] = ['lead', 'middle', 'tail'];
 const COUPLING = 8;
@@ -15,46 +20,141 @@ const VIEW_HEIGHT = 800;
 const MIN_VIEW_WIDTH = 900;
 const RAIL_Y = 540;
 const DARK_SIZE = 4400;
+/** Where the train's nose sits across the screen: further back at a fork, to show both routes. */
+const TRAIN_AT = 0.52;
+const TRAIN_AT_FORK = 0.36;
+/** How far past the points the route buttons stand. */
+const SIGN_AHEAD = 450;
+/** After letting go, the train keeps rolling for a moment. */
+const ROLL_SECONDS = 1.3;
+const ROLL_SPEED = 170;
+/** A drag this long at a fork picks a route; upwards, it jumps. */
+const CHOOSING_DRAG = 70;
+const HINT_AFTER = 1.6;
+/** A child who does nothing gets help twice, then the story goes on by itself. */
+const HELP_AFTER = 5;
+const HELPS = 2;
+const SELF_DRIVE = 260;
+/** Seconds of holding or rubbing that wash the train. */
+const WASHING = 2.4;
 
 interface Props {
   journey: Journey;
   train: TrainId;
   paused: boolean;
-  onBeat: (beat: Beat) => void;
-  onArrive: () => void;
+  mic: boolean;
+  /** Wears the golden star of an earlier adventure. */
+  starred: boolean;
+  onSay: (ids: SentenceId[]) => void;
+  onMicRefused: () => void;
+  onArrive: (route: RouteId) => void;
 }
 
-/**
- * The moving picture. React renders it once; after that a frame loop moves the
- * layers directly, which keeps it smooth on an iPad.
- */
-export const JourneyScene = memo(function JourneyScene({ journey, train, paused, onBeat, onArrive }: Props) {
-  const root = useRef<HTMLDivElement>(null);
-  const live = useRef({ paused, onBeat, onArrive });
-  live.current = { paused, onBeat, onArrive };
+interface Finger {
+  id: number;
+  x: number;
+  y: number;
+  /** Where the current gesture started; reset on arriving at a fork so a held finger does not choose. */
+  startX: number;
+  startY: number;
+  onTrain: boolean;
+  moved: boolean;
+}
 
-  const track = useMemo(() => createTrack(journey.track), [journey]);
-  const length = journey.track[journey.track.length - 1][0];
-  const word = stations.find((s) => s.letter === journey.station)?.word ?? '';
+/** The scenery never changes during a ride, apart from the adventure being laid out at the fork. */
+const World = memo(function World({ journey, tracks, route }: { journey: Journey; tracks: Record<RouteId, Track>; route: RouteId | null }) {
+  return (
+    <>
+      <div className="depth" style={{ zIndex: 1 }}><Lineside /></div>
+      <div className="depth" style={{ zIndex: 2 }}>
+        <HillRoute journey={journey} hill={tracks.hill} />
+        {route && <EpisodeBehind route={route} journey={journey} track={tracks[route]} />}
+      </div>
+      <div className="depth" style={{ zIndex: 5 }}><BridgeRoute journey={journey} /></div>
+      <div className="depth" style={{ zIndex: 7 }}>
+        <Foreground />
+        {route && <EpisodeFront route={route} track={tracks[route]} />}
+      </div>
+    </>
+  );
+});
+
+const Mud = ({ width }: { width: number }) => (
+  <svg className="car-part" data-mud viewBox={`0 0 ${width} 150`} width={width} height="150" aria-hidden="true">
+    {Array.from({ length: Math.floor(width / 62) }, (_, i) => (
+      <path
+        key={i}
+        transform={`translate(${14 + i * 60} ${46 + ((i * 37) % 48)}) scale(${0.8 + ((i * 3) % 5) / 7})`}
+        d="M0 14C-4 -8 18 -18 30 -4C48 -12 58 10 44 20C46 36 24 40 18 28C8 34 0 26 0 14Z"
+        fill={i % 2 ? '#6f4524' : '#8a5a33'}
+      />
+    ))}
+  </svg>
+);
+
+const Wing = () => (
+  <svg className="wing" viewBox="0 0 220 130" aria-hidden="true">
+    <path d="M196 24C140 -4 50 10 6 66C36 60 50 64 58 74C78 66 96 70 104 84C126 74 146 80 152 96C176 92 200 74 210 52Z" fill="#fff" stroke="#8fb4d6" strokeWidth="6" strokeLinejoin="round" />
+    <path d="M58 72C90 48 130 38 170 42M104 82C126 62 150 56 184 56" fill="none" stroke="#bcd6ea" strokeWidth="6" strokeLinecap="round" />
+  </svg>
+);
+
+/**
+ * The moving picture. The child pulls the train along with a finger, picks a
+ * route at the fork and does one thing in every section. A frame loop moves the
+ * layers directly, which keeps it smooth on an iPad; React only handles the few
+ * things that come and go.
+ */
+export const JourneyScene = memo(function JourneyScene({ journey, train, paused, mic, starred, ...events }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  const live = useRef({ paused, ...events });
+  live.current = { paused, ...events };
+  const controls = useRef<{ take: (route: RouteId) => void; touch: (whole?: boolean) => void }>(null);
+
+  const [forked, setForked] = useState(false);
+  const [route, setRoute] = useState<RouteId | null>(null);
+  const [gate, setGate] = useState<Gate | null>(null);
+  const [opening, setOpening] = useState(true);
+  const [urgent, setUrgent] = useState(false);
+  const [caught, setCaught] = useState<number[]>([]);
+
+  const tracks = useMemo(() => ({ hill: routeTrack(journey, 'hill'), bridge: routeTrack(journey, 'bridge') }), [journey]);
 
   useEffect(() => {
     const stage = root.current!;
     const layer = (name: string) => stage.querySelector<HTMLElement>(`[data-layer="${name}"]`)!;
-    const [view, world, hills, fuji, clouds, sun, dark, beam] =
-      ['view', 'world', 'hills', 'fuji', 'clouds', 'sun', 'dark', 'beam'].map(layer);
-    const cars = [...stage.querySelectorAll<HTMLElement>('[data-car]')];
+    const [view, world, hills, fuji, clouds, dark, beam, cars, hand, snow, whale, elephants, heat, scope] =
+      ['view', 'world', 'hills', 'fuji', 'clouds', 'dark', 'beam', 'train', 'hand', 'snow', 'whale', 'elephants', 'heat', 'scope'].map(layer);
+    const carriages = [...stage.querySelectorAll<HTMLElement>('[data-car]')];
+    const muds = [...stage.querySelectorAll<SVGElement>('[data-mud]')];
+    const wings = [...stage.querySelectorAll<HTMLElement>('.wing')];
     const marker = stage.querySelector<HTMLElement>('[data-marker]')!;
-    const items = [...stage.querySelectorAll<HTMLElement | SVGElement>('[data-x0]')].map((el) => ({
-      el, x0: Number(el.dataset.x0), x1: Number(el.dataset.x1), shown: true,
-    }));
+    let items: { el: HTMLElement | SVGElement; x0: number; x1: number; shown: boolean }[] = [];
+    let parts: Partial<Record<'cut' | 'residents' | 'ice' | 'falls', HTMLElement>> = {};
+    let cracks: SVGElement[] = [];
+    let shards: SVGElement[] = [];
+    /** Finds the scenery again after React has added the chosen adventure. */
+    const collect = () => {
+      items = [...stage.querySelectorAll<HTMLElement | SVGElement>('[data-x0]')].map((el) => ({
+        el, x0: Number(el.dataset.x0), x1: Number(el.dataset.x1), shown: el.style.display !== 'none',
+      }));
+      parts = { cut: layer('cut'), residents: layer('residents'), ice: layer('ice'), falls: layer('falls') };
+      cracks = [...stage.querySelectorAll<SVGElement>('[data-crack]')];
+      shards = [...stage.querySelectorAll<SVGElement>('[data-shard]')];
+    };
+    collect();
+    const scenery = new MutationObserver(collect);
+    scenery.observe(world, { childList: true, subtree: true });
 
+    let scale = 1;
     let viewWidth = 1200;
     let viewHeight = VIEW_HEIGHT;
+    let bounds = stage.getBoundingClientRect();
     const resize = () => {
-      const { width, height } = stage.getBoundingClientRect();
-      const scale = Math.min(height / VIEW_HEIGHT, width / MIN_VIEW_WIDTH);
-      viewWidth = width / scale;
-      viewHeight = height / scale;
+      bounds = stage.getBoundingClientRect();
+      scale = Math.min(bounds.height / VIEW_HEIGHT, bounds.width / MIN_VIEW_WIDTH);
+      viewWidth = bounds.width / scale;
+      viewHeight = bounds.height / scale;
       view.style.width = `${viewWidth}px`;
       view.style.height = `${viewHeight}px`;
       view.style.transform = `scale(${scale})`;
@@ -64,44 +164,253 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     resize();
 
     const ride = startRide(journey);
+    let finger: Finger | null = null;
+    let roll = 0;
+    let idle = 0;
+    let helps = 0;
+    let selfDrive = false;
+    let trainAt = TRAIN_AT;
+    let cameraX = 0;
     let cameraY = 0;
+    let shake = 0;
+    let shownFork = false;
+    let shownGate: Gate | undefined;
+    let shownUrgent = false;
+    let wasFlying = false;
+    let water = 0;
+    const passed = new Set<string>();
     let frame = 0;
     let last = performance.now();
     let arrived = false;
 
-    const draw = (dt: number) => {
-      const { x } = ride;
-      const railY = RAIL_Y + (viewHeight - VIEW_HEIGHT) * 0.62;
-      const cameraX = x - viewWidth * 0.68;
-      const wantY = track.heightAt(x - 200) * 0.8;
-      cameraY += (wantY - cameraY) * Math.min(1, dt * 2.5);
+    const railY = () => RAIL_Y + (viewHeight - VIEW_HEIGHT) * 0.62;
+    const toWorld = (x: number, y: number) => ({ x: cameraX + x / scale, y: railY() + cameraY - y / scale });
+    const once = (name: string, when: boolean, play: () => void) => {
+      if (!when || passed.has(name)) return;
+      passed.add(name);
+      play();
+    };
 
-      world.style.transform = `translate3d(${-cameraX}px, ${railY + cameraY}px, 0)`;
-      hills.style.transform = `translate3d(${-cameraX * 0.3}px, ${railY - 250 + cameraY * 0.45}px, 0)`;
-      fuji.style.transform = `translate3d(${viewWidth * 0.5 - cameraX * 0.03}px, ${railY - 380 + cameraY * 0.25}px, 0)`;
+    const take = (id: RouteId) => {
+      if (!atFork(ride, journey)) return;
+      choose(ride, journey, id);
+      cars.style.zIndex = id === 'hill' ? '3' : '6';
+      roll = 2.2;
+      if (finger) finger.moved = true;
+      sfx.points();
+      setRoute(id);
+      live.current.onSay([]);
+    };
+
+    const SOUND: Record<Action, (step: number) => void> = {
+      go: () => { sfx.choo(); sfx.whoosh(); },
+      light: sfx.light,
+      fish: (step) => { sfx.bubbles(); sfx.note(step); },
+      stop: () => { sfx.brake(); sfx.elephant(); },
+      hot: sfx.sizzle,
+      jump: sfx.jump,
+      wash: sfx.splash,
+    };
+    /** Adds to the open gate and tells the child what happened. */
+    const progress = (amount: number) => {
+      const current = openGate(ride);
+      if (!current) return;
+      const step = Math.round(ride.progress * (current.taps ?? 1));
+      const done = act(ride, amount);
+      const said = current.each?.[step];
+      if (current.action !== 'wash' || done) SOUND[current.action](step);
+      if (done) {
+        live.current.onSay([...(said ? [said] : []), ...current.cheer]);
+        roll = 2.4;
+        if (finger) finger.moved = true;
+        if (current.action === 'hot') {
+          sfx.boom();
+          shake = 1;
+        }
+      } else if (said) live.current.onSay([said]);
+      if (current.action === 'fish') setCaught((c) => (c.includes(step) ? c : [...c, step]));
+    };
+    const touch = (whole = false) => {
+      const current = openGate(ride);
+      if (!current || live.current.paused) return;
+      idle = 0;
+      progress(whole ? 1 - ride.progress : current.action === 'wash' ? 0.2 : 1 / (current.taps ?? 1));
+    };
+    controls.current = { take, touch };
+
+    const down = (event: PointerEvent) => {
+      if (finger || live.current.paused) return;
+      const target = event.target as Element;
+      const washing = openGate(ride)?.action === 'wash';
+      if (target.closest('button') && !(washing && target.closest('.action'))) return;
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      finger = { id: event.pointerId, x, y, startX: x, startY: y, moved: false, onTrain: !!target.closest('[data-car]') };
+      selfDrive = false;
+      helps = 0;
+      // Capturing from the button would swallow its click, which counts as a touch too.
+      if (target.closest('button')) return;
+      try {
+        stage.setPointerCapture(event.pointerId);
+      } catch {
+        // The pointer is already gone; pointerup will not come, so forget it.
+        finger = null;
+      }
+    };
+    const move = (event: PointerEvent) => {
+      if (finger?.id !== event.pointerId) return;
+      finger.x = event.clientX - bounds.left;
+      finger.y = event.clientY - bounds.top;
+      const dx = (finger.x - finger.startX) / scale;
+      const rise = (finger.startY - finger.y) / scale;
+      const distance = Math.hypot(dx, rise);
+      if (distance > 12) finger.moved = true;
+      if (distance > CHOOSING_DRAG && atFork(ride, journey) && dx > -30) {
+        // Pulling up leads over the hill; pulling along or down leads to the bridge.
+        take(rise > Math.abs(dx) * 0.3 ? 'hill' : 'bridge');
+      }
+      if (rise > CHOOSING_DRAG && openGate(ride)?.action === 'jump') progress(1);
+    };
+    const up = (event: PointerEvent) => {
+      if (finger?.id !== event.pointerId) return;
+      const released = finger;
+      finger = null;
+      if (event.type === 'pointerup' && !released.moved) {
+        const spot = toWorld(released.x, released.y);
+        if (released.onTrain) sfx.horn();
+        else if (atFork(ride, journey) && spot.x > ride.x + 60) {
+          take(spot.y > tracks.hill.heightAt(spot.x) / 2 + 50 ? 'hill' : 'bridge');
+        }
+      }
+      if (ride.velocity > 20 || released.moved) roll = Math.max(roll, ROLL_SECONDS);
+    };
+    stage.addEventListener('pointerdown', down);
+    stage.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+
+    const pullSpeed = (dt: number) => {
+      roll = Math.max(0, roll - dt);
+      const rolling = selfDrive ? SELF_DRIVE : roll > 0 ? ROLL_SPEED : 0;
+      if (!finger) return rolling;
+      // Either hold a finger ahead of the train, or grab the train and drag it.
+      const ahead = toWorld(finger.x, finger.y).x - ride.x;
+      const dragged = finger.moved ? ((finger.x - finger.startX) / scale) * 2.5 : 0;
+      return Math.max(rolling, clamp(Math.max(ahead, dragged) * 1.8, 0, journey.cruise));
+    };
+
+    /** Nothing can be failed: help comes by itself, and in the end so does success. */
+    const help = (dt: number, speaking: boolean) => {
+      const current = openGate(ride);
+      const forking = atFork(ride, journey);
+      const resting = !current && !forking && ride.velocity < 15 && !(ride.route && ride.beat === ride.beats.length - 1);
+      const washing = finger && current?.action === 'wash';
+      const waiting = !speaking && !washing && (current || forking || (resting && !finger));
+      idle = waiting ? idle + dt : 0;
+      if (idle > (helps < HELPS ? HELP_AFTER : 3)) {
+        idle = 0;
+        helps++;
+        if (current) {
+          if (helps > HELPS) touch();
+          else live.current.onSay(['touch_here', current.word]);
+        } else if (forking) {
+          if (helps > HELPS) take('bridge');
+          else live.current.onSay(['touch_here', journey.fork.ask]);
+        } else {
+          selfDrive = true;
+          helps = 0;
+        }
+      }
+      stage.dataset.hint = String(resting && !finger && idle > HINT_AFTER);
+      const wantUrgent = !!current && helps > 0;
+      if (wantUrgent !== shownUrgent) {
+        shownUrgent = wantUrgent;
+        setUrgent(wantUrgent);
+      }
+    };
+
+    const draw = (dt: number) => {
+      const { x, track, since } = ride;
+      const height = track.heightAt(x);
+      const hill = ride.route === 'hill';
+      const bridge = ride.route === 'bridge';
+      trainAt += ((atFork(ride, journey) ? TRAIN_AT_FORK : TRAIN_AT) - trainAt) * Math.min(1, dt * 2);
+      shake = Math.max(0, shake - dt * 1.4);
+      cameraX = x - viewWidth * trainAt + Math.sin(shake * 60) * shake * 14;
+      const { at, merge } = journey.fork;
+      const lift = ride.route ? (journey.routes[ride.route].lift ?? 0) : 0;
+      const lowered = lift * ramp(x, at + 200, at + 700) * (1 - ramp(x, merge - 500, merge));
+      const wantY = (height > 0 ? height * 0.8 : height) - lowered;
+      cameraY += (wantY - cameraY) * Math.min(1, dt * 4);
+
+      const rail = railY();
+      world.style.transform = `translate3d(${-cameraX}px, ${rail + cameraY}px, 0)`;
+      hills.style.transform = `translate3d(${-cameraX * 0.3}px, ${rail - 250 + cameraY * 0.45}px, 0)`;
+      fuji.style.transform = `translate3d(${viewWidth * 0.5 - cameraX * 0.03}px, ${rail - 380 + cameraY * 0.25}px, 0)`;
       clouds.style.transform = `translate3d(${-cameraX * 0.12}px, ${cameraY * 0.15}px, 0)`;
 
-      const rise = ramp(x, journey.sunRise.from, journey.sunRise.to);
-      sun.style.transform = `translate3d(${viewWidth * 0.2}px, ${400 - rise * 340}px, 0)`;
-      sun.style.opacity = String(rise);
-
+      // Frozen to the spot in front of the ice, the train shivers.
+      const shiver = openGate(ride)?.action === 'hot' ? Math.sin(performance.now() / 22) * 2.2 : 0;
       let front = x;
       CARS.forEach((kind, i) => {
         const size = CAR_LENGTH[kind];
         const pose = track.carriage(front, size);
-        cars[i].style.transform =
-          `translate3d(${pose.x - size / 2}px, ${-pose.y - CAR_HEIGHT}px, 0) rotate(${-pose.angle}deg)`;
+        carriages[i].style.transform =
+          `translate3d(${pose.x - size / 2 + shiver}px, ${-pose.y - CAR_HEIGHT}px, 0) rotate(${-pose.angle}deg)`;
         front = track.behind(front, size + COUPLING);
       });
 
-      // It gets dark as the train goes in, darkest in the middle, light again on the way out.
-      const { from, to } = journey.tunnel;
-      const inside = ramp(x, from + 100, from + 900) * (1 - ramp(x, to - 420, to + 260));
-      const deep = ramp(x, from + 1500, from + 2100);
-      const darkness = inside * (0.62 + 0.38 * deep);
-      dark.style.opacity = String(darkness);
-      dark.style.transform = `translate3d(${x - 130 - DARK_SIZE / 2}px, ${-track.heightAt(x) - 80 - DARK_SIZE / 2}px, 0)`;
-      beam.style.opacity = String(darkness);
+      // It gets dark inside the mountain, and stays dark until the child turns on the light.
+      const lit = ramp(since.light ?? 0, 0, 0.5);
+      const inside = bridge ? ramp(x, TUNNEL.from + 100, TUNNEL.from + 600) * (1 - ramp(x, TUNNEL.to - 260, TUNNEL.to + 300)) : 0;
+      dark.style.opacity = String(inside * (0.55 + 0.42 * ramp(x, TUNNEL.from + 450, TUNNEL.from + 850) - 0.72 * lit));
+      dark.style.transform = `translate3d(${x - 130 - DARK_SIZE / 2}px, ${-height - 80 - DARK_SIZE / 2}px, 0)`;
+      const depth = bridge ? ramp(-height, 60, 260) : 0;
+      beam.style.opacity = String(Math.max(inside * lit, depth * 0.55));
+      scope.style.transform = `scaleY(${depth})`;
+      const open = bridge ? ramp(x, TUNNEL.from - 450, TUNNEL.from + 60) * (1 - ramp(x, TUNNEL.to + 250, TUNNEL.to + 800)) : 0;
+      if (parts.cut) parts.cut.style.opacity = String(open);
+      if (parts.residents) parts.residents.style.opacity = String(open * lit);
+
+      // The whale lifts the train ashore on its back.
+      if (bridge) {
+        const push = ramp(x, 10350, 10680);
+        const leave = ramp(x, 11650, 12150);
+        const pose = track.carriage(x, CAR_LENGTH.lead);
+        whale.style.opacity = String(push * (1 - leave));
+        whale.style.transform =
+          `translate3d(${pose.x - 560}px, ${-pose.y - 60 + (1 - push) * 320 + leave * 380}px, 0) rotate(${-pose.angle * 0.8}deg)`;
+        // The elephants walk off the rails towards us once the train has stopped.
+        const walk = ramp(since.stop ?? 0, 0.8, 5);
+        const step = walk > 0 && walk < 1 ? Math.abs(Math.sin((since.stop ?? 0) * 5)) * 9 : 0;
+        elephants.style.transform = `translate3d(${CROSSING - 60 - walk * 130}px, ${-250 + walk * 190 - step}px, 0) scale(${0.8 + walk * 0.3})`;
+        elephants.style.opacity = String(ramp(x, 11900, 12200));
+      }
+
+      if (hill) {
+        const heatNow = openGate(ride)?.action === 'hot' ? ride.progress : since.hot === undefined ? 0 : 1 - ramp(since.hot, 1.2, 2.6);
+        heat.style.opacity = String(heatNow);
+        const broken = since.hot;
+        if (parts.ice) parts.ice.style.opacity = broken === undefined ? '1' : '0';
+        cracks.forEach((c) => (c.style.opacity = heatNow >= Number(c.dataset.crack) ? '1' : '0'));
+        shards.forEach((s, i) => {
+          const t = broken ?? 0;
+          s.style.opacity = broken === undefined ? '0' : String(1 - ramp(t, 0.7, 1.7));
+          s.style.transform = `translate(${t * (120 + (i % 5) * 110)}px, ${-t * (520 - (i % 4) * 110) + t * t * 620}px) rotate(${t * (i % 2 ? 300 : -240)}deg)`;
+        });
+
+        const flying = ramp(since.jump ?? 0, 0, 0.4) * (1 - ramp(x, 10900, 11300));
+        wings.forEach((w) => (w.style.transform = `scale(${flying}) rotate(${Math.sin(performance.now() / 130) * 14 * flying}deg)`));
+
+        const dirt = ramp(x, MUD.from + 60, MUD.from + 420);
+        const washed = openGate(ride)?.action === 'wash' ? ride.progress : ramp(since.wash ?? -1, -1, 0.3);
+        muds.forEach((m) => (m.style.opacity = String(dirt * (1 - (since.wash === undefined && openGate(ride)?.action !== 'wash' ? 0 : washed)))));
+        water += ((openGate(ride)?.action === 'wash' && (ride.progress > 0 || finger) ? 1 : since.wash !== undefined && since.wash < 1.2 ? 1 : 0) - water) * Math.min(1, dt * 5);
+        if (parts.falls) parts.falls.style.opacity = String(water);
+      }
+      snow.style.opacity = String(hill ? ramp(x, SNOW.from - 100, SNOW.from + 500) * (1 - 0.7 * ramp(x, 7900, 8500)) * (1 - ramp(x, 9200, 9900)) : 0);
+
+      hand.style.transform = `translate3d(${x - 60}px, ${-height - 90}px, 0)`;
 
       for (const item of items) {
         const shown = item.x1 > cameraX - 200 && item.x0 < cameraX + viewWidth + 200;
@@ -111,19 +420,63 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         }
       }
       marker.style.left = `${clamp((x - journey.startX) / (journey.endX - journey.startX), 0, 1) * 100}%`;
+
+      once('sea', bridge && x > SEA.from + 200, sfx.splash);
+      once('whale', bridge && x > 10420, sfx.whale);
+      once('wind', hill && x > SNOW.from + 150, sfx.wind);
+      once('ice', hill && x > ICE.from - 500, sfx.wind);
+      const flyingNow = hill && x > 9200 && x < 10500;
+      if (wasFlying && !flyingNow) sfx.note(2);
+      wasFlying = flyingNow;
     };
 
+    let waterSound = 0;
     const tick = (time: number) => {
       const dt = Math.min(0.05, (time - last) / 1000);
       last = time;
       if (!live.current.paused) {
-        const beat = advanceRide(ride, journey, dt, speech.getState().sentence !== null);
-        if (beat) live.current.onBeat(beat);
+        const speaking = speech.getState().sentence !== null;
+        const beat = advanceRide(ride, journey, dt, { speed: pullSpeed(dt), speaking });
+        if (beat) live.current.onSay(beat.say);
+
+        const current = openGate(ride);
+        if (current?.action === 'wash' && finger) {
+          progress(dt / WASHING);
+          waterSound -= dt;
+          if (waterSound <= 0) {
+            waterSound = 0.4;
+            sfx.water();
+          }
+        }
+
+        const forking = atFork(ride, journey);
+        if (forking !== shownFork) {
+          shownFork = forking;
+          helps = 0;
+          idle = 0;
+          setForked(forking);
+          if (forking) {
+            live.current.onSay([journey.fork.ask]);
+            if (finger) Object.assign(finger, { startX: finger.x, startY: finger.y, moved: true });
+          }
+        }
+        const nowGate = openGate(ride);
+        if (nowGate !== shownGate) {
+          shownGate = nowGate;
+          helps = 0;
+          idle = 0;
+          setGate(nowGate ?? null);
+          setOpening(ride.beat < journey.opening.length);
+          if (finger) Object.assign(finger, { startX: finger.x, startY: finger.y });
+        }
+        help(dt, speaking);
         draw(dt);
         if (ride.arrived && !arrived) {
           arrived = true;
-          live.current.onArrive();
+          live.current.onArrive(ride.route!);
         }
+      } else {
+        finger = null;
       }
       if (!arrived) frame = requestAnimationFrame(tick);
     };
@@ -132,11 +485,33 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      scenery.disconnect();
+      stage.removeEventListener('pointerdown', down);
+      stage.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
-  }, [journey, track]);
+  }, [journey, tracks]);
 
-  const span = journey.endX - journey.startX;
-  const mark = (x: number) => `${((x - journey.startX) / span) * 100}%`;
+  // The microphone only listens while the train waits for a word, and never to the game's own voice.
+  useEffect(() => {
+    if (!mic || !gate || paused) return;
+    let stop = () => {};
+    let listening = false;
+    const update = () => {
+      const quiet = speech.getState().sentence === null;
+      if (quiet === listening) return;
+      listening = quiet;
+      stop();
+      stop = quiet ? listenFor(gate.heard, () => controls.current?.touch(true), () => live.current.onMicRefused()) : () => {};
+    };
+    update();
+    const unsubscribe = speech.subscribe(update);
+    return () => {
+      unsubscribe();
+      stop();
+    };
+  }, [mic, gate, paused]);
 
   return (
     <div className="scene" ref={root}>
@@ -147,29 +522,70 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
             <div key={x} className="cloud" style={{ left: x, top: 50 + ((i * 67) % 130), width: 170 + ((i * 53) % 90) }}><Cloud /></div>
           ))}
         </div>
-        <div className="layer sun" data-layer="sun"><Sun /></div>
-        <div className="layer" data-layer="hills"><Hills width={length * 0.3 + 2400} /></div>
+        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} /></div>
         <div className="layer" data-layer="world">
-          <SceneryBehind journey={journey} track={track} word={word} />
-          <Ground track={track} length={length} />
-          {CARS.map((kind, i) => (
-            <div key={kind} className="car" data-car style={{ width: CAR_LENGTH[kind], height: CAR_HEIGHT, zIndex: CARS.length - i }} onPointerDown={sfx.horn}>
-              <TrainCar train={train} kind={kind} lit />
-              {kind === 'lead' && <div className="beam" data-layer="beam" />}
-            </div>
+          <World journey={journey} tracks={tracks} route={route} />
+          <div className="depth" data-layer="train" style={{ zIndex: 6 }}>
+            {CARS.map((kind, i) => (
+              <div key={kind} className="car" data-car style={{ width: CAR_LENGTH[kind], height: CAR_HEIGHT, zIndex: CARS.length - i }}>
+                {kind === 'lead' && (
+                  <svg className="scope" data-layer="scope" viewBox="0 0 90 90" aria-hidden="true">
+                    <path d="M30 90V34C30 16 42 12 72 12V38H54V90Z" fill="#ffc933" /><rect x="66" y="6" width="16" height="38" rx="5" fill="#e79a12" /><rect x="72" y="12" width="8" height="26" rx="3" fill="#bfe6f5" />
+                  </svg>
+                )}
+                <TrainCar train={train} kind={kind} lit />
+                <Mud width={CAR_LENGTH[kind] - (kind === 'middle' ? 0 : 40)} />
+                {kind !== 'tail' && <Wing />}
+                {kind === 'lead' && (
+                  <>
+                    <div className="heat" data-layer="heat" />
+                    {starred && <div className="nose-star"><Star /></div>}
+                    <div className="beam" data-layer="beam" />
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="layer whale" data-layer="whale" style={{ display: route === 'bridge' ? undefined : 'none' }}><Whale /></div>
+          <div className="layer elephants" data-layer="elephants" style={{ display: route === 'bridge' ? undefined : 'none' }}><ElephantFamily /></div>
+          {route !== 'hill' && <div className="fish jumping" style={{ left: 4180, top: 60 }}><Fish /></div>}
+          {route === 'bridge' && FISH.map((f, i) => (
+            <button
+              key={f.x}
+              className="fish swimming"
+              data-big={f.big || undefined}
+              data-caught={caught.includes(i) || undefined}
+              data-ready={gate?.action === 'fish' && caught.length === i || undefined}
+              style={{ left: f.x, top: -f.y, animationDelay: `${-i * 0.8}s` }}
+              onClick={() => controls.current?.touch()}
+              aria-label="물고기"
+            >
+              <Fish color="#4aa3e8" fin="#2b7fc4" />
+            </button>
           ))}
           <div className="layer dark" data-layer="dark" style={{ width: DARK_SIZE, height: DARK_SIZE }} />
-          <SceneryFront journey={journey} track={track} />
+          {forked && (['hill', 'bridge'] as RouteId[]).map((id) => (
+            <button
+              key={id}
+              className="route-sign"
+              style={{ left: journey.fork.at + SIGN_AHEAD, top: id === 'hill' ? -tracks.hill.heightAt(journey.fork.at + SIGN_AHEAD) - 150 : 0 }}
+              onClick={() => controls.current?.take(id)}
+              aria-label={journey.routes[id].ko}
+            >
+              <RouteArt route={id} />
+            </button>
+          ))}
+          <div className="hand" data-layer="hand"><Hand /></div>
         </div>
+        <div className="snow" data-layer="snow" aria-hidden="true" />
       </div>
-      <div className="route" aria-hidden="true">
+      <div className="route" data-layer="route" aria-hidden="true">
         <div className="route-line">
-          <svg style={{ left: mark(3900) }} viewBox="0 0 40 24"><path d="M2 22C12 22 13 4 20 4S28 22 38 22Z" fill="#6fb552" /></svg>
-          <svg style={{ left: mark((journey.tunnel.from + journey.tunnel.to) / 2) }} viewBox="0 0 40 24"><path d="M3 22V16A17 14 0 0 1 37 16V22Z" fill="#8e97a1" /><path d="M11 22V17A9 8 0 0 1 29 17V22Z" fill="#39415f" /></svg>
-          <span className="route-end">{journey.station}</span>
+          <span className="route-end"><Star /></span>
           <i data-marker />
         </div>
       </div>
+      {gate && <ActionButton key={`${gate.action}${opening}`} gate={gate} urgent={urgent} corner={opening} onAct={() => controls.current?.touch()} />}
     </div>
   );
 });

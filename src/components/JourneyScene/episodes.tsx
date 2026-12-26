@@ -1,0 +1,324 @@
+import type { ReactNode } from 'react';
+import type { Journey, RouteId } from '../../lib/content';
+import type { Track } from '../../lib/track';
+import { Bat, Duck, Elephant, Fish, Owl, Penguin, Whale } from './friends';
+import { Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
+import { StationCat } from '../art';
+
+/** Where things stand. Beats in journey.json are placed to match. */
+export const TUNNEL = { from: 5900, to: 8350 };
+export const SEA = { from: 8870, to: 11800, surface: -34, floor: -560 };
+export const FISH = [{ x: 9790, y: -260 }, { x: 10110, y: -180 }, { x: 10290, y: -350, big: true }];
+export const CROSSING = 12810;
+export const SNOW = { from: 5200, to: 9290 };
+export const ICE = { from: 6690, to: 7030 };
+export const RAINBOW = { from: 10380, to: 11900 };
+export const MUD = { from: 12020, to: 12760 };
+export const FALLS = { from: 12760, to: 13360 };
+export const STATION_X = 14330;
+
+const RAINBOW_COLORS = ['#ef5350', '#ff9f3f', '#ffd93d', '#5ec46a', '#46a8e8', '#8a6fd8'];
+const flat = () => 0;
+
+const pathAlong = (track: Track, from: number, to: number, offset = 0) => {
+  const points: string[] = [];
+  for (let x = from; x <= to; x += 20) points.push(`${x} ${(-track.heightAt(x) - offset).toFixed(1)}`);
+  return `M${points.join('L')}`;
+};
+
+/** An svg in track coordinates, for shapes that follow the rails. */
+const Along = ({ from, to, className, layer, children }: { from: number; to: number; className?: string; layer?: string; children: ReactNode }) => (
+  <svg className={`prop ${className ?? ''}`} data-layer={layer} data-x0={from} data-x1={to} style={{ left: 0, top: 0 }} width="1" height="1" overflow="visible" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const Palm = ({ x, height = 330 }: { x: number; height?: number }) => (
+  <Prop x={x} y={-8} width={260} height={height}>
+    <svg viewBox="0 0 260 330">
+      <path d="M118 328C128 240 122 160 108 96L132 90C148 160 154 240 150 328Z" fill="#a9743f" />
+      <path d="M116 290H150M118 250H152M117 210H150M114 170H146M110 130H140" stroke="#7f5229" strokeWidth="6" />
+      <g fill="#3f9a4d">
+        <path d="M120 96C80 50 30 54 4 96C44 84 84 88 120 104Z" /><path d="M120 96C160 46 220 50 254 98C212 82 164 88 124 104Z" />
+        <path d="M118 98C70 92 40 130 38 176C64 140 92 120 124 108Z" /><path d="M122 98C172 92 206 128 212 178C182 140 152 120 118 108Z" />
+      </g>
+      <path d="M118 98C100 50 118 14 150 4C142 40 140 70 128 102Z" fill="#5cb85f" />
+      <circle cx="112" cy="108" r="13" fill="#7a4a25" /><circle cx="136" cy="112" r="13" fill="#8a5a33" />
+    </svg>
+  </Prop>
+);
+
+const Bush = ({ x, flower }: { x: number; flower: string }) => (
+  <Prop x={x} y={-6} width={220} height={110}>
+    <svg viewBox="0 0 220 110">
+      <path d="M6 110C-4 70 26 48 50 56C60 18 112 10 128 44C160 26 196 46 190 74C216 78 220 100 212 110Z" fill="#2f8a48" />
+      <path d="M40 80C56 60 84 62 92 82M120 74C136 56 160 62 168 82" stroke="#58b567" strokeWidth="8" fill="none" strokeLinecap="round" />
+      {[[58, 84], [112, 52], [160, 90]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="11" fill={flower} />)}
+    </svg>
+  </Prop>
+);
+
+const RainbowArch = () => (
+  <svg viewBox="0 0 1500 760">
+    {RAINBOW_COLORS.map((color, i) => (
+      <path key={color} d={`M${40 + i * 34} 760A${710 - i * 34} ${700 - i * 34} 0 0 1 ${1460 - i * 34} 760`} fill="none" stroke={color} strokeWidth="35" />
+    ))}
+  </svg>
+);
+
+/** The finishing platform, the same for both adventures. */
+function RainbowStation({ track }: { track: Track }) {
+  return (
+    <>
+      <Prop x={STATION_X - 120} y={0} width={1500} height={760}>
+        <RainbowArch />
+      </Prop>
+      <Prop x={STATION_X} y={-8} width={1300} height={360}><Platform label="Rainbow" /></Prop>
+      <RoundTrees at={[14060, 15740, 16100]} height={track.heightAt} />
+      <Pines at={[15940, 16300]} height={track.heightAt} />
+    </>
+  );
+}
+
+const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }[]> = {
+  bridge: [
+    { art: <Owl />, width: 90, height: 112 },
+    { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 110, height: 70 },
+    { art: <Elephant />, width: 170, height: 144 },
+  ],
+  hill: [
+    { art: <Penguin />, width: 86, height: 118 },
+    { art: <Duck />, width: 104, height: 92 },
+    { art: <Penguin />, width: 66, height: 90 },
+  ],
+};
+
+/** Everyone met on the way, waiting on the platform. */
+export function Friends({ route }: { route: RouteId }) {
+  let x = 15012;
+  return (
+    <>
+      <Prop x={x - 6} y={62} width={104} height={141}><div className="cheering"><StationCat /></div></Prop>
+      {FRIENDS[route].map(({ art, width, height }, i) => {
+        x += i === 0 ? 112 : FRIENDS[route][i - 1].width + 10;
+        return (
+          <Prop key={i} x={x} y={64} width={width} height={height}>
+            <div className="cheering" style={{ animationDelay: `${-0.17 * (i + 1)}s` }}>{art}</div>
+          </Prop>
+        );
+      })}
+    </>
+  );
+}
+
+function BridgeBehind({ journey, track }: { journey: Journey; track: Track }) {
+  const seaWidth = SEA.to - SEA.from;
+  const deep = -SEA.floor;
+  return (
+    <>
+      <RoundTrees at={[5380, 8420]} height={flat} />
+      <Pines at={[5560, 5720]} height={flat} />
+      <Mountain {...TUNNEL} base={0}>
+        {[{ x: 1050, y: 560, at: <Owl />, w: 120, h: 150 }, { x: 1480, y: 590, at: <Owl />, w: 96, h: 120 }].map((o) => (
+          <div key={o.x} className="glow" style={{ left: o.x + 300, top: o.y, width: o.w, height: o.h }}>{o.at}</div>
+        ))}
+        {[{ x: 1270, y: 600 }, { x: 1690, y: 560 }, { x: 860, y: 610 }].map((o) => (
+          <div key={o.x} className="glow bat" style={{ left: o.x + 300, top: o.y, width: 170, height: 104 }}><Bat /></div>
+        ))}
+      </Mountain>
+      <Prop x={SEA.from} y={SEA.floor - 500} width={seaWidth} height={deep + 500 + SEA.surface}>
+        <svg viewBox={`0 0 ${seaWidth} ${deep + 500 + SEA.surface}`}>
+          <defs>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#6fd0ec" /><stop offset=".5" stopColor="#2e9bd0" /><stop offset="1" stopColor="#1b6ca8" />
+            </linearGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#sea)" />
+          {[500, 1050, 1600, 2150].map((x) => <path key={x} d={`M${x} 0H${x + 130}L${x - 60} 560H${x - 320}Z`} fill="#fff" opacity=".12" />)}
+          {[[760, 470], [1380, 440], [2040, 480]].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M0 80C-10 40 -46 40 -44 6M0 80C2 36 -14 20 0 -20M0 80C10 44 46 44 42 8" fill="none" stroke="#f2789a" strokeWidth="17" strokeLinecap="round" />
+              <path d="M110 80C92 40 126 24 108 -26M150 80C134 50 164 34 150 0" fill="none" stroke="#3fae7a" strokeWidth="13" strokeLinecap="round" className="sway" />
+            </g>
+          ))}
+        </svg>
+      </Prop>
+      <Ground rail={track.heightAt} from={journey.fork.merge} to={SEA.from} colors={['#7cc35d', '#69b14d']} />
+      <Ground rail={track.heightAt} from={SEA.from} to={SEA.to} colors={['#ecd9a0', '#dcc586']} />
+      {[11840, 12080, 12360, 13290, 13560, 13820].map((x, i) => <Palm key={x} x={x} height={300 + (i % 3) * 46} />)}
+      {[12240, 12560, 13400, 13720].map((x, i) => <Bush key={x} x={x} flower={['#ff7fa5', '#ffd34d'][i % 2]} />)}
+      <Ground rail={track.heightAt} from={SEA.to} to={journey.length} colors={['#6db956', '#57a546']} />
+      <Prop x={CROSSING - 90} y={-60} width={560} height={62}>
+        <svg viewBox="0 0 560 62"><path d="M20 0H500L560 62H0Z" fill="#d9b77e" /><path d="M10 12H512M6 34H532" stroke="#5e6b76" strokeWidth="6" /></svg>
+      </Prop>
+    </>
+  );
+}
+
+/** Lets one kind of ground run out over the next, instead of a straight edge. */
+const Drift = ({ x, y = 0, color, mirror }: { x: number; y?: number; color: string; mirror?: boolean }) => (
+  <Along from={x - 420} to={x + 420}>
+    <path transform={`translate(${x} ${-y}) scale(${mirror ? -1 : 1} 1)`} d="M6 34C-60 40 -40 110 -110 130S-150 260 -230 300S-280 560 -400 700V1800H6Z" fill={color} />
+  </Along>
+);
+
+/** A glass tube over the rails, sea water in front of the train, and the animals. */
+function BridgeFront({ track }: { track: Track }) {
+  const width = SEA.to - SEA.from;
+  const height = -SEA.floor + 500 + SEA.surface;
+  const ribs: string[] = [];
+  for (let x = SEA.from + 330; x < SEA.to - 300; x += 220) ribs.push(`M${x} ${-track.heightAt(x) + 10}v-206`);
+  return (
+    <>
+      <Drift x={SEA.from} color="#ecd9a0" />
+      <Drift x={SEA.to} y={track.heightAt(SEA.to)} color="#6db956" />
+      <Portal x={TUNNEL.from} base={0} />
+      <Portal x={TUNNEL.to} base={0} />
+      <Along from={SEA.from} to={SEA.to}>
+        <path d={`${pathAlong(track, SEA.from + 300, SEA.to - 290, 98)}`} fill="none" stroke="#dff6ff" strokeOpacity=".2" strokeWidth="200" />
+        <path d={ribs.join('')} stroke="#dff6ff" strokeOpacity=".55" strokeWidth="9" />
+        <path d={pathAlong(track, SEA.from + 300, SEA.to - 290, 198)} fill="none" stroke="#f2fbff" strokeOpacity=".85" strokeWidth="10" strokeLinecap="round" />
+        <path d={pathAlong(track, SEA.from + 330, SEA.to - 320, 172)} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="8" strokeDasharray="150 46" strokeLinecap="round" />
+      </Along>
+      <Prop x={SEA.from} y={SEA.floor - 500} width={width} height={height}>
+        <svg viewBox={`0 0 ${width} ${height}`}>
+          <defs>
+            <linearGradient id="tint"><stop offset="0" stopColor="#2f9fd6" stopOpacity="0" /><stop offset=".16" stopColor="#2f9fd6" stopOpacity=".16" /><stop offset=".88" stopColor="#2f9fd6" stopOpacity=".16" /><stop offset="1" stopColor="#2f9fd6" stopOpacity="0" /></linearGradient>
+          </defs>
+          <rect width={width} height={height} fill="url(#tint)" />
+          <Waves width={width} rows={[10]} />
+          {Array.from({ length: 16 }, (_, i) => (
+            <circle key={i} className="bubble" style={{ animationDelay: `${-i * 0.7}s` }} cx={180 + i * 165} cy={480 - ((i * 97) % 220)} r={7 + ((i * 5) % 11)} fill="none" stroke="#fff" strokeWidth="4" opacity=".8" />
+          ))}
+        </svg>
+      </Prop>
+    </>
+  );
+}
+
+const SnowPine = ({ x, y }: { x: number; y: number }) => (
+  <Prop x={x} y={y - 8} width={130} height={236}>
+    <svg viewBox="0 0 120 220">
+      <rect x="52" y="170" width="16" height="48" fill="#80563a" />
+      <path d="M60 4L98 78H82L110 138H90L118 190H2L30 138H10L38 78H22Z" fill="#5b9a86" />
+      <path d="M60 4L98 78C84 70 74 82 60 74C46 82 36 70 22 78ZM82 80L110 138C94 128 80 142 60 134C40 142 26 128 10 138L38 80C50 88 70 88 82 80ZM90 140L118 190C100 182 82 196 60 188C38 196 20 182 2 190L30 140C48 148 72 148 90 140Z" fill="#fff" />
+    </svg>
+  </Prop>
+);
+
+function IceWall() {
+  const width = ICE.to - ICE.from;
+  return (
+    <Prop x={ICE.from} y={-20} width={width} height={440}>
+      <div className="ice" data-layer="ice">
+        <svg viewBox="0 0 340 440">
+          <path d="M14 440L0 250L34 130L70 170L110 30L150 90L196 6L236 96L272 50L318 170L340 300L330 440Z" fill="#a9e0f5" />
+          <path d="M110 30L96 230L34 130ZM196 6L180 250L150 90ZM272 50L262 260L318 170Z" fill="#dff6ff" />
+          <path d="M96 230L60 440H14L0 250ZM180 250L170 440H100L96 230ZM262 260L280 440H330L340 300Z" fill="#83cdea" />
+          <path d="M30 200L48 160M128 110L140 80M214 90L222 60" stroke="#fff" strokeWidth="9" strokeLinecap="round" />
+          <g fill="none" stroke="#3d7f9f" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
+            <path data-crack="0.3" d="M20 330L70 310L92 344L140 320M70 310L78 266" />
+            <path data-crack="0.6" d="M140 320L176 262L214 288L250 226M176 262L160 214M92 344L104 392" />
+          </g>
+        </svg>
+      </div>
+      {Array.from({ length: 14 }, (_, i) => (
+        <svg key={i} className="shard" data-shard={i} viewBox="0 0 60 60" style={{ left: (i % 4) * 78, top: 60 + Math.floor(i / 4) * 96, width: 50 + ((i * 13) % 40) }}>
+          <path d={i % 2 ? 'M8 50L30 2L56 38Z' : 'M4 24L36 4L54 44L18 56Z'} fill={i % 3 ? '#c4ecfa' : '#8fd6f0'} stroke="#fff" strokeWidth="4" />
+        </svg>
+      ))}
+    </Prop>
+  );
+}
+
+function HillBehind({ journey, track }: { journey: Journey; track: Track }) {
+  const cliff = (x: number) => (x > SNOW.to - 30 ? 300 : track.heightAt(x));
+  return (
+    <>
+      <Prop x={8430} y={0} width={1380} height={690}><RainbowArch /></Prop>
+      {[5360, 5560, 6100, 6420, 7160, 7420, 7700, 8160, 8520].map((x) => <SnowPine key={x} x={x} y={track.heightAt(x + 60)} />)}
+      {[[5980, 100], [6330, 84]].map(([x, w]) => (
+        <Prop key={x} x={x} y={-6} width={w} height={w * 1.36}><div className="cheering slow"><Penguin /></div></Prop>
+      ))}
+      {[[9420, 90], [9980, -40], [11160, 60], [11620, -20]].map(([x, y]) => (
+        <Prop key={x} x={x} y={y} width={420} height={200}><CloudBank /></Prop>
+      ))}
+      <Ground rail={track.heightAt} grass={cliff} from={journey.fork.merge} to={SNOW.to} colors={['#f4fafd', '#dcecf5']} />
+      <Prop x={SNOW.to - 40} y={-900} width={120} height={1200}>
+        <svg viewBox="0 0 120 1200"><path d="M0 0H42L66 60L48 130L84 260L60 420L96 620L70 900V1200H0Z" fill="#8a94a6" /><path d="M0 0H46L64 50L40 40L30 66L0 50Z" fill="#fff" /></svg>
+      </Prop>
+      <Along from={SNOW.to - 60} to={SNOW.to + 160}>
+        <path d={`M${SNOW.to - 40} -298H${SNOW.to + 40}L${SNOW.to + 90} -280`} fill="none" stroke="#b93a2e" strokeWidth="18" strokeLinejoin="round" />
+        <path d={`M${SNOW.to + 10} -290v80M${SNOW.to + 58} -286l16 60`} stroke="#d8483a" strokeWidth="11" strokeLinecap="round" />
+      </Along>
+      <Along from={RAINBOW.from} to={RAINBOW.to + 60}>
+        {RAINBOW_COLORS.map((color, i) => (
+          <path key={color} d={pathAlong(track, RAINBOW.from, RAINBOW.to, -14 - i * 20)} fill="none" stroke={color} strokeWidth="21" strokeLinecap="round" />
+        ))}
+        <path d={pathAlong(track, RAINBOW.from, RAINBOW.to, -2)} fill="none" stroke="#5e6b76" strokeWidth="5" />
+      </Along>
+      <Prop x={FALLS.from - 160} y={-10} width={FALLS.to - FALLS.from + 320} height={620}>
+        <svg viewBox="0 0 920 620">
+          <path d="M0 620C10 420 60 260 130 170C200 60 320 20 470 30C640 20 760 90 820 210C890 330 910 480 920 620Z" fill="#7d8b78" />
+          <path d="M130 170C200 60 320 20 470 30C640 20 760 90 820 210C740 150 640 180 560 130C440 170 300 110 130 170Z" fill="#69b14d" />
+          <path d="M200 120H700V620H200Z" fill="#8fd8f2" />
+          <path d="M240 130V620M330 130V620M430 130V620M520 130V620M620 130V620" stroke="#fff" strokeWidth="16" strokeDasharray="90 60" className="falling" />
+        </svg>
+      </Prop>
+      <Ground rail={flat} from={RAINBOW.to - 20} to={journey.length} colors={['#7cc35d', '#69b14d']} />
+      <RoundTrees at={[12080, 12420, 13640]} height={flat} />
+      <Prop x={13470} y={-4} width={130} height={112}><div className="cheering slow"><Duck /></div></Prop>
+    </>
+  );
+}
+
+const CloudBank = () => (
+  <svg viewBox="0 0 420 200">
+    <path d="M60 190C-6 190 2 116 62 118C64 54 150 34 186 84C226 26 330 40 330 112C420 100 432 190 366 190Z" fill="#fff" />
+    <path d="M60 190C30 190 14 172 16 152C90 176 330 176 404 150C404 176 390 190 366 190Z" fill="#dcebf5" />
+  </svg>
+);
+
+function HillFront() {
+  return (
+    <>
+      <Drift x={SNOW.from} color="#f4fafd" />
+      <Drift x={RAINBOW.to - 20} color="#7cc35d" />
+      <IceWall />
+      <Along from={MUD.from} to={MUD.to}>
+        {[MUD.from, MUD.from + 250, MUD.from + 490].map((x, i) => (
+          <path key={x} d={`M${x} 26C${x + 20} -6 ${x + 70} 2 ${x + 110} -4S${x + 220} -2 ${x + 250} 26C${x + 220} 56 ${x + 30} 58 ${x} 26Z`} fill={i % 2 ? '#7a4f2c' : '#8a5a33'} />
+        ))}
+      </Along>
+      <div className="prop falls" data-layer="falls" data-x0={FALLS.from} data-x1={FALLS.to} style={{ left: FALLS.from, top: -480, width: FALLS.to - FALLS.from, height: 560 }}>
+        <svg viewBox="0 0 600 560">
+          <rect x="20" width="560" height="500" fill="#a5e4f8" opacity=".55" />
+          <path d="M60 0V500M150 0V500M250 0V500M350 0V500M450 0V500M540 0V500" stroke="#fff" strokeOpacity=".8" strokeWidth="20" strokeDasharray="110 60" className="falling" />
+          {Array.from({ length: 17 }, (_, i) => (
+            <circle key={i} className="foam" style={{ animationDelay: `${-i * 0.13}s` }} cx={20 + i * 35} cy={470 - ((i * 47) % 150)} r={18 + ((i * 11) % 24)} fill="#fff" stroke="#cdeefa" strokeWidth="4" />
+          ))}
+        </svg>
+      </div>
+    </>
+  );
+}
+
+/** Everything after the fork that belongs to one adventure. */
+export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journey: Journey; track: Track }) => (
+  <>
+    {route === 'bridge' ? <BridgeBehind journey={journey} track={track} /> : <HillBehind journey={journey} track={track} />}
+    <RainbowStation track={track} />
+    <Friends route={route} />
+  </>
+);
+
+export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
+  route === 'bridge' ? <BridgeFront track={track} /> : <HillFront />;
+
+export const ElephantFamily = () => (
+  <>
+    <div className="facing-left" style={{ left: 0, width: 330 }}><Elephant /></div>
+    <div className="facing-left" style={{ left: 320, width: 170 }}><Elephant /></div>
+  </>
+);
+export { Fish, Whale };

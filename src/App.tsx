@@ -1,32 +1,29 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useProgress } from './hooks/useProgress';
-import { journeys, stations, trains } from './lib/content';
+import { sentences, trains, type SentenceId } from './lib/content';
 import { unlockSfx } from './lib/sfx';
 import { speech } from './lib/speech';
-import { Complete } from './pages/Complete';
 import { Home } from './pages/Home';
 import { Journey } from './pages/Journey';
-import { Station } from './pages/Station';
 import { TrainSelection } from './pages/TrainSelection';
 
-type Screen = 'home' | 'trains' | 'journey' | 'station' | 'complete';
-
-const journey = journeys[0];
-const station = stations.find((s) => s.letter === journey.station)!;
-const phrases = [...journey.beats.map((b) => b.sentence), ...station.sentences];
+type Screen = 'home' | 'trains' | 'journey';
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('home');
+  /** Counts rides, so "play again" starts a fresh one. */
+  const [ride, setRide] = useState(0);
   const progress = useProgress();
   const train = trains.find((t) => t.id === progress.trainId) ?? trains[0];
 
   const go = useCallback((next: Screen) => {
     speech.stop();
     setScreen(next);
+    if (next === 'journey') setRide((n) => n + 1);
   }, []);
   const goHome = useCallback(() => go('home'), [go]);
-  const arrive = useCallback(() => go('station'), [go]);
+  const play = useCallback(() => go('journey'), [go]);
 
   useEffect(() => {
     const unlock = () => {
@@ -36,12 +33,7 @@ export function App() {
     // 'click' as well: Safari does not count every pointerdown as permission to play.
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('click', unlock, true);
-    speech.preload([
-      ...trains.map((t) => t.sentence),
-      ...journey.beats.map((b) => b.sentence),
-      station.letterSentence, station.wordSentence, ...station.sentences,
-      station.mission.prompt, ...station.mission.counts, 'great_job',
-    ]);
+    speech.preload(Object.keys(sentences) as SentenceId[]);
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('click', unlock, true);
@@ -52,31 +44,25 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div className="app" style={{ '--accent': train.accent, '--accent-dark': train.accentDark } as CSSProperties}>
         <AnimatePresence mode="wait">
-          <motion.div key={screen} className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <motion.div key={`${screen}${ride}`} className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {screen === 'home' && (
-              <Home train={train} stars={progress.stars.length} onPlay={() => go('journey')} onTrains={() => go('trains')} />
+              <Home train={train} stars={progress.stars.length} onPlay={play} onTrains={() => go('trains')} />
             )}
             {screen === 'trains' && (
-              <TrainSelection selected={train.id} speed={progress.speed} onSelect={progress.setTrain} onHome={goHome} onPlay={() => go('journey')} />
+              <TrainSelection selected={train.id} speed={progress.speed} onSelect={progress.setTrain} onHome={goHome} onPlay={play} />
             )}
             {screen === 'journey' && (
-              <Journey journey={journey} train={train.id} speed={progress.speed} onSpeed={progress.setSpeed} onHome={goHome} onArrive={arrive} />
-            )}
-            {screen === 'station' && (
-              <Station
-                station={station}
+              <Journey
                 train={train.id}
                 speed={progress.speed}
+                mic={progress.mic}
+                starred={progress.stars.length > 0}
                 onSpeed={progress.setSpeed}
+                onMic={progress.setMic}
                 onHome={goHome}
-                onDone={() => {
-                  progress.earnStar(station.letter);
-                  go('complete');
-                }}
+                onAgain={play}
+                onStar={progress.earnStar}
               />
-            )}
-            {screen === 'complete' && (
-              <Complete letter={station.letter} phrases={phrases} speed={progress.speed} onAgain={() => go('journey')} onHome={goHome} />
             )}
           </motion.div>
         </AnimatePresence>
