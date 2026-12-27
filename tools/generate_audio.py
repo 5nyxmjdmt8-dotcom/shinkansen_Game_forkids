@@ -29,6 +29,15 @@ LIVELY = "Hi there! Are you ready? Here we go! Wow, look at that! It's a big, bi
 HUSHED = LIVELY + " Shh... it's very quiet in here."
 # Spoken in the hushed voice: the dark tunnel and the sleeping dinosaur.
 QUIET = {"into_the_tunnel", "its_dark", "sleeping_dinosaur", "go_slow"}
+# Written the way they should sound, where the plain text came out a little flat.
+SPOKEN = {
+    "up_the_hill": "Up the hill?!",
+    "up_up_up": "Up, up, up?!",
+    "wash_wash_wash": "Wash! Wash! Wash!!",
+    "super_fast": "Suuuper fast!!",
+    "super_train": "Suuuper train!!",
+    "rainbow_station": "Rainbow station!!",
+}
 SLOW = 0.74
 BATCH = 8
 
@@ -42,7 +51,7 @@ def lines(words):
     """What to say, by clip name."""
     texts = {k: s["text"] for k, s in json.loads((ROOT / "src/data/sentences.json").read_text("utf-8")).items()}
     if not words:
-        return texts
+        return {**texts, **SPOKEN}
     return {word_key(w): w.strip("!?,.").capitalize() + "." for t in texts.values() if " " in t for w in t.split()}
 
 
