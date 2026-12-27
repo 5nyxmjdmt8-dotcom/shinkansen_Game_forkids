@@ -361,6 +361,7 @@ svg { display: block; }
   .train-card .train-side { width: 100%; }
   .train-name small { display: block; margin: 0; }
   .episode-list { grid-template-columns: 1fr; width: min(100%, 28vh); }
+  .play.again { margin: 0; left: var(--edge); right: auto; }
   .home-cat { height: 24%; bottom: 10%; }
   .home-train { width: 120%; left: -40%; }
   .route { width: calc(100% - 2 * var(--u) - 4 * var(--edge)); }
