@@ -372,9 +372,9 @@ svg { display: block; }
 }
 @media (orientation: portrait) and (min-width: 600px) {
   .episode-list { width: 23vh; }
-  .train-list { gap: 1vmin; }
-  .train-card { padding: .6vmin 3% .4vmin; }
-  .train-card .train-side { width: min(100%, 17.5vh); }
+  .train-list { grid-template-columns: repeat(4, 1fr); }
+  .train-card { padding: 1.2vmin 3% .8vmin; }
+  .train-card .train-front { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
