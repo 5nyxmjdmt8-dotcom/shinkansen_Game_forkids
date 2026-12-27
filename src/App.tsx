@@ -1,19 +1,22 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useProgress } from './hooks/useProgress';
-import { sentences, trains, type SentenceId } from './lib/content';
+import { sentences, trains, type RouteId, type SentenceId } from './lib/content';
 import { unlockSfx } from './lib/sfx';
 import { speech } from './lib/speech';
+import { Episodes } from './pages/Episodes';
 import { Home } from './pages/Home';
 import { Journey } from './pages/Journey';
 import { TrainSelection } from './pages/TrainSelection';
 
-type Screen = 'home' | 'trains' | 'journey';
+type Screen = 'home' | 'trains' | 'episodes' | 'journey';
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('home');
   /** Counts rides, so "play again" starts a fresh one. */
   const [ride, setRide] = useState(0);
+  /** The adventure picked, or null to choose at the fork. */
+  const [episode, setEpisode] = useState<RouteId | null>(null);
   const progress = useProgress();
   const train = trains.find((t) => t.id === progress.trainId) ?? trains[0];
 
@@ -23,6 +26,7 @@ export function App() {
     if (next === 'journey') setRide((n) => n + 1);
   }, []);
   const goHome = useCallback(() => go('home'), [go]);
+  const pick = useCallback(() => go('episodes'), [go]);
   const play = useCallback(() => go('journey'), [go]);
 
   useEffect(() => {
@@ -46,14 +50,18 @@ export function App() {
         <AnimatePresence mode="wait">
           <motion.div key={`${screen}${ride}`} className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {screen === 'home' && (
-              <Home train={train} stars={progress.stars.length} onPlay={play} onTrains={() => go('trains')} />
+              <Home train={train} stars={progress.stars.length} onPlay={pick} onTrains={() => go('trains')} />
             )}
             {screen === 'trains' && (
-              <TrainSelection selected={train.id} speed={progress.speed} onSelect={progress.setTrain} onHome={goHome} onPlay={play} />
+              <TrainSelection selected={train.id} speed={progress.speed} onSelect={progress.setTrain} onHome={goHome} onPlay={pick} />
+            )}
+            {screen === 'episodes' && (
+              <Episodes stars={progress.stars} speed={progress.speed} onHome={goHome} onPick={(id) => { setEpisode(id); play(); }} />
             )}
             {screen === 'journey' && (
               <Journey
                 train={train.id}
+                episode={episode}
                 speed={progress.speed}
                 mic={progress.mic}
                 starred={progress.stars.length > 0}
@@ -61,6 +69,7 @@ export function App() {
                 onMic={progress.setMic}
                 onHome={goHome}
                 onAgain={play}
+                onMore={pick}
                 onStar={progress.earnStar}
               />
             )}

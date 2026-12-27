@@ -74,6 +74,22 @@ describe('ride', () => {
     expect(play('bridge').spoken).not.toContain('up_the_hill');
   });
 
+  it('goes straight to the adventure picked beforehand', () => {
+    for (const route of ROUTES) {
+      const state = startRide(journey);
+      choose(state, journey, route);
+      const spoken: SentenceId[] = [];
+      for (let i = 0; i < 20000 && !state.arrived; i++) {
+        const beat = advanceRide(state, journey, 1 / 60, { speed: 430, speaking: false });
+        if (beat) spoken.push(...beat.say);
+        if (openGate(state)) act(state, 1);
+        expect(atFork(state, journey)).toBe(false);
+      }
+      expect(state.arrived).toBe(true);
+      expect(spoken).toEqual([...journey.opening, ...journey.routes[route].beats].flatMap((b) => b.say));
+    }
+  });
+
   it('waits for GO, then for the child to pull', () => {
     const state = startRide(journey);
     const wait = (speed: number) => {

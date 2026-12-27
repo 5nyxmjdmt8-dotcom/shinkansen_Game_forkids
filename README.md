@@ -1,7 +1,7 @@
 # Super Shinkansen Adventure
 
 An English listening adventure for children aged 3–4, made for iPad Safari (landscape first).
-The child pulls a real Shinkansen along with a finger, chooses the way, and clears each section
+The child pulls a real Shinkansen along with a finger, picks an adventure by its picture (or on the way, at the fork), and clears each section
 with one big touch. Every sentence is heard at the moment it happens on screen.
 
 ```
@@ -38,7 +38,7 @@ Content lives in `src/data/*.json`, separate from the components.
   sentences (`say`) are spoken when the train's nose reaches `cue`; `holdAt` is how far the train may
   glide while the child is still listening. A `gate` stops the train until the child acts:
   `taps` touches, each answered by `each`, then `cheer`. With `tiptoe`, each touch moves the train part of the way. `auto` stretches are travelled without pulling.
-- `trains.json`: trains.
+- `trains.json`: trains. Each is drawn in `src/components/Train/Train.tsx`.
 
 Scenery is placed in `src/components/JourneyScene/episodes.tsx` to match those positions.
 

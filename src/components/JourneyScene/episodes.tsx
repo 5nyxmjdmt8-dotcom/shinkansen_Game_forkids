@@ -517,7 +517,7 @@ export const Balloon = ({ color }: { color: Color }) => (
       <path d="M116 26C128 38 134 52 134 70C134 108 104 138 76 144L84 156H56L64 144C100 132 128 90 116 26Z" fill={BALLOON_COLORS[color][1]} />
       <path d="M32 62C34 46 42 34 54 28" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="10" strokeLinecap="round" />
     </g>
-    <g className="burst" fill={BALLOON_COLORS[color][0]}>
+    <g className="shreds" fill={BALLOON_COLORS[color][0]}>
       {Array.from({ length: 10 }, (_, i) => <path key={i} transform={`rotate(${i * 36} 70 75) translate(70 ${i % 2 ? 22 : 8})`} d="M-9 0L0 -20L9 0L0 12Z" fill={i % 3 === 0 ? '#fff27a' : undefined} />)}
     </g>
   </svg>

@@ -5,7 +5,7 @@ import { PRAISE, WELCOME } from '../../lib/praise';
 import { sfx } from '../../lib/sfx';
 import { speech } from '../../lib/speech';
 import { Star } from '../art';
-import { AgainIcon } from '../icons';
+import { AgainIcon, ListIcon } from '../icons';
 
 const COLORS = ['#ff5d6c', '#ffc933', '#4fc3f7', '#7ddc7a', '#c58cff'];
 const STAMP_MS = 900;
@@ -22,10 +22,12 @@ interface Burst {
 interface Props {
   onSay: (ids: SentenceId[]) => void;
   onAgain: () => void;
+  /** To the pictures of all adventures. */
+  onMore: () => void;
 }
 
 /** The party at Rainbow Station: a golden star, and fireworks wherever the child touches. */
-export function Finale({ onSay, onAgain }: Props) {
+export function Finale({ onSay, onAgain, onMore }: Props) {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const count = useRef(0);
   const praise = useRef(0);
@@ -73,6 +75,9 @@ export function Finale({ onSay, onAgain }: Props) {
       <motion.button className="play again" onClick={onAgain} aria-label="다시 타기" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.4, type: 'spring' }}>
         <AgainIcon />
         <b lang="en">Play again</b>
+      </motion.button>
+      <motion.button className="round more" onClick={onMore} aria-label="다른 탄 고르기" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.7, type: 'spring' }}>
+        <ListIcon />
       </motion.button>
     </section>
   );

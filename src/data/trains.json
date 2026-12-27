@@ -1,5 +1,10 @@
 [
   { "id": "e5", "model": "E5", "name": "Hayabusa", "ko": "하야부사", "sentence": "its_a_green_train", "accent": "#00865f", "accentDark": "#005f45" },
   { "id": "e6", "model": "E6", "name": "Komachi", "ko": "코마치", "sentence": "its_a_red_train", "accent": "#c8102e", "accentDark": "#8f0b20" },
-  { "id": "n700s", "model": "N700S", "name": "Nozomi", "ko": "노조미", "sentence": "its_a_white_train", "accent": "#1a4fa3", "accentDark": "#123a7a" }
+  { "id": "n700s", "model": "N700S", "name": "Nozomi", "ko": "노조미", "sentence": "its_a_white_train", "accent": "#1a4fa3", "accentDark": "#123a7a" },
+  { "id": "doctor", "model": "923", "name": "Doctor Yellow", "ko": "닥터옐로", "sentence": "its_a_yellow_train", "accent": "#b87a00", "accentDark": "#7d5300" },
+  { "id": "e7", "model": "E7", "name": "Kagayaki", "ko": "카가야키", "sentence": "its_a_blue_train", "accent": "#1f6fae", "accentDark": "#154d7a" },
+  { "id": "e8", "model": "E8", "name": "Tsubasa", "ko": "츠바사", "sentence": "its_a_purple_train", "accent": "#6b3fa0", "accentDark": "#4a2a73" },
+  { "id": "s500", "model": "500", "name": "Kodama", "ko": "코다마", "sentence": "its_a_silver_train", "accent": "#4d6a94", "accentDark": "#334a6b" },
+  { "id": "s800", "model": "800", "name": "Tsubame", "ko": "츠바메", "sentence": "its_a_fast_train", "accent": "#d0202e", "accentDark": "#971320" }
 ]

@@ -3,7 +3,7 @@ import sentenceData from '../data/sentences.json';
 import trainData from '../data/trains.json';
 
 export type SentenceId = keyof typeof sentenceData;
-export type TrainId = 'e5' | 'e6' | 'n700s';
+export type TrainId = 'e5' | 'e6' | 'n700s' | 'doctor' | 'e7' | 'e8' | 's500' | 's800';
 export type Speed = 'normal' | 'slow';
 
 export interface Sentence {
@@ -85,6 +85,8 @@ export interface Journey {
 export const sentences = sentenceData as Record<SentenceId, Sentence>;
 export const trains = trainData as Train[];
 export const journey = journeyData as unknown as Journey;
+/** The adventures in the order they are numbered. */
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley'];
 
 /** Said when a balloon of another colour is touched. */
 export const BALLOON_NAMES: Record<Color, SentenceId> = {

@@ -11,6 +11,7 @@ import { JourneyScene } from '../components/JourneyScene/JourneyScene';
 
 interface Props {
   train: TrainId;
+  episode: RouteId | null;
   speed: Speed;
   mic: boolean;
   starred: boolean;
@@ -18,10 +19,11 @@ interface Props {
   onMic: (on: boolean) => void;
   onHome: () => void;
   onAgain: () => void;
+  onMore: () => void;
   onStar: (route: RouteId) => void;
 }
 
-export function Journey({ train, speed, mic, starred, onSpeed, onMic, onHome, onAgain, onStar }: Props) {
+export function Journey({ train, episode, speed, mic, starred, onSpeed, onMic, onHome, onAgain, onMore, onStar }: Props) {
   const [paused, setPaused] = useState(false);
   const [arrived, setArrived] = useState(false);
   const [refused, setRefused] = useState(false);
@@ -68,6 +70,7 @@ export function Journey({ train, speed, mic, starred, onSpeed, onMic, onHome, on
       <JourneyScene
         journey={journey}
         train={train}
+        episode={episode}
         paused={paused}
         mic={mic}
         starred={starred}
@@ -75,7 +78,7 @@ export function Journey({ train, speed, mic, starred, onSpeed, onMic, onHome, on
         onMicRefused={refuse}
         onArrive={arrive}
       />
-      {arrived && <Finale onSay={say} onAgain={onAgain} />}
+      {arrived && <Finale onSay={say} onAgain={onAgain} onMore={onMore} />}
       <button className="round corner-left" onClick={onHome} aria-label="처음으로"><HomeIcon /></button>
       {!arrived && (
         <button className="round corner-right" onClick={paused ? resume : pause} aria-label={paused ? '계속하기' : '잠깐 멈추기'}>

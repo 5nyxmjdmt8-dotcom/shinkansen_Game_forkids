@@ -44,6 +44,8 @@ const HOLDING: Partial<Record<Action, number>> = { wash: 2.4, slow: 5 };
 interface Props {
   journey: Journey;
   train: TrainId;
+  /** The adventure picked beforehand; without one the child chooses at the fork. */
+  episode: RouteId | null;
   paused: boolean;
   mic: boolean;
   /** Wears the golden star of an earlier adventure. */
@@ -143,14 +145,14 @@ const Wing = () => (
  * layers directly, which keeps it smooth on an iPad; React only handles the few
  * things that come and go.
  */
-export const JourneyScene = memo(function JourneyScene({ journey, train, paused, mic, starred, ...events }: Props) {
+export const JourneyScene = memo(function JourneyScene({ journey, train, episode, paused, mic, starred, ...events }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const live = useRef({ paused, ...events });
   live.current = { paused, ...events };
   const controls = useRef<{ take: (route: RouteId) => void; touch: (whole?: boolean) => void; miss: (color: Color) => void }>(null);
 
   const [forked, setForked] = useState(false);
-  const [route, setRoute] = useState<RouteId | null>(null);
+  const [route, setRoute] = useState<RouteId | null>(episode);
   const [gate, setGate] = useState<Gate | null>(null);
   const [opening, setOpening] = useState(true);
   const [urgent, setUrgent] = useState(false);
@@ -213,6 +215,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     resize();
 
     const ride = startRide(journey);
+    if (episode) {
+      choose(ride, journey, episode);
+      cars.style.zIndex = episode === 'hill' ? '3' : '6';
+    }
     let finger: Finger | null = null;
     let roll = 0;
     let idle = 0;
@@ -523,6 +529,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       }
       marker.style.left = `${clamp((x - journey.startX) / (journey.routes[ride.route ?? 'bridge'].endX - journey.startX), 0, 1) * 100}%`;
 
+      once('points', !!episode && x > journey.fork.at - 200, sfx.points);
       once('sea', bridge && x > SEA.from + 200, sfx.splash);
       once('whale', bridge && x > 10420, sfx.whale);
       once('breeze', valley && x > CANYON.from + 150, sfx.whoosh);
@@ -603,7 +610,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
     };
-  }, [journey, tracks]);
+  }, [journey, tracks, episode]);
 
   // The microphone only listens while the train waits for a word, and never to the game's own voice.
   useEffect(() => {

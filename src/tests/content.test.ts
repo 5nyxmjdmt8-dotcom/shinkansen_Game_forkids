@@ -20,7 +20,7 @@ describe('content', () => {
     const used = new Set<string>([
       ...trains.map((t) => t.sentence),
       ...beats.flatMap((b) => [...b.say, ...(b.gate ? [b.gate.word, ...(b.gate.each ?? []), ...b.gate.cheer] : [])]),
-      journey.fork.ask, 'touch_here', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES),
+      journey.fork.ask, 'touch_here', 'where_do_you_want_to_go', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES),
     ]);
     expect([...used].sort()).toEqual([...ids].sort());
   });

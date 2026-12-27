@@ -12,6 +12,12 @@ export const SpeakerIcon = () => (
     <path d="M32 18C35 21 35 27 32 30M37 12C44 18 44 30 37 36" />
   </Icon>
 );
+/** Three pictures to choose from. */
+export const ListIcon = () => (
+  <Icon>
+    <rect x="5" y="7" width="16" height="15" rx="3" fill="currentColor" /><rect x="27" y="7" width="16" height="15" rx="3" fill="currentColor" /><rect x="16" y="28" width="16" height="15" rx="3" fill="currentColor" />
+  </Icon>
+);
 export const RepeatIcon = () => (
   <Icon>
     <path d="M8 22C8 16 12 13 18 13H38M32 6L39 13L32 20M40 26C40 32 36 35 30 35H10M16 28L9 35L16 42" />
