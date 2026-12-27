@@ -126,9 +126,9 @@
         {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
         {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
         {"say": ["look_at_the_farm"], "cue": 4900, "holdAt": 5500},
-        {"say": ["touch_the_cow"], "cue": 6300, "gate": {"action": "find", "word": "touch_the_cow", "heard": ["cow", "moo"], "animals": ["pig", "cow"], "find": "cow", "cheer": ["the_cow_says_moo"]}},
-        {"say": ["touch_the_sheep"], "cue": 7900, "gate": {"action": "find", "word": "touch_the_sheep", "heard": ["sheep", "ship", "baa"], "animals": ["sheep", "cow", "pig"], "find": "sheep", "cheer": ["the_sheep_says_baa", "good_job"]}},
-        {"say": ["touch_the_pig"], "cue": 9500, "gate": {"action": "find", "word": "touch_the_pig", "heard": ["pig", "big", "oink"], "animals": ["sheep", "pig", "cow"], "find": "pig", "cheer": ["the_pig_says_oink", "yay"]}},
+        {"say": ["touch_the_cow"], "cue": 6300, "gate": {"action": "find", "word": "touch_the_cow", "heard": ["cow", "moo"], "things": ["pig", "cow"], "find": "cow", "cheer": ["the_cow_says_moo"]}},
+        {"say": ["touch_the_sheep"], "cue": 7900, "gate": {"action": "find", "word": "touch_the_sheep", "heard": ["sheep", "ship", "baa"], "things": ["sheep", "cow", "pig"], "find": "sheep", "cheer": ["the_sheep_says_baa", "good_job"]}},
+        {"say": ["touch_the_pig"], "cue": 9500, "gate": {"action": "find", "word": "touch_the_pig", "heard": ["pig", "big", "oink"], "things": ["sheep", "pig", "cow"], "find": "pig", "cheer": ["the_pig_says_oink", "yay"]}},
         {"say": ["look_at_the_big_rock"], "cue": 10800, "holdAt": 11300},
         {"say": ["lets_push_together"], "cue": 11700, "tiptoe": 480, "gate": {"action": "push", "word": "push", "heard": ["push"], "taps": 3, "each": ["push", "push", "push"], "cheer": ["we_did_it_together"]}},
         {"say": ["lets_climb_the_mountain"], "cue": 13400, "holdAt": 14000},
@@ -136,6 +136,38 @@
         {"say": ["hello_goat"], "cue": 16200, "holdAt": 16700},
         {"say": ["lets_go_down"], "cue": 17250, "holdAt": 18000},
         {"say": ["were_at_rainbow_station"], "cue": 19900}
+      ]
+    },
+    "site": {"ko": "공사장 대작전", "double": true, "endX": 15800, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_at_the_construction_site"], "cue": 4900, "holdAt": 5500},
+        {"say": ["oh_no_the_track_is_blocked"], "cue": 6500, "holdAt": 7000, "look": 0.5},
+        {"say": ["touch_the_excavator"], "cue": 7200, "look": 0.5, "gate": {"action": "find", "word": "touch_the_excavator", "heard": ["excavator", "digger"], "things": ["truck", "bulldozer", "excavator"], "find": "excavator", "cheer": ["its_an_excavator"]}},
+        {"say": ["lets_dig"], "look": 0.5, "gate": {"action": "dig", "word": "dig", "heard": ["dig", "big"], "taps": 3, "each": ["dig", "dig", "dig"], "cheer": ["the_track_is_clear"]}},
+        {"say": ["theres_a_big_hole"], "cue": 9900, "holdAt": 10300, "look": 0.5},
+        {"say": ["touch_the_dump_truck"], "cue": 10500, "look": 0.5, "gate": {"action": "find", "word": "touch_the_dump_truck", "heard": ["truck", "dump"], "things": ["bulldozer", "excavator", "truck"], "find": "truck", "cheer": ["its_a_dump_truck"]}},
+        {"say": ["dump_the_rocks"], "look": 0.5, "gate": {"action": "dump", "word": "dump_the_rocks", "heard": ["dump", "rock"], "cheer": ["the_hole_is_full"]}},
+        {"say": ["touch_the_bulldozer"], "look": 0.5, "gate": {"action": "find", "word": "touch_the_bulldozer", "heard": ["bulldozer", "dozer"], "things": ["bulldozer", "excavator", "truck"], "find": "bulldozer", "cheer": ["its_a_bulldozer"]}},
+        {"say": ["push_the_dirt"], "look": 0.5, "gate": {"action": "doze", "word": "push", "heard": ["push"], "taps": 3, "each": ["push", "push", "push"], "cheer": ["the_track_is_fixed", "good_job"]}},
+        {"say": ["thank_you_trucks"], "cue": 12900, "holdAt": 13400},
+        {"say": ["were_at_rainbow_station"], "cue": 15000}
+      ]
+    },
+    "seoul": {"ko": "한강 불꽃축제", "double": true, "endX": 18600, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["its_nighttime"], "cue": 4700, "holdAt": 5100},
+        {"say": ["turn_on_the_lights"], "cue": 5800, "gate": {"action": "lights", "word": "turn_on_the_lights", "heard": ["light", "turn"], "taps": 3, "each": ["its_bright", "its_brighter", "so_many_lights"], "cheer": ["look_at_the_city"]}},
+        {"say": ["were_on_the_big_bridge"], "cue": 7000, "holdAt": 7500},
+        {"say": ["hello_boat"], "cue": 8300, "holdAt": 8700},
+        {"say": ["turn_on_the_fountain"], "cue": 9700, "gate": {"action": "fountain", "word": "turn_on_the_fountain", "heard": ["fountain", "turn"], "cheer": ["its_a_rainbow_fountain", "wow"]}},
+        {"say": ["make_a_red_firework"], "cue": 11400, "gate": {"action": "launch", "word": "make_a_red_firework", "heard": ["red", "read"], "balloons": ["blue", "red", "yellow"], "pick": "red", "cheer": ["its_a_red_firework", "wow"]}},
+        {"say": ["make_a_blue_firework"], "cue": 12700, "gate": {"action": "launch", "word": "make_a_blue_firework", "heard": ["blue", "blew"], "balloons": ["green", "red", "blue"], "pick": "blue", "cheer": ["its_a_blue_firework", "good_job"]}},
+        {"say": ["make_a_yellow_firework"], "cue": 14000, "gate": {"action": "launch", "word": "make_a_yellow_firework", "heard": ["yellow"], "balloons": ["yellow", "blue", "green"], "pick": "yellow", "cheer": ["its_a_yellow_firework", "yay"]}},
+        {"say": ["lets_make_big_fireworks"], "cue": 15100, "gate": {"action": "show", "word": "lets_make_big_fireworks", "heard": ["big", "fire", "one"], "taps": 3, "each": ["three", "two", "one"], "cheer": ["boom", "theyre_so_beautiful"]}},
+        {"say": ["i_love_seoul"], "cue": 16500, "holdAt": 17000},
+        {"say": ["were_at_rainbow_station"], "cue": 17800}
       ]
     }
   }

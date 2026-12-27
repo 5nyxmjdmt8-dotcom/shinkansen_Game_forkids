@@ -10,6 +10,8 @@ GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under t
                   └─ valley: down and up ─ pop the red, yellow, blue balloon ─ balloon flight ─────────────┘
 
 GO! ─ farm, for two trains: a friend couples on ─ touch the cow, sheep, pig ─ push the rock together ─ mountain goat ─ Rainbow Station
+GO! ─ building site, for two trains ─ find the excavator and dig ─ the dump truck and fill the hole ─ the bulldozer and mend the track ─ Rainbow Station
+GO! ─ Seoul by night, for two trains ─ city lights ─ Han River bridge ─ rainbow fountain ─ red, blue, yellow fireworks ─ big fireworks ─ Rainbow Station
 ```
 
 From the fourth adventure on, two trains travel coupled together. The child picks both on a page before

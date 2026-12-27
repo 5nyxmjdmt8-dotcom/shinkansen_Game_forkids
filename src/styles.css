@@ -119,7 +119,7 @@ svg { display: block; }
 
 /* Episodes */
 .episodes { background: linear-gradient(#a9dcf0, #e2f4f8); padding: calc(var(--u) + 2 * var(--edge)) var(--edge) var(--edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vmin; }
-.episode-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vmin; width: min(100%, 210vh); }
+.episode-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vmin; width: min(100%, 104vh); }
 .episode {
   position: relative; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: var(--paper); border: 7px solid #fff;
   box-shadow: 0 7px 0 rgba(28, 43, 56, .2); transition: transform .1s;
@@ -226,6 +226,39 @@ svg { display: block; }
 .animal > svg { width: 100%; height: auto; overflow: visible; display: block; }
 .animal[data-ready] > svg { animation: glowing .5s ease-in-out infinite alternate; }
 .animal[data-found] > svg { animation: hop .3s ease-in-out 8 alternate; }
+/* A machine that was found drives off to its work. */
+.animal[data-machine] { width: 300px; margin-left: -150px; }
+.animal[data-machine] { transition: translate .7s ease-in, opacity .3s .5s; }
+.animal[data-machine][data-found] { translate: 700px -100%; opacity: 0; pointer-events: none; }
+.animal[data-machine][data-found] > svg { animation: none; }
+.worker { position: absolute; z-index: 5; padding: 0; transform: translateY(-100%); translate: 900px 0; opacity: 0; pointer-events: none; transition: translate 1.1s ease-out, opacity .3s; }
+.worker[data-on] { translate: 0 0; opacity: 1; pointer-events: auto; }
+.worker[data-gone] { translate: 1000px 0; opacity: 0; pointer-events: none; transition: translate 1.1s ease-in, opacity .3s .8s; }
+.worker svg { width: 100%; height: auto; overflow: visible; display: block; }
+.swinging { transform-origin: 500px 110px; animation: nod 2.4s ease-in-out infinite alternate; }
+
+/* Seoul by night */
+.scene[data-route='seoul'] :is([data-layer='fuji'], [data-layer='clouds'], [data-layer='hills']) { display: none; }
+.night { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 30%, #fff 0 2px, transparent 3px) 0 0 / 260px 210px, radial-gradient(circle at 70% 62%, #cfd8ff 0 2px, transparent 3px) 90px 40px / 330px 270px, linear-gradient(#0d1440, #1f2a6b 45%, #46459a); }
+.night > svg { position: absolute; right: 5%; top: 15%; width: 150px; }
+.sunset { background: linear-gradient(#5661b0, #c884ad 32%, #ffb07c 52%, #ffd9a0); }
+.sailing { animation: sailing 5s ease-in-out infinite alternate; }
+@keyframes sailing { from { transform: translateX(-40px) rotate(-1deg); } to { transform: translateX(70px) rotate(1deg); } }
+.jets { transform-origin: 0 40px; transform: scaleY(0); }
+.jets path { animation: falling .6s linear infinite; }
+.launcher { position: absolute; z-index: 5; width: 230px; margin-left: -115px; padding: 0; transform: translateY(-100%); }
+.launcher > svg { width: 100%; height: auto; overflow: visible; display: block; }
+.launcher[data-ready] > svg { animation: glowing .5s ease-in-out infinite alternate; }
+.launcher[data-fired], .launcher[data-spent] { pointer-events: none; }
+.launcher[data-spent] { opacity: 0; transition: opacity .8s 1s; }
+.launcher .shell { transform-origin: 90px 200px; }
+.launcher[data-fired] .shell { transition: transform .6s ease-in, opacity .1s .55s; transform: translateY(-330px); opacity: 0; }
+.bloom { position: absolute; left: 50%; bottom: 330px; width: 460px; margin: 0 0 -230px -230px; opacity: 0; pointer-events: none; }
+.launcher[data-fired] .bloom { animation: bloom 1.7s ease-out .55s 3; }
+.show { position: absolute; inset: 0; display: none; pointer-events: none; }
+.show[data-on='true'] { display: block; }
+.show > div { position: absolute; opacity: 0; animation: bloom 2.4s ease-out infinite; }
+@keyframes bloom { 0% { opacity: 0; scale: .1; } 12% { opacity: 1; } 50% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.12; } }
 .boulder { z-index: 8; pointer-events: none; }
 .boulder svg { display: block; }
 .together { z-index: 8; width: 130px; opacity: 0; pointer-events: none; }
@@ -355,6 +388,12 @@ svg { display: block; }
 .action[data-action='eat'] { --fill: #e2578f; }
 .action[data-action='blow'] { --fill: #1f9fb5; }
 .action[data-action='connect'] { --fill: #2b6fd0; }
+.action[data-action='dig'] { --fill: #b8742a; }
+.action[data-action='dump'] { --fill: #e2611c; }
+.action[data-action='doze'] { --fill: #c98500; }
+.action[data-action='lights'] { --fill: #3d56c9; }
+.action[data-action='fountain'] { --fill: #1e86c8; }
+.action[data-action='show'] { --fill: #d8335a; }
 .action[data-action='push'] { --fill: #c9571b; }
 .action[data-action='slow'] { --fill: #4f9a35; }
 .action[data-action='wash'] { --fill: #1e86c8; }
@@ -395,7 +434,7 @@ svg { display: block; }
   .train-card { padding: 1vmin 3% .6vmin; }
   .train-card .train-front { display: none; }
   .train-card .train-side { width: min(100%, 29vh); }
-  .episode-list { grid-template-columns: 1fr 1fr; width: min(100%, 70vh); }
+  .episode-list { grid-template-columns: 1fr 1fr; width: min(100%, 50vh); }
   .pair-show { width: 100%; }
   .pair-list { grid-template-columns: repeat(4, 1fr); width: 100%; }
   .pair-card .train-front { height: 7.5vh; }

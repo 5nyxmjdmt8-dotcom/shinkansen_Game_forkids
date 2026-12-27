@@ -1,18 +1,20 @@
 import { useEffect, type ReactNode } from 'react';
-import { EPISODES, journey, type RouteId, type Speed, type TrainId } from '../lib/content';
+import { EPISODES, journey, type ForkRoute, type RouteId, type Speed, type TrainId } from '../lib/content';
 import { sfx } from '../lib/sfx';
 import { speech } from '../lib/speech';
 import { Star } from '../components/art';
 import { HomeIcon } from '../components/icons';
 import { Balloon } from '../components/JourneyScene/episodes';
 import { Bear, Cow, Dino, Fish, Rabbit, Sheep, Whale } from '../components/JourneyScene/friends';
+import { DumpTruck, Excavator } from '../components/JourneyScene/machines';
+import { Firework } from '../components/JourneyScene/seoul';
 import { TrainSet } from '../components/Train/Train';
 
 const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => (
   <svg x={x} y={y} width={width} height={height}>{children}</svg>
 );
 
-const ART: Record<Exclude<RouteId, 'farm'>, ReactNode> = {
+const ART: Record<ForkRoute, ReactNode> = {
   bridge: (
     <>
       <rect width="400" height="300" fill="#bfe6f5" />
@@ -63,6 +65,39 @@ const FarmArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
   </>
 );
 
+const SiteArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#bfe6f5" />
+    <path d="M290 176V26M312 176V26M290 166L312 146L290 126L312 106L290 86L312 66L290 46M190 26H392M300 4L388 26M300 4L196 26M226 26V62" fill="none" stroke="#e8892b" strokeWidth="6" />
+    <path d="M0 160C90 140 300 150 400 156V300H0Z" fill="#dcbd8c" />
+    <At x={16} y={62} width={176} height={126}><Excavator /></At><At x={206} y={76} width={172} height={123}><DumpTruck /></At>
+    <path d="M0 236H400V300H0Z" fill="#c1965c" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
+const SeoulArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#1b2360" />
+    <At x={14} y={6} width={130} height={130}><Firework color="#ff5468" /></At><At x={138} y={-8} width={108} height={108}><Firework color="#ffd83d" /></At><At x={256} y={8} width={136} height={136}><Firework color="#58b4ff" /></At>
+    <path d="M0 176V140H26V120H54V150H78V108H104V146H132V160C160 140 170 128 196 126C222 128 236 146 262 158V132H288V112H314V146H340V96H352V146H374V126H400V176Z" fill="#38428a" /><path d="M192 84H200L203 128H189ZM184 98H208L204 112H188Z" fill="#c9f4ff" />
+    <path d="M10 148h6v8h-6zM36 130h6v8h-6zM36 146h6v8h-6zM86 118h6v8h-6zM86 136h6v8h-6zM112 152h6v8h-6zM270 142h6v8h-6zM296 122h6v8h-6zM296 140h6v8h-6zM322 154h6v8h-6zM382 136h6v8h-6z" fill="#ffd873" />
+    <path d="M0 174H400V300H0Z" fill="#1c3a78" /><path d="M0 238C30 176 100 176 130 238C160 176 230 176 260 238C290 176 360 176 390 238" fill="none" stroke="#7f8dcb" strokeWidth="7" />
+    <path d="M0 236H400V256H0Z" fill="#7f8dcb" /><path d="M122 250H138V300H122ZM252 250H268V300H252Z" fill="#56639f" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
+/** The adventures for two. */
+const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt };
+const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
+  if (id === 'farm' || id === 'site' || id === 'seoul') {
+    const Picture = DOUBLE_ART[id];
+    return <Picture {...pair} />;
+  }
+  return ART[id];
+};
+
 interface Props {
   train: TrainId;
   friend: TrainId;
@@ -89,7 +124,7 @@ export function Episodes({ train, friend, stars, speed, onHome, onPick }: Props)
       <div className="episode-list">
         {EPISODES.map((id, i) => (
           <button key={id} className="episode" data-episode={id} onClick={() => pick(id)} aria-label={`${i + 1}탄 ${journey.routes[id].ko}${stars.includes(id) ? ', 별 받음' : ''}`}>
-            <span className="episode-art"><svg viewBox="0 0 400 300" aria-hidden="true">{id === 'farm' ? <FarmArt train={train} friend={friend} /> : ART[id]}</svg></span>
+            <span className="episode-art"><svg viewBox="0 0 400 300" aria-hidden="true"><Art id={id} train={train} friend={friend} /></svg></span>
             <span className="episode-name" lang="ko"><b>{i + 1}탄</b> {journey.routes[id].ko}</span>
             {stars.includes(id) && <span className="episode-star"><Star /></span>}
           </button>

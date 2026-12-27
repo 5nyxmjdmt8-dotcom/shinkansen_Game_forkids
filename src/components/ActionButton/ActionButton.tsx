@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Action, Gate } from '../../lib/content';
 
-const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find'>, { ko: string; word: string; art: ReactNode }> = {
+const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find' | 'launch'>, { ko: string; word: string; art: ReactNode }> = {
   go: {
     ko: '출발', word: 'GO!',
     art: <path d="M24 50H70M50 26L76 50L50 74" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />,
@@ -83,6 +83,45 @@ const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find'>, { ko: strin
       </>
     ),
   },
+  dig: {
+    ko: '땅 파기', word: 'Dig!',
+    art: <path d="M88 14L58 44L30 40M30 40L24 58M8 56H46C48 76 38 90 26 90C12 88 4 74 8 56ZM58 92C64 74 82 70 96 92Z" fill="#fff" stroke="#fff" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" fillOpacity=".95" />,
+  },
+  dump: {
+    ko: '돌 쏟기', word: 'Dump!',
+    art: (
+      <>
+        <path d="M30 60L84 14L98 44L44 78Z" fill="#fff" /><path d="M46 82H96" stroke="#fff" strokeWidth="9" strokeLinecap="round" />
+        <g fill="#ffe08a"><circle cx="24" cy="66" r="8" /><circle cx="12" cy="80" r="7" /><circle cx="28" cy="88" r="8" /></g>
+      </>
+    ),
+  },
+  doze: {
+    ko: '흙 밀기', word: 'Push!',
+    art: (
+      <>
+        <path d="M94 50H56M70 34L54 50L70 66" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" /><path d="M34 18C50 36 50 66 32 86H46C62 66 62 36 48 18Z" fill="#fff" />
+        <path d="M2 86C4 62 20 58 30 86Z" fill="#ffe08a" />
+      </>
+    ),
+  },
+  lights: {
+    ko: '불 켜기', word: 'Lights!',
+    art: (
+      <>
+        <path d="M8 94V44H34V94ZM38 94V18H64V94ZM68 94V54H94V94Z" fill="#fff" />
+        <path d="M14 52h6v8h-6zM23 52h6v8h-6zM14 68h6v8h-6zM23 68h6v8h-6zM44 28h6v8h-6zM53 28h6v8h-6zM44 44h6v8h-6zM53 44h6v8h-6zM44 60h6v8h-6zM53 60h6v8h-6zM74 62h6v8h-6zM83 62h6v8h-6zM74 78h6v8h-6z" fill="#ffb81f" />
+      </>
+    ),
+  },
+  fountain: {
+    ko: '분수 켜기', word: 'Water!',
+    art: <g fill="none" strokeWidth="8" strokeLinecap="round"><path d="M50 84C50 40 40 16 26 16S8 40 8 64" stroke="#ff8a96" /><path d="M50 84C50 46 44 34 36 34S24 48 24 66" stroke="#ffe08a" /><path d="M50 84C50 46 56 34 64 34S76 48 76 66" stroke="#9df0b4" /><path d="M50 84C50 40 60 16 74 16S92 40 92 64" stroke="#fff" /><path d="M14 90H86" stroke="#fff" /></g>,
+  },
+  show: {
+    ko: '큰 불꽃 쏘기', word: '3, 2, 1!',
+    art: <g strokeWidth="8" strokeLinecap="round">{Array.from({ length: 10 }, (_, i) => <path key={i} transform={`rotate(${i * 36} 50 50)`} d="M50 36V8" stroke={i % 2 ? '#fff' : '#ffe08a'} />)}<circle cx="50" cy="50" r="5" fill="#fff" stroke="#fff" /></g>,
+  },
   slow: {
     ko: '천천히', word: 'Slow!',
     art: (
@@ -119,8 +158,8 @@ interface Props {
 
 /** The one big thing to touch. The train is waiting for it. */
 export function ActionButton({ gate, urgent, corner, onAct }: Props) {
-  // Fish, stars, balloons and animals are touched themselves.
-  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop' || gate.action === 'find') return null;
+  // Fish, stars, balloons, fireworks, animals and machines are touched themselves.
+  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop' || gate.action === 'find' || gate.action === 'launch') return null;
   const { ko, word, art } = ART[gate.action];
   return (
     <button className="action" data-action={gate.action} data-urgent={urgent || undefined} data-corner={corner || undefined} onClick={onAct} aria-label={ko}>

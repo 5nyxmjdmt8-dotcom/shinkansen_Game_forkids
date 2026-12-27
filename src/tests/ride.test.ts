@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { journey, type Action, type RouteId, type SentenceId } from '../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../lib/ride';
 
-const ROUTES: RouteId[] = ['bridge', 'hill', 'valley', 'farm'];
+const ROUTES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul'];
 
 interface Child {
   /** Seconds each sentence takes. */
@@ -66,6 +66,8 @@ describe('ride', () => {
     expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash', 'blast', 'star']);
     expect(play('valley').actions).toEqual(['go', 'pop', 'pop', 'pop', 'blow']);
     expect(play('farm').actions).toEqual(['go', 'connect', 'find', 'find', 'find', 'push']);
+    expect(play('site').actions).toEqual(['go', 'connect', 'find', 'dig', 'find', 'dump', 'find', 'doze']);
+    expect(play('seoul').actions).toEqual(['go', 'connect', 'lights', 'fountain', 'launch', 'launch', 'launch', 'show']);
   });
 
   it('says hill sentences only on the hill and bridge sentences only on the bridge', () => {

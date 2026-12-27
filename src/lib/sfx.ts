@@ -166,6 +166,33 @@ export const sfx = {
     noise(140, 260, 0, 1.1, 0.4, 0.2);
     tone(80 * 1.15 ** step, 0, 1, 0.16, 'sawtooth', 130 * 1.15 ** step);
   },
+  /** A machine says hello. */
+  honk: () => [0, 0.2].forEach((at) => { tone(294, at, 0.15, 0.09, 'square'); tone(370, at, 0.15, 0.06, 'square'); }),
+  dig: (step = 0) => {
+    tone(70 + step * 12, 0, 0.7, 0.16, 'sawtooth', 110 + step * 12);
+    noise(500, 180, 0.25, 0.5, 0.4, 0.05);
+  },
+  dump: () => {
+    [0, 0.3, 0.6].forEach((at) => tone(988, at, 0.16, 0.06, 'square'));
+    for (let i = 0; i < 9; i++) noise(420 - i * 25, 120, 0.8 + i * 0.12, 0.3, 0.32, 0.01);
+  },
+  boat: () => {
+    tone(140, 0, 1.3, 0.14, 'triangle');
+    tone(210, 0, 1.3, 0.07, 'triangle');
+  },
+  /** Up it goes; the bang comes when it opens. */
+  launch: () => {
+    tone(300, 0, 0.6, 0.08, 'sine', 1700);
+    noise(900, 260, 0.6, 0.9, 0.34, 0.01);
+    [1568, 2093, 2637, 2093].forEach((f, i) => tone(f, 0.68 + i * 0.07, 0.35, 0.05));
+  },
+  show: (step = 0) => {
+    if (step < 2) return tone([440, 554][step], 0, 0.3, 0.12, 'triangle');
+    for (let i = 0; i < 4; i++) {
+      noise(1000, 160, 0.1 + i * 0.4, 0.8, 0.34, 0.01);
+      [1568, 2093, 2637].forEach((f, k) => tone(f, 0.15 + i * 0.4 + k * 0.06, 0.3, 0.035));
+    }
+  },
   water: () => noise(1500, 1100, 0, 0.5, 0.1, 0.1),
   stamp: () => {
     tone(120, 0, 0.3, 0.32, 'sine', 55);

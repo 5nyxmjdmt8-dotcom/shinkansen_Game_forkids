@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import type { Animal, Color, Journey, RouteId } from '../../lib/content';
+import type { Color, Journey, RouteId, Thing } from '../../lib/content';
 import { ramp, type Track } from '../../lib/track';
-import { Bat, Bear, Bird, Cow, Dino, Duck, Elephant, Fish, Gingerbread, Goat, Owl, Penguin, Pig, Rabbit, Sheep, SleepingDino, Whale } from './friends';
+import { Bat, Bear, Bird, Cow, Dino, Duck, Elephant, Fish, Gingerbread, Goat, Owl, Penguin, Pig, Rabbit, Sheep, SleepingDino, Tiger, Whale } from './friends';
 import { Along, Drift, Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
+import { Bulldozer, DumpTruck, Excavator } from './machines';
+import { SeoulBehind, SeoulFront } from './seoul';
+import { SiteBehind } from './site';
 
 /** Where things stand. Beats in journey.json are placed to match. */
 export const TUNNEL = { from: 5900, to: 8350 };
@@ -36,8 +39,11 @@ export const BALLOON_SPOTS = [{ x: 40, y: 390 }, { x: 330, y: 330 }, { x: -260, 
 const MEADOW = { from: 4700, to: 11200, height: 215 };
 /** Where the animals of one question stand, from the place where the train waits. */
 export const ANIMAL_SPOTS = [{ x: -1010, y: MEADOW.height - 30 }, { x: -540, y: MEADOW.height - 6 }, { x: -70, y: MEADOW.height - 30 }];
-export const ANIMALS: Record<Animal, { art: ReactNode; ko: string; ratio: number }> = {
-  cow: { art: <Cow />, ko: '소', ratio: 210 / 260 }, sheep: { art: <Sheep />, ko: '양', ratio: 200 / 240 }, pig: { art: <Pig />, ko: '돼지', ratio: 190 / 250 },
+/** Machines leave the middle free for the action button. */
+export const MACHINE_SPOTS = [{ x: -660, y: MEADOW.height - 24 }, { x: -345, y: MEADOW.height - 24 }, { x: 440, y: MEADOW.height - 24 }];
+export const THINGS: Record<Thing, { art: ReactNode; ko: string; machine?: boolean }> = {
+  cow: { art: <Cow />, ko: '소' }, sheep: { art: <Sheep />, ko: '양' }, pig: { art: <Pig />, ko: '돼지' },
+  excavator: { art: <Excavator />, ko: '포크레인', machine: true }, truck: { art: <DumpTruck />, ko: '덤프트럭', machine: true }, bulldozer: { art: <Bulldozer />, ko: '불도저', machine: true },
 };
 /** The rock's middle, touching the nose of the waiting train; pushed far enough, it falls into the pond. */
 export const ROCK = { x: 11700 + 180, radius: 185 };
@@ -109,6 +115,17 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Elephant />, width: 122, height: 103 },
     { art: <Owl />, width: 76, height: 95 },
     { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
+  ],
+  site: [
+    { art: <Excavator />, width: 190, height: 136 },
+    { art: <DumpTruck />, width: 180, height: 129 },
+    { art: <Bulldozer />, width: 180, height: 129 },
+  ],
+  seoul: [
+    { art: <Tiger />, width: 150, height: 144 },
+    { art: <Rabbit />, width: 92, height: 127 },
+    { art: <Bear />, width: 106, height: 139 },
+    { art: <Bird color="#26303a" wing="#4a6fd0" />, width: 110, height: 86 },
   ],
   farm: [
     { art: <Cow />, width: 156, height: 126 },
@@ -668,6 +685,8 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'hill' && <HillBehind journey={journey} track={track} />}
     {route === 'valley' && <ValleyBehind journey={journey} />}
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
+    {route === 'site' && <SiteBehind journey={journey} />}
+    {route === 'seoul' && <SeoulBehind journey={journey} />}
     {/* Two trains fill the screen behind the nose, so the station stands further back. */}
     <RainbowStation track={track} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
     <Friends route={route} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
@@ -675,7 +694,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : null;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : null;
 
 export const ElephantFamily = () => (
   <>

@@ -262,3 +262,16 @@ export const Goat = () => (
     </g>
   </svg>
 );
+
+export const Tiger = () => (
+  <svg viewBox="0 0 230 220" aria-hidden="true">
+    <path d="M176 176C214 176 222 140 206 122" fill="none" stroke="#f59a2e" strokeWidth="18" strokeLinecap="round" /><path d="M214 150L198 146M212 128L200 134" stroke="#26303a" strokeWidth="7" strokeLinecap="round" />
+    <path d="M56 212C46 160 70 124 114 124S182 160 172 212Z" fill="#f59a2e" /><path d="M84 212C80 176 94 152 114 152S148 176 144 212Z" fill="#fff6e6" />
+    <path d="M60 172L78 176M58 192L76 194M168 172L150 176M170 192L152 194" stroke="#26303a" strokeWidth="7" strokeLinecap="round" />
+    <circle cx="54" cy="42" r="22" fill="#f59a2e" /><circle cx="174" cy="42" r="22" fill="#f59a2e" /><circle cx="54" cy="44" r="11" fill="#fff6e6" /><circle cx="174" cy="44" r="11" fill="#fff6e6" />
+    <path d="M114 22C168 22 194 52 192 88C190 128 156 146 114 146S38 128 36 88C34 52 60 22 114 22Z" fill="#f9a83c" />
+    <path d="M114 28V52M98 32L102 52M130 32L126 52M40 80L60 84M40 98L60 98M188 80L168 84M188 98L168 98" stroke="#26303a" strokeWidth="7" strokeLinecap="round" />
+    <path d="M114 96C140 90 158 104 152 122C146 136 82 136 76 122C70 104 88 90 114 96Z" fill="#fff6e6" />
+    <Eye x={84} y={78} r={9} /><Eye x={144} y={78} r={9} /><path d="M104 98H124L114 110Z" fill="#e2607a" /><path d="M114 110C112 122 98 122 96 116M114 110C116 122 130 122 132 116" fill="none" stroke="#26303a" strokeWidth="4" strokeLinecap="round" />
+  </svg>
+);

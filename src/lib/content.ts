@@ -22,9 +22,12 @@ export interface Train {
   accentDark: string;
 }
 
-export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star' | 'eat' | 'pop' | 'blow' | 'connect' | 'find' | 'push';
+export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star' | 'eat' | 'pop' | 'blow' | 'connect' | 'find' | 'push'
+  | 'dig' | 'dump' | 'doze' | 'lights' | 'fountain' | 'launch' | 'show';
 export type Color = 'red' | 'yellow' | 'blue' | 'green';
 export type Animal = 'cow' | 'sheep' | 'pig';
+export type Machine = 'excavator' | 'truck' | 'bulldozer';
+export type Thing = Animal | Machine;
 
 /** Something the child does. The train waits for it, and it always ends in success. */
 export interface Gate {
@@ -39,12 +42,12 @@ export interface Gate {
   each?: SentenceId[];
   /** Said when it is done. */
   cheer: SentenceId[];
-  /** For 'pop': the balloons in the air, and the one to listen for. */
+  /** For 'pop' and 'launch': the balloons or fireworks to choose from, and the one to listen for. */
   balloons?: Color[];
   pick?: Color;
-  /** For 'find': the animals in the field, and the one to listen for. */
-  animals?: Animal[];
-  find?: Animal;
+  /** For 'find': who is there, and the one to listen for. */
+  things?: Thing[];
+  find?: Thing;
 }
 
 export interface Beat {
@@ -57,13 +60,15 @@ export interface Beat {
   gate?: Gate;
   /** How far the train may creep on while the gate waits. */
   creep?: number;
+  /** Where the nose stands across the screen, to show more of what lies ahead. */
+  look?: number;
   /** The train tiptoes this far while the gate waits, a part of the way for each touch. */
   tiptoe?: number;
 }
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul';
 
 export interface Route {
   ko: string;
@@ -95,7 +100,7 @@ export const sentences = sentenceData as Record<SentenceId, Sentence>;
 export const trains = trainData as Train[];
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul'];
 
 /** Trains that really run coupled together. */
 const COUPLES: [TrainId, TrainId][] = [['e5', 'e6'], ['e5', 'e8']];
@@ -108,8 +113,16 @@ export const BALLOON_NAMES: Record<Color, SentenceId> = {
   red: 'its_a_red_balloon', yellow: 'its_a_yellow_balloon', blue: 'its_a_blue_balloon', green: 'its_a_green_balloon',
 };
 
-/** Said when another animal than the one asked for is touched. */
-export const ANIMAL_NAMES: Record<Animal, SentenceId> = { cow: 'its_a_cow', sheep: 'its_a_sheep', pig: 'its_a_pig' };
+/** Said when a firework of another colour is touched. */
+export const FIREWORK_NAMES: Record<Color, SentenceId> = {
+  red: 'its_a_red_firework', yellow: 'its_a_yellow_firework', blue: 'its_a_blue_firework', green: 'its_a_green_firework',
+};
+
+/** Said when something else than the one asked for is touched. */
+export const THING_NAMES: Record<Thing, SentenceId> = {
+  cow: 'its_a_cow', sheep: 'its_a_sheep', pig: 'its_a_pig',
+  excavator: 'its_an_excavator', truck: 'its_a_dump_truck', bulldozer: 'its_a_bulldozer',
+};
 
 /** Must match word_key() in tools/generate_audio.py. */
 export const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z]/g, '');
