@@ -341,8 +341,8 @@ function SpaceFlight({ track }: { track: Track }) {
           <circle cx="260" cy="260" r="256" fill="#ffe894" />
           <path d="M260 4A256 256 0 0 1 260 516A330 330 0 0 0 260 4Z" fill="#f7d566" />
           <g fill="#efc64f"><circle cx="110" cy="190" r="34" /><circle cx="400" cy="120" r="26" /><circle cx="170" cy="86" r="20" /><circle cx="430" cy="300" r="38" /><circle cx="90" cy="340" r="24" /></g>
-          <path d="M176 200C186 214 208 214 218 200M302 200C312 214 334 214 344 200M224 250C240 272 280 272 296 250" fill="none" stroke="#8a6a1e" strokeWidth="9" strokeLinecap="round" />
-          <circle cx="160" cy="240" r="20" fill="#f7a98e" opacity=".7" /><circle cx="360" cy="240" r="20" fill="#f7a98e" opacity=".7" />
+          <path d="M176 292C186 306 208 306 218 292M302 292C312 306 334 306 344 292M224 342C240 364 280 364 296 342" fill="none" stroke="#8a6a1e" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="160" cy="332" r="20" fill="#f7a98e" opacity=".7" /><circle cx="360" cy="332" r="20" fill="#f7a98e" opacity=".7" />
         </svg>
       </Prop>
       <Prop x={MOON.x + 205} y={MOON.y + 502} width={112} height={155}><div className="cheering slow"><Rabbit /></div></Prop>

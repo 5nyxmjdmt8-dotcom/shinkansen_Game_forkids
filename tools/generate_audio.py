@@ -28,15 +28,12 @@ MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
 LIVELY = "Hi there! Are you ready? Here we go! Wow, look at that! It's a big, big train!"
 HUSHED = LIVELY + " Shh... it's very quiet in here."
 # Spoken in the hushed voice: the dark tunnel and the sleeping dinosaur.
-QUIET = {"into_the_tunnel", "its_dark", "sleeping_dinosaur", "go_slow"}
+QUIET = {"lets_go_into_the_tunnel", "its_dark", "the_dinosaur_is_sleeping", "lets_go_slowly"}
 # Written the way they should sound, where the plain text came out a little flat.
 SPOKEN = {
     "up_the_hill": "Up the hill?!",
     "up_up_up": "Up, up, up?!",
     "wash_wash_wash": "Wash! Wash! Wash!!",
-    "super_fast": "Suuuper fast!!",
-    "super_train": "Suuuper train!!",
-    "rainbow_station": "Rainbow station!!",
 }
 SLOW = 0.74
 BATCH = 8
@@ -75,7 +72,7 @@ def takes(folder, only, count, words):
             batch = jobs[i:i + BATCH]
             audio, rate = model.generate_voice_clone(
                 text=[texts[k] for k, _ in batch], language=["English"] * len(batch),
-                voice_clone_prompt=voice * len(batch), max_new_tokens=45)
+                voice_clone_prompt=voice * len(batch), max_new_tokens=60)
             for (k, n), wave in zip(batch, audio):
                 sf.write(folder / f"{k}.{n}.wav", wave, rate)
                 print(folder / f"{k}.{n}.wav", flush=True)

@@ -141,6 +141,6 @@ describe('ride', () => {
     };
     expect(slope('hill', 'up_the_hill')).toBeGreaterThan(5);
     expect(slope('hill', 'down_the_hill')).toBeLessThan(0);
-    expect(slope('bridge', 'under_the_sea')).toBeLessThan(-5);
+    expect(slope('bridge', 'were_under_the_sea')).toBeLessThan(-5);
   });
 });

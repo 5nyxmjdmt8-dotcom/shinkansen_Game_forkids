@@ -10,7 +10,7 @@
       "gate": { "action": "go", "word": "go", "heard": ["go"], "cheer": ["lets_go"] }
     }
   ],
-  "fork": { "at": 2200, "merge": 5200, "ask": "which_way" },
+  "fork": { "at": 2200, "merge": 5200, "ask": "which_way_do_we_go" },
   "routes": {
     "bridge": {
       "ko": "다리: 숲과 바다의 모험",
@@ -19,21 +19,21 @@
       "lift": 90,
       "auto": [[10700, 11900, 330]],
       "beats": [
-        { "say": ["over_the_bridge", "over_the_bridge"], "cue": 3060, "holdAt": 3800 },
+        { "say": ["were_going_over_the_bridge", "over_the_bridge"], "cue": 3060, "holdAt": 3800 },
         { "say": ["i_see_a_fish"], "cue": 3950, "holdAt": 4500 },
-        { "say": ["into_the_tunnel"], "cue": 5650, "holdAt": 6500 },
+        { "say": ["lets_go_into_the_tunnel"], "cue": 5650, "holdAt": 6500 },
         {
-          "say": ["uh_oh", "its_dark", "light_on"], "cue": 6800, "holdAt": 7900,
-          "gate": { "action": "light", "word": "light", "heard": ["light", "lights", "right", "lite"], "cheer": ["yay", "light_on", "peek_a_boo"] }
+          "say": ["uh_oh", "its_dark", "turn_on_the_light"], "cue": 6800, "holdAt": 7900,
+          "gate": { "action": "light", "word": "light", "heard": ["light", "lights", "right", "lite"], "cheer": ["yay", "the_light_is_on", "peek_a_boo"] }
         },
-        { "say": ["under_the_sea"], "cue": 9050, "holdAt": 9700 },
+        { "say": ["were_under_the_sea"], "cue": 9050, "holdAt": 9700 },
         {
-          "say": ["look", "blue_fish", "touch_the_fish"], "cue": 9950, "holdAt": 10300,
-          "gate": { "action": "fish", "word": "touch_the_fish", "heard": ["fish"], "taps": 3, "each": ["one_fish", "two_fish", "big_fish"], "cheer": ["yay"] }
+          "say": ["look", "its_a_blue_fish", "touch_the_fish"], "cue": 9950, "holdAt": 10300,
+          "gate": { "action": "fish", "word": "touch_the_fish", "heard": ["fish"], "taps": 3, "each": ["i_see_one_fish", "i_see_two_fish", "its_a_big_fish"], "cheer": ["yay"] }
         },
         { "say": ["hello_whale"], "cue": 10400, "holdAt": 10680 },
         {
-          "say": ["elephant", "stop_the_train"], "cue": 12500, "creep": 120,
+          "say": ["its_an_elephant", "stop_the_train"], "cue": 12500, "creep": 120,
           "gate": { "action": "stop", "word": "stop", "heard": ["stop"], "cheer": ["good_job", "hello_elephant"] }
         },
         {
@@ -41,10 +41,10 @@
           "gate": { "action": "go", "word": "go", "heard": ["go"], "cheer": ["lets_go"] }
         },
         {
-          "say": ["shh", "sleeping_dinosaur", "go_slow"], "cue": 14000, "holdAt": 14780, "tiptoe": 620,
-          "gate": { "action": "slow", "word": "go_slow", "heard": ["slow", "slowly"], "taps": 3, "cheer": ["wow", "hello_dinosaur"] }
+          "say": ["shh", "the_dinosaur_is_sleeping", "lets_go_slowly"], "cue": 14000, "holdAt": 14780, "tiptoe": 620,
+          "gate": { "action": "slow", "word": "lets_go_slowly", "heard": ["slow", "slowly"], "taps": 3, "cheer": ["wow", "hello_dinosaur"] }
         },
-        { "say": ["rainbow_station"], "cue": 16150 }
+        { "say": ["were_at_rainbow_station"], "cue": 16150 }
       ]
     },
     "hill": {
@@ -53,22 +53,22 @@
       "track": [[2200, 0], [3300, 320], [3800, 320], [5100, 0], [8000, 0], [9100, 300], [9200, 300], [9900, 640], [10500, 470], [10700, 470], [11900, 0], [14150, 0], [16400, 1500], [18700, 1500], [21000, 0]],
       "auto": [[6600, 8000, 640], [9110, 11000, 400], [14110, 16700, 620], [18700, 20900, 480]],
       "beats": [
-        { "say": ["up_the_hill", "up_the_hill"], "cue": 2560, "holdAt": 3250 },
-        { "say": ["down_the_hill", "down_the_hill"], "cue": 4060, "holdAt": 4950 },
+        { "say": ["lets_go_up_the_hill", "up_the_hill"], "cue": 2560, "holdAt": 3250 },
+        { "say": ["lets_go_down_the_hill", "down_the_hill"], "cue": 4060, "holdAt": 4950 },
         { "say": ["brrr", "its_cold"], "cue": 5700, "holdAt": 6300 },
         {
-          "say": ["oh_no", "big_ice", "hot_hot_hot"], "cue": 6600,
-          "gate": { "action": "hot", "word": "hot", "heard": ["hot", "hat"], "taps": 3, "each": ["hot", "hot", "hot"], "cheer": ["boom", "break_the_ice", "super_fast"] }
+          "say": ["oh_no", "look_at_the_big_ice", "lets_make_it_hot"], "cue": 6600,
+          "gate": { "action": "hot", "word": "hot", "heard": ["hot", "hat"], "taps": 3, "each": ["hot", "hot", "hot"], "cheer": ["boom", "we_broke_the_ice", "were_super_fast"] }
         },
         { "say": ["whoa", "look_at_the_rainbow"], "cue": 8350, "holdAt": 9000 },
         {
-          "say": ["jump_up"], "cue": 9110,
-          "gate": { "action": "jump", "word": "jump", "heard": ["jump", "up"], "cheer": ["up_up_up", "fly_high", "yay"] }
+          "say": ["lets_jump_up"], "cue": 9110,
+          "gate": { "action": "jump", "word": "jump", "heard": ["jump", "up"], "cheer": ["up_up_up", "were_flying_high", "yay"] }
         },
-        { "say": ["oh_no", "dirty"], "cue": 12350, "holdAt": 12900 },
+        { "say": ["oh_no", "the_train_is_dirty"], "cue": 12350, "holdAt": 12900 },
         {
-          "say": ["lets_wash", "wash_wash_wash"], "cue": 13300,
-          "gate": { "action": "wash", "word": "wash_wash_wash", "heard": ["wash", "watch"], "cheer": ["splash", "so_clean", "good_job"] }
+          "say": ["lets_wash_the_train", "wash_wash_wash"], "cue": 13300,
+          "gate": { "action": "wash", "word": "wash_wash_wash", "heard": ["wash", "watch"], "cheer": ["splash", "its_so_clean", "good_job"] }
         },
         {
           "say": ["lets_fly_to_space"], "cue": 14100,
@@ -76,12 +76,12 @@
         },
         {
           "say": ["look", "touch_the_star"], "cue": 16900, "holdAt": 17150,
-          "gate": { "action": "star", "word": "touch_the_star", "heard": ["star", "stars"], "taps": 3, "each": ["one_star", "two_stars", "three_stars"], "cheer": ["twinkle_twinkle"] }
+          "gate": { "action": "star", "word": "touch_the_star", "heard": ["star", "stars"], "taps": 3, "each": ["i_see_one_star", "i_see_two_stars", "i_see_three_stars"], "cheer": ["twinkle_twinkle"] }
         },
         { "say": ["look_at_the_moon"], "cue": 17450, "holdAt": 17750 },
         { "say": ["hello_rabbit"], "cue": 17950, "holdAt": 18300 },
         { "say": ["lets_go_home"], "cue": 18450, "holdAt": 19200 },
-        { "say": ["rainbow_station"], "cue": 21850 }
+        { "say": ["were_at_rainbow_station"], "cue": 21850 }
       ]
     }
   }
