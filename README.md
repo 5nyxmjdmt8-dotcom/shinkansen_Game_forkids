@@ -51,12 +51,14 @@ public/audio/en/slow/<sentence>.mp3
 public/audio/en/words/<word>.mp3
 ```
 
-The current clips are **synthesized**: American English, Kokoro voice `af_heart` (Apache-2.0),
-made by `tools/generate_audio.py`. To use a human recording, save it over the file of the same
-name and rebuild. Installed copies pick up changed files after the next build is deployed.
+The current clips are **synthesized** with Qwen3-TTS (Apache-2.0) in one invented voice, a preschool
+teacher (`tools/voice`). The voice finds the melody of each sentence by itself; nothing is
+retuned afterwards. To improve a sentence, make several takes, listen, and keep the best:
 
-The melody of each sentence is directed by hand in `tools/intonation.json`: for every word, the pitch
-it starts and ends on and how far its vowel is stretched. "Up the hill!" climbs, "Down the hill!"
-falls. To change how a sentence sounds, edit its numbers and run the tool with `--only <sentence>`.
+```bash
+python tools/generate_audio.py takes takes --only up_the_hill --count 6
+python tools/generate_audio.py use up_the_hill takes/up_the_hill.3.wav
+```
 
-Slow clips are spoken slowly by the voice, not stretched versions of the normal ones.
+`use` also takes a human recording. Rebuild afterwards; installed copies pick up changed files after
+the next build is deployed. Slow clips are the same take slowed down. "Shh!" is made from noise.
