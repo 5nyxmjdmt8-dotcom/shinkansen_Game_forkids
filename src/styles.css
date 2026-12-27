@@ -245,6 +245,7 @@ svg { display: block; }
 .sailing { animation: sailing 5s ease-in-out infinite alternate; }
 @keyframes sailing { from { transform: translateX(-40px) rotate(-1deg); } to { transform: translateX(70px) rotate(1deg); } }
 .jets { transform-origin: 0 40px; transform: scaleY(0); }
+.jets:not([data-on]) { display: none; }
 .jets path { animation: falling .6s linear infinite; }
 .launcher { position: absolute; z-index: 5; width: 230px; margin-left: -115px; padding: 0; transform: translateY(-100%); }
 .launcher > svg { width: 100%; height: auto; overflow: visible; display: block; }
@@ -447,6 +448,11 @@ svg { display: block; }
   .train-list { grid-template-columns: repeat(4, 1fr); }
   .train-card { padding: 1.2vmin 3% .8vmin; }
   .train-card .train-front { display: block; }
+}
+@media (max-height: 520px) {
+  .episodes { padding-top: var(--edge); gap: 1.6vh; }
+  .episode-list { width: min(100%, 118vh); }
+  .episode-name { font-size: 14px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; }

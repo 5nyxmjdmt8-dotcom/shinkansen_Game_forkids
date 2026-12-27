@@ -164,13 +164,25 @@ export function createSeoul(stage: HTMLElement) {
   const jets = [...stage.querySelectorAll<SVGElement>('[data-jet]')];
   const show = stage.querySelector<HTMLElement>('.show')!;
   const glow = [0, 0, 0, 0];
+  lamps.forEach((l) => (l.style.opacity = '0'));
   return (ride: RideState, dt: number) => {
     const { x, since } = ride;
-    sunset.style.opacity = String(1 - ramp(x, 3500, 4900));
+    // Only what changes is touched: repainting the whole city every frame is too much for an older iPad.
+    const dusk = 1 - ramp(x, 3500, 4900);
+    sunset.style.opacity = String(dusk);
+    sunset.style.display = dusk ? '' : 'none';
     const lit = since.lights !== undefined ? 1 : openGate(ride)?.action === 'lights' ? ride.progress : 0;
-    for (let i = 1; i <= 3; i++) glow[i] += ((lit >= i / 3 - 0.01 ? 1 : 0) - glow[i]) * Math.min(1, dt * 6);
-    lamps.forEach((l) => (l.style.opacity = String(glow[Number(l.dataset.lamp)])));
-    jets.forEach((j) => (j.style.transform = `scaleY(${ramp(since.fountain ?? 0, 0.02 * Number(j.dataset.jet), 0.02 * Number(j.dataset.jet) + 0.8)})`));
+    for (let i = 1; i <= 3; i++) {
+      if (lit < i / 3 - 0.01 || glow[i] === 1) continue;
+      glow[i] = Math.min(1, glow[i] + dt * 3);
+      for (const l of lamps) if (Number(l.dataset.lamp) === i) l.style.opacity = String(glow[i]);
+    }
+    if (since.fountain !== undefined && since.fountain < 3) {
+      for (const j of jets) {
+        j.dataset.on = 'true';
+        j.style.transform = `scaleY(${ramp(since.fountain, 0.02 * Number(j.dataset.jet), 0.02 * Number(j.dataset.jet) + 0.8)})`;
+      }
+    }
     const on = String(since.show !== undefined);
     if (show.dataset.on !== on) show.dataset.on = on;
   };
