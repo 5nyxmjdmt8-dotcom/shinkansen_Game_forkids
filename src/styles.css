@@ -105,17 +105,17 @@ svg { display: block; }
 /* Trains */
 .train-side > svg { width: 100%; height: auto; overflow: visible; }
 .trains-page { background: linear-gradient(#a9dcf0, #e2f4f8); display: flex; align-items: center; justify-content: center; gap: 3vmin; padding: var(--edge) calc(var(--u) * .3) var(--edge) calc(var(--u) * 1.5); }
-.train-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8vmin; flex: 0 1 1100px; min-width: 0; }
+.train-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vmin; flex: 1 1 0; max-width: 1200px; min-width: 0; }
 .train-card {
-  display: grid; grid-template-columns: 17% 1fr; align-items: center; column-gap: 3%; padding: 1.3vmin 3% .7vmin;
-  background: var(--paper); border-radius: 18px; border: 6px solid transparent; box-shadow: 0 4px 0 rgba(28, 43, 56, .16);
+  display: grid; justify-items: center; align-content: center; row-gap: .4vmin; padding: 1.2vmin 3% .7vmin;
+  background: var(--paper); border-radius: 18px; border: clamp(4px, .8vmin, 6px) solid transparent; box-shadow: 0 4px 0 rgba(28, 43, 56, .16);
 }
 .train-card[aria-checked='true'] { border-color: var(--accent); }
-.train-card .train-front { width: 100%; max-height: 11vh; }
-.train-card .train-side { width: min(100%, 58vh); }
-.train-name { grid-column: 1 / -1; font-size: clamp(14px, 3vmin, 26px); line-height: 1.25; white-space: nowrap; }
+.train-card .train-front { width: auto; height: 7.5vh; }
+.train-card .train-side { width: 100%; }
+.train-name { font-size: clamp(13px, 2.3vmin, 22px); line-height: 1.15; white-space: nowrap; }
 .train-name b { color: var(--accent); }
-.train-name small { color: #52636f; font-size: .72em; margin-left: .3em; }
+.train-name small { color: #52636f; font-size: .82em; display: block; }
 
 /* Episodes */
 .episodes { background: linear-gradient(#a9dcf0, #e2f4f8); padding: calc(var(--u) + 2 * var(--edge)) var(--edge) var(--edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vmin; }
@@ -134,6 +134,10 @@ svg { display: block; }
   font-size: clamp(17px, 3.4vmin, 30px); min-height: var(--u);
 }
 .episode-any svg { height: 1.7em; width: auto; }
+
+@media (max-height: 520px) {
+  .train-card .train-front { display: none; }
+}
 
 /* Journey */
 .scene { position: absolute; inset: 0; touch-action: none; overflow: hidden; background: linear-gradient(#93d2ed, #def3f8 70%); }
@@ -356,10 +360,10 @@ svg { display: block; }
   .player .board { order: -1; flex: 0 1 100%; }
   .trains-page { flex-direction: column; padding: calc(var(--u) * 1.5) var(--edge) var(--edge); }
   .train-list { flex: none; width: 100%; }
-  .train-card { grid-template-columns: 1fr; padding: 1.8vmin 3%; }
+  .train-list { grid-template-columns: 1fr 1fr; }
+  .train-card { padding: 1vmin 3% .6vmin; }
   .train-card .train-front { display: none; }
-  .train-card .train-side { width: 100%; }
-  .train-name small { display: block; margin: 0; }
+  .train-card .train-side { width: min(100%, 29vh); }
   .episode-list { grid-template-columns: 1fr; width: min(100%, 28vh); }
   .play.again { margin: 0; left: var(--edge); right: auto; }
   .home-cat { height: 24%; bottom: 10%; }
@@ -368,6 +372,9 @@ svg { display: block; }
 }
 @media (orientation: portrait) and (min-width: 600px) {
   .episode-list { width: 23vh; }
+  .train-list { gap: 1vmin; }
+  .train-card { padding: .6vmin 3% .4vmin; }
+  .train-card .train-side { width: min(100%, 17.5vh); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; }

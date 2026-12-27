@@ -3,7 +3,8 @@ import sentenceData from '../data/sentences.json';
 import trainData from '../data/trains.json';
 
 export type SentenceId = keyof typeof sentenceData;
-export type TrainId = 'e5' | 'e6' | 'n700s' | 'doctor' | 'e7' | 'e8' | 's500' | 's800';
+export type TrainId = 'e5' | 'e6' | 'n700s' | 'doctor' | 'e7' | 'e8' | 's500' | 's800'
+  | 's0' | 's100' | 's200' | 'e2' | 'e4' | 's700' | 'n700' | 'alfa';
 export type Speed = 'normal' | 'slow';
 
 export interface Sentence {

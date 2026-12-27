@@ -13,9 +13,11 @@ interface Design {
   livery: (length: number, lead: boolean) => ReactNode;
   /** Cab glass, lamps and other details of the leading car. */
   cab: ReactNode;
-  window: { width: number; height: number; y: number; gap: number };
+  window: { width: number; height: number; y: number; gap: number; /** A second row, in a double-decker. */ lowerY?: number };
   doorX: number;
   windowsEnd: number;
+  /** Where the roof of a middle car is; 16 when left out. */
+  top?: number;
 }
 
 /** Side views drawn after the real trains: nose profile, colours, stripes and windows. */
@@ -52,6 +54,7 @@ const DESIGNS: Record<TrainId, Design> = {
     windowsEnd: 168,
   },
   e6: {
+    top: 20,
     nose: 'M0 20H180C200 14 220 10 240 13C274 19 296 38 330 52C384 64 438 78 462 92C480 103 479 114 469 119C460 125 448 126 430 126H0Z',
     livery: (length, lead) => (
       <>
@@ -151,6 +154,7 @@ const DESIGNS: Record<TrainId, Design> = {
     windowsEnd: 188,
   },
   e8: {
+    top: 20,
     nose: 'M0 20H190C212 14 232 11 252 15C284 22 304 42 338 56C392 70 442 84 462 98C478 108 476 117 466 121C458 126 446 126 430 126H0Z',
     livery: (length, lead) => (
       <>
@@ -173,6 +177,7 @@ const DESIGNS: Record<TrainId, Design> = {
     windowsEnd: 160,
   },
   s500: {
+    top: 20,
     nose: 'M0 20C60 16 150 16 206 18C228 14 248 20 268 30C330 56 400 82 452 100C478 109 480 117 466 121C456 125 440 126 424 126H0Z',
     livery: (length, lead) => (
       <>
@@ -216,6 +221,170 @@ const DESIGNS: Record<TrainId, Design> = {
     doorX: 204,
     windowsEnd: 188,
   },
+  s0: {
+    nose: 'M0 16H250C280 14 304 22 326 38C352 52 392 58 424 68C452 78 464 92 464 104C464 118 452 126 434 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#f7f3e8" />
+        <path d={lead ? 'M0 42H270C300 46 330 54 372 64C396 70 404 78 396 84C360 76 320 72 280 72H0Z' : `M0 42H${length}V72H0Z`} fill="#1f4f9c" />
+        <path d={lead ? 'M0 102H400C430 102 452 106 480 112V150H0Z' : `M0 102H${length}V150H0Z`} fill="#1f4f9c" />
+        {lead && <circle cx="456" cy="92" r="17" fill="#dfe4e8" />}
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M268 24C286 20 306 30 326 45C304 51 278 49 268 41Z" fill="#17232e" />
+        <path d="M277 27C290 25 303 33 314 42C300 44 285 42 278 37Z" fill="#5d7f96" />
+        <circle cx="404" cy="77" r="8" fill="#fdfbe6" stroke="#7b8590" strokeWidth="2.5" />
+      </>
+    ),
+    window: { width: 13, height: 15, y: 49, gap: 22 },
+    doorX: 214,
+    windowsEnd: 198,
+  },
+  s100: {
+    nose: 'M0 16H216C240 12 262 18 282 32C320 56 380 74 430 92C460 102 470 110 466 118C460 126 446 126 430 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#fbfbf8" />
+        <path d={lead ? 'M0 70H290C340 78 400 92 452 108C400 102 340 92 286 86H0Z' : `M0 70H${length}V86H0Z`} fill="#2458a8" />
+        <path d={lead ? 'M0 90H284C330 95 380 102 430 110C380 108 330 101 280 95H0Z' : `M0 90H${length}V95H0Z`} fill="#2458a8" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M246 23C264 20 284 36 304 50C282 55 256 50 248 42Z" fill="#17232e" />
+        <path d="M255 26C267 25 279 36 291 45C278 47 262 43 256 37Z" fill="#5d7f96" />
+        <path d="M352 69L394 82L390 88L356 77Z" fill="#fdfbe6" stroke="#2458a8" strokeWidth="1.5" />
+      </>
+    ),
+    window: { width: 17, height: 15, y: 47, gap: 25 },
+    doorX: 204,
+    windowsEnd: 188,
+  },
+  s200: {
+    nose: 'M0 16H250C280 14 304 22 326 38C352 52 392 58 424 68C452 78 464 92 464 104C464 118 452 126 434 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#f7f3e8" />
+        <path d={lead ? 'M0 42H270C300 46 330 54 372 64C396 70 404 78 396 84C360 76 320 72 280 72H0Z' : `M0 42H${length}V72H0Z`} fill="#1f7a4d" />
+        <path d={lead ? 'M0 102H400C430 102 452 106 480 112V150H0Z' : `M0 102H${length}V150H0Z`} fill="#1f7a4d" />
+        {lead && <circle cx="456" cy="92" r="17" fill="#dfe4e8" />}
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M268 24C286 20 306 30 326 45C304 51 278 49 268 41Z" fill="#17232e" />
+        <path d="M277 27C290 25 303 33 314 42C300 44 285 42 278 37Z" fill="#5d7f96" />
+        <circle cx="404" cy="77" r="8" fill="#fdfbe6" stroke="#7b8590" strokeWidth="2.5" />
+      </>
+    ),
+    window: { width: 13, height: 15, y: 49, gap: 22 },
+    doorX: 214,
+    windowsEnd: 198,
+  },
+  e2: {
+    nose: 'M0 16H222C246 12 266 17 284 29C310 48 350 58 396 72C444 86 466 100 468 112C466 122 456 126 440 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#fbfbfd" />
+        <path d={lead ? 'M0 80H270C340 84 410 96 480 112V150H0Z' : `M0 80H${length}V150H0Z`} fill="#27376f" />
+        <path d={lead ? 'M0 73H270C340 77 410 88 474 104V112C410 96 340 84 270 80H0Z' : `M0 73H${length}V80H0Z`} fill="#e0407a" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M246 22C264 19 284 32 304 48C282 53 256 49 248 40Z" fill="#17232e" />
+        <path d="M255 25C267 24 279 34 290 43C277 45 262 41 256 35Z" fill="#5d7f96" />
+        <path d="M350 61C370 62 388 69 396 77C376 77 358 72 350 61Z" fill="#fdfbe6" stroke="#8b939b" strokeWidth="2" />
+      </>
+    ),
+    window: { width: 11, height: 15, y: 47, gap: 20 },
+    doorX: 200,
+    windowsEnd: 184,
+  },
+  e4: {
+    nose: 'M0 0H190C226 -2 250 10 274 30C306 56 340 62 388 74C438 86 464 98 468 110C468 121 458 126 440 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#fbfbfd" />
+        <path d={lead ? 'M0 80H270C340 84 410 96 480 112V150H0Z' : `M0 80H${length}V150H0Z`} fill="#2b3f93" />
+        <path d={lead ? 'M0 70H270C340 74 410 86 474 102V112C410 96 340 84 270 80H0Z' : `M0 70H${length}V80H0Z`} fill="#ffd21f" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M226 14C248 12 272 32 296 52C268 56 238 48 228 36Z" fill="#17232e" />
+        <path d="M236 18C250 17 268 32 281 45C264 48 244 42 237 34Z" fill="#5d7f96" />
+        <path d="M346 66C366 67 384 73 392 81C372 82 354 77 346 66Z" fill="#fdfbe6" stroke="#8b939b" strokeWidth="2" />
+      </>
+    ),
+    window: { width: 12, height: 14, y: 20, gap: 21, lowerY: 88 },
+    doorX: 188,
+    windowsEnd: 172,
+    top: 0,
+  },
+  s700: {
+    nose: 'M0 16H214C236 12 254 15 268 26C288 42 306 56 338 62C392 68 440 76 460 92C474 106 472 116 462 121C454 126 444 126 428 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#c6cbd1" />
+        <path d={lead ? 'M0 40H232C270 50 300 62 330 72H0Z' : `M0 40H${length}V72H0Z`} fill="#3a3f47" />
+        <path d={lead ? 'M0 77H330C380 80 426 88 466 102V108C420 95 376 87 326 85H0Z' : `M0 77H${length}V85H0Z`} fill="#ffc21f" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M242 25C260 21 280 36 300 51C280 56 252 50 244 43Z" fill="#17232e" />
+        <path d="M252 28C264 27 275 37 286 46C273 47 259 43 252 38Z" fill="#5d7f96" />
+        <path d="M376 72C396 70 418 77 428 86C410 89 388 84 376 72Z" fill="#fdfbe6" stroke="#6b727a" strokeWidth="2" />
+      </>
+    ),
+    window: { width: 12, height: 14, y: 49, gap: 21 },
+    doorX: 200,
+    windowsEnd: 184,
+  },
+  n700: {
+    nose: 'M0 16H206C228 12 248 13 264 22C288 36 300 50 330 56C384 62 432 72 456 88C474 101 474 114 464 120C456 126 444 126 428 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#d3e6ee" />
+        <path d={lead ? 'M0 78H290C350 80 410 88 464 100V104C410 95 350 88 286 87H0Z' : `M0 78H${length}V87H0Z`} fill="#24427a" />
+        <path d={lead ? 'M0 90H284C340 91 390 96 440 104C390 100 340 94 282 93H0Z' : `M0 90H${length}V93H0Z`} fill="#c9a24a" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M238 24C256 20 276 34 298 49C276 53 248 48 240 42Z" fill="#17232e" />
+        <path d="M248 27C260 26 272 36 283 44C270 45 256 41 249 37Z" fill="#5d7f96" />
+        <path d="M372 68C392 66 414 72 424 80C406 84 384 80 372 68Z" fill="#fdfbe6" stroke="#7f9bb0" strokeWidth="2" />
+      </>
+    ),
+    window: { width: 11, height: 16, y: 47, gap: 21 },
+    doorX: 194,
+    windowsEnd: 178,
+  },
+  alfa: {
+    nose: 'M0 18H150C176 10 198 12 214 22C240 40 290 54 350 70C410 86 462 104 474 114C476 122 462 126 440 126H0Z',
+    livery: (length, lead) => (
+      <>
+        <rect width={length} height="150" fill="#e3e9ec" />
+        <path d={lead ? 'M0 0H480V120C400 92 310 70 240 48C200 34 100 32 0 32Z' : `M0 18H${length}V32H0Z`} fill="#b9c6cc" />
+        <path d={lead ? 'M0 74H140C220 66 300 78 460 116C340 100 240 84 150 84H0Z' : `M0 74H${length}V84H0Z`} fill="#3fb05a" />
+        <path d={lead ? 'M0 90H150C230 92 320 104 420 118C320 114 230 102 140 97H0Z' : `M0 90H${length}V97H0Z`} fill="#1f8a5a" />
+      </>
+    ),
+    cab: (
+      <>
+        <path d="M168 18C186 14 206 25 226 42C204 48 180 43 170 35Z" fill="#17232e" />
+        <path d="M177 21C190 19 203 28 213 37C200 40 184 37 178 32Z" fill="#5d7f96" />
+        <path d="M300 60L344 72L338 78L304 67Z" fill="#fdfbe6" stroke="#5f7580" strokeWidth="1.5" />
+      </>
+    ),
+    window: { width: 9, height: 12, y: 46, gap: 20 },
+    doorX: 122,
+    windowsEnd: 106,
+  },
 };
 
 function Bogie({ x }: { x: number }) {
@@ -233,13 +402,13 @@ function Bogie({ x }: { x: number }) {
 }
 
 function Windows({ design, from, to, lit }: { design: Design; from: number; to: number; lit?: boolean }) {
-  const { width, height, y, gap } = design.window;
+  const { width, height, y, gap, lowerY } = design.window;
   const count = Math.floor((to - from) / gap);
   return (
     <>
-      {Array.from({ length: count }, (_, i) => (
-        <rect key={i} x={from + i * gap} y={y} width={width} height={height} rx="4" fill={lit ? '#ffe08a' : '#2b3b4a'} />
-      ))}
+      {[y, lowerY].map((row) => row !== undefined && Array.from({ length: count }, (_, i) => (
+        <rect key={`${row}-${i}`} x={from + i * gap} y={row} width={width} height={height} rx="4" fill={lit ? '#ffe08a' : row === lowerY ? '#c9d8ea' : '#2b3b4a'} />
+      )))}
     </>
   );
 }
@@ -271,10 +440,10 @@ export function TrainCar({ train, kind, lit }: CarProps) {
       aria-hidden="true"
     >
       <clipPath id={clip}>
-        {lead ? <path d={design.nose} /> : <rect y={['e6', 'e8', 's500'].includes(train) ? 20 : 16} width={length} height="110" rx="5" />}
+        {lead ? <path d={design.nose} /> : <rect y={design.top ?? 16} width={length} height={126 - (design.top ?? 16)} rx="5" />}
       </clipPath>
       {!lead && (
-        <g fill="none" stroke="#55616c" strokeWidth="3" strokeLinejoin="round">
+        <g fill="none" stroke="#55616c" strokeWidth="3" strokeLinejoin="round" transform={`translate(0 ${(design.top ?? 16) - 16})`}>
           <path d="M236 18L216 4L250 -10M238 -10H264" />
           <rect x="196" y="11" width="68" height="8" rx="3" fill="#8b97a3" stroke="none" />
         </g>
@@ -284,7 +453,7 @@ export function TrainCar({ train, kind, lit }: CarProps) {
       <g clipPath={`url(#${clip})`}>
         {design.livery(length, lead)}
         <rect y="108" width={length} height="1.5" fill="#1c2b38" opacity=".18" />
-        <rect y="14" width={length} height="9" fill="#fff" opacity=".28" />
+        <rect y={(design.top ?? 16) - 2} width={length} height="9" fill="#fff" opacity=".28" />
       </g>
       {/* Keeps a white nose from melting into a white background. */}
       {lead && <path d={design.nose} fill="none" stroke="#1c2b38" strokeOpacity=".22" strokeWidth="2" />}
@@ -378,6 +547,64 @@ const FRONTS: Record<TrainId, ReactNode> = {
       <path d="M20 12H140V22C110 14 50 14 20 22Z" fill="#d0202e" />
       <path d="M0 92C40 98 60 104 80 104S120 98 160 92V102C120 108 100 114 80 114S40 108 0 102Z" fill="#d0202e" />
       <path d="M0 106C40 112 60 118 80 118S120 112 160 106V110C120 116 100 122 80 122S40 116 0 110Z" fill="#c9a24a" />
+    </>
+  ),
+  s0: (
+    <>
+      <rect width="160" height="150" fill="#f7f3e8" />
+      <path d="M0 34H160V62C130 66 116 72 80 72S30 66 0 62Z" fill="#1f4f9c" />
+      <path d="M0 106H160V150H0Z" fill="#1f4f9c" />
+      <circle cx="80" cy="86" r="22" fill="#dfe4e8" stroke="#aab4bd" strokeWidth="2" />
+    </>
+  ),
+  s200: (
+    <>
+      <rect width="160" height="150" fill="#f7f3e8" />
+      <path d="M0 34H160V62C130 66 116 72 80 72S30 66 0 62Z" fill="#1f7a4d" />
+      <path d="M0 106H160V150H0Z" fill="#1f7a4d" />
+      <circle cx="80" cy="86" r="22" fill="#dfe4e8" stroke="#aab4bd" strokeWidth="2" />
+    </>
+  ),
+  s100: (
+    <>
+      <rect width="160" height="150" fill="#fbfbf8" />
+      <path d="M0 82C40 90 56 98 80 98S120 90 160 82V94C120 104 104 110 80 110S40 104 0 94Z" fill="#2458a8" />
+      <path d="M0 98C40 108 56 114 80 114S120 108 160 98V102C120 112 104 118 80 118S40 112 0 102Z" fill="#2458a8" />
+    </>
+  ),
+  e2: (
+    <>
+      <rect width="160" height="150" fill="#fbfbfd" />
+      <path d="M0 90C40 98 120 98 160 90V150H0Z" fill="#27376f" />
+      <path d="M0 83C40 91 120 91 160 83V91C120 99 40 99 0 91Z" fill="#e0407a" />
+    </>
+  ),
+  e4: (
+    <>
+      <rect width="160" height="150" fill="#fbfbfd" />
+      <path d="M0 92C40 100 120 100 160 92V150H0Z" fill="#2b3f93" />
+      <path d="M0 80C40 88 120 88 160 80V92C120 100 40 100 0 92Z" fill="#ffd21f" />
+    </>
+  ),
+  s700: (
+    <>
+      <rect width="160" height="150" fill="#c6cbd1" />
+      <path d="M0 40H38C44 60 40 72 30 78H0ZM160 40H122C116 60 120 72 130 78H160Z" fill="#3a3f47" />
+      <path d="M0 90C40 98 120 98 160 90V98C120 106 40 106 0 98Z" fill="#ffc21f" />
+    </>
+  ),
+  n700: (
+    <>
+      <rect width="160" height="150" fill="#d3e6ee" />
+      <path d="M0 90C40 100 120 100 160 90V98C120 108 40 108 0 98Z" fill="#24427a" />
+      <path d="M0 102C40 112 120 112 160 102V105C120 115 40 115 0 105Z" fill="#c9a24a" />
+    </>
+  ),
+  alfa: (
+    <>
+      <rect width="160" height="150" fill="#e3e9ec" />
+      <path d="M0 70C34 74 48 90 58 112C40 104 20 96 0 94ZM160 70C126 74 112 90 102 112C120 104 140 96 160 94Z" fill="#3fb05a" />
+      <path d="M0 100C20 102 40 110 52 118H0ZM160 100C140 102 120 110 108 118H160Z" fill="#1f8a5a" />
     </>
   ),
 };

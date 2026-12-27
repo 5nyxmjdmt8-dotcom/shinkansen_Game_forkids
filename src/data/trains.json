@@ -6,5 +6,13 @@
   { "id": "e7", "model": "E7", "name": "Kagayaki", "ko": "카가야키", "sentence": "its_a_blue_train", "accent": "#1f6fae", "accentDark": "#154d7a" },
   { "id": "e8", "model": "E8", "name": "Tsubasa", "ko": "츠바사", "sentence": "its_a_purple_train", "accent": "#6b3fa0", "accentDark": "#4a2a73" },
   { "id": "s500", "model": "500", "name": "Kodama", "ko": "코다마", "sentence": "its_a_silver_train", "accent": "#4d6a94", "accentDark": "#334a6b" },
-  { "id": "s800", "model": "800", "name": "Tsubame", "ko": "츠바메", "sentence": "its_a_fast_train", "accent": "#d0202e", "accentDark": "#971320" }
+  { "id": "s800", "model": "800", "name": "Tsubame", "ko": "츠바메", "sentence": "its_a_fast_train", "accent": "#d0202e", "accentDark": "#971320" },
+  { "id": "s0", "model": "0", "name": "Hikari", "ko": "히카리", "sentence": "its_an_old_train", "accent": "#1f4f9c", "accentDark": "#163a73" },
+  { "id": "s100", "model": "100", "name": "Grand Hikari", "ko": "그랜드 히카리", "sentence": "its_a_long_train", "accent": "#2458a8", "accentDark": "#193f79" },
+  { "id": "s200", "model": "200", "name": "Yamabiko", "ko": "야마비코", "sentence": "its_a_strong_train", "accent": "#1f7a4d", "accentDark": "#155637" },
+  { "id": "e2", "model": "E2", "name": "Hayate", "ko": "하야테", "sentence": "its_a_pretty_train", "accent": "#c92f68", "accentDark": "#8f1f49" },
+  { "id": "e4", "model": "E4", "name": "Max Toki", "ko": "맥스 토키", "sentence": "its_a_tall_train", "accent": "#2b3f93", "accentDark": "#1e2c69" },
+  { "id": "s700", "model": "700", "name": "Rail Star", "ko": "레일스타", "sentence": "its_a_gray_train", "accent": "#5b626b", "accentDark": "#3d434a" },
+  { "id": "n700", "model": "N700", "name": "Sakura", "ko": "사쿠라", "sentence": "its_a_cool_train", "accent": "#24427a", "accentDark": "#192f58" },
+  { "id": "alfa", "model": "E956", "name": "ALFA-X", "ko": "알파엑스", "sentence": "it_has_a_long_nose", "accent": "#1f8a5a", "accentDark": "#15613f" }
 ]
