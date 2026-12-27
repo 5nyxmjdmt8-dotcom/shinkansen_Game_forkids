@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { PictureId } from '../../lib/content';
-import { Bear } from './friends';
+import { Bear, Bird, Rabbit } from './friends';
 
 const Apple = () => (
   <svg viewBox="0 0 150 160" aria-hidden="true">
@@ -25,6 +25,19 @@ export const Ant = () => (
   </svg>
 );
 
+const Snowball = () => (
+  <svg viewBox="0 0 160 160" aria-hidden="true">
+    <circle cx="80" cy="82" r="70" fill="#fff" stroke="#9dbbdc" strokeWidth="7" /><path d="M34 104C46 130 78 142 106 132" fill="none" stroke="#cfdff0" strokeWidth="12" strokeLinecap="round" /><circle cx="58" cy="54" r="8" fill="#dbe7f4" /><circle cx="102" cy="76" r="6" fill="#dbe7f4" />
+  </svg>
+);
+
+const Snowflake = () => (
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="94" fill="#3f7fd0" stroke="#fff" strokeWidth="8" />
+    <g stroke="#fff" strokeWidth="10" strokeLinecap="round" fill="none">{[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`rotate(${a} 100 100)`} d="M100 100V26M80 38L100 56L120 38M84 66L100 80L116 66" />)}</g>
+  </svg>
+);
+
 /** A letter on a wooden sign. */
 const Letter = ({ letter }: { letter: string }) => (
   <svg viewBox="0 0 220 260" aria-hidden="true">
@@ -34,7 +47,7 @@ const Letter = ({ letter }: { letter: string }) => (
   </svg>
 );
 
-const ART: Record<string, ReactNode> = { apple: <Apple />, ant: <Ant />, bear: <Bear /> };
+const ART: Record<string, ReactNode> = { apple: <Apple />, ant: <Ant />, bear: <Bear />, rabbit: <Rabbit />, bird: <Bird color="#4a90e2" wing="#2f6fbd" />, snowball: <Snowball />, snowflake: <Snowflake /> };
 
 /** Everything a quiz can ask for; a single character is a letter. */
 export const Picture = ({ id }: { id: PictureId }) => (id.length === 1 ? <Letter letter={id} /> : ART[id]);

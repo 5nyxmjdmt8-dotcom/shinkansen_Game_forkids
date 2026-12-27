@@ -49,13 +49,15 @@ describe('content', () => {
   it('has quizzes that can be solved, and where every other choice says its name', () => {
     const quizzes = Object.values(journey.routes).flatMap((r) => r.beats).flatMap((b) => (b.gate?.action === 'quiz' ? [b.gate] : []));
     expect(quizzes.length).toBeGreaterThan(0);
-    for (const { choices, answers, taps = 1, right } of quizzes) {
-      expect(choices!.length).toBeLessThanOrEqual(3);
-      expect(choices!.filter((c) => answers!.includes(c))).toHaveLength(taps);
+    for (const { choices, answers, taps = 1, right, place, each } of quizzes) {
+      expect(choices!.length).toBeLessThanOrEqual(place ? 5 : 3);
+      // When counting, there may be more than are asked for.
+      expect(choices!.filter((c) => answers!.includes(c)).length).toBeGreaterThanOrEqual(taps);
+      if (!each) expect(choices!.filter((c) => answers!.includes(c))).toHaveLength(taps);
       for (const c of choices!) if (!answers!.includes(c)) expect(pictures[c].name, c).toBeDefined();
       for (const c of Object.keys(right ?? {})) expect(answers).toContain(c);
     }
-    expect(missionsOf('blossom')).toBe(3);
+    for (const id of ['blossom', 'snowy'] as const) expect(missionsOf(id)).toBe(3);
   });
 
   it('calls a letter by its name, unlike the word a', () => {

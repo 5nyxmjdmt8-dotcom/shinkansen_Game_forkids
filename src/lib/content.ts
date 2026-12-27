@@ -56,8 +56,10 @@ export interface Gate {
   answers?: PictureId[];
   /** Said on finding one, where `each` would not fit because the order is free. */
   right?: Partial<Record<PictureId, SentenceId>>;
-  /** The choices are hidden up in the trees. */
-  hidden?: boolean;
+  /** Where the choices are; on the slope behind the rails when left out. In the trees they are hidden. */
+  place?: 'trees' | 'row' | 'sky';
+  /** The choices are what this is made of, one part each. */
+  build?: 'snowman';
   /** A letter to complete with its other form. */
   match?: PictureId;
   /** Doing this earns one of the stars of the ride. */
@@ -82,7 +84,7 @@ export interface Beat {
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy';
 
 export interface Route {
   ko: string;
@@ -117,7 +119,7 @@ export const trains = trainData as Train[];
 export const pictures = pictureData as Record<PictureId, { ko: string; name?: SentenceId }>;
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy'];
 /** How many stars an adventure gives; the first ones have none on the way. */
 export const missionsOf = (id: RouteId) => journey.routes[id].beats.filter((b) => b.gate?.mission).length;
 

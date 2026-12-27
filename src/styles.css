@@ -254,8 +254,8 @@ svg { display: block; }
 .choice[data-ready] > svg { animation: glowing .5s ease-in-out infinite alternate; }
 .choice[data-found] > svg { animation: hop .3s ease-in-out 8 alternate; }
 .choice[data-over] { opacity: .35; }
-.choice[data-match] { width: 220px; margin-left: -110px; }
-.choice[data-hidden] { width: 190px; margin-left: -95px; padding: 20px; }
+.choice[data-place='match'] { width: 220px; margin-left: -110px; }
+.choice[data-place='trees'] { width: 190px; margin-left: -95px; padding: 20px; }
 .cover { position: absolute; left: -12%; bottom: -8%; width: 124%; transition: translate .5s, opacity .5s; }
 .cover svg { width: 100%; height: auto; display: block; }
 .choice[data-found] .cover { translate: 0 70px; opacity: 0; }
@@ -272,6 +272,18 @@ svg { display: block; }
 .missions svg { display: block; width: 100%; height: auto; }
 .journey:has(.finale) .missions { display: none; }
 
+.choice[data-place='row'] { width: 180px; margin-left: -90px; }
+.choice[data-place='sky'] { width: 215px; margin-left: -108px; }
+.choice[data-place='sky'] > svg { animation: float 1.8s ease-in-out infinite alternate; }
+.choice[data-place='sky'][data-ready] > svg { animation: glowing .5s ease-in-out infinite alternate; }
+/* What is used for building rolls over there. */
+.choice[data-used] { transform: translateX(var(--to-build)) rotate(360deg) scale(.7); opacity: 0; pointer-events: none; transition: transform .55s ease-in, opacity .12s .5s; transform-origin: 50% 50%; }
+.build { position: absolute; z-index: 4; width: 300px; margin-left: -150px; translate: 0 -100%; pointer-events: none; }
+.build > svg { width: 100%; height: auto; display: block; overflow: visible; }
+.build .wanted { transform-origin: 150px 340px; }
+.build .grown { animation: arrive .4s ease-out .5s both; transform-box: fill-box; transform-origin: 50% 60%; }
+.build[data-done] > svg { animation: hop .35s ease-in-out 1s 8 alternate; }
+
 /* Cherry blossoms */
 .petals { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 .petals i {
@@ -280,6 +292,14 @@ svg { display: block; }
 }
 .petals i + i { animation-duration: 14s; background-position: 200px 170px; }
 @keyframes petals { to { transform: translate(-420px, 420px); } }
+
+/* Snow village */
+.scene[data-route='snowy'] { background: linear-gradient(#7ea6d6, #d3e3f3 70%); }
+.flakes i {
+  animation-duration: 11s;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='50' cy='60' r='9'/%3E%3Ccircle cx='190' cy='130' r='7'/%3E%3Ccircle cx='330' cy='40' r='10'/%3E%3Ccircle cx='110' cy='250' r='8'/%3E%3Ccircle cx='270' cy='290' r='10'/%3E%3Ccircle cx='390' cy='210' r='6'/%3E%3Ccircle cx='40' cy='380' r='7'/%3E%3Ccircle cx='200' cy='390' r='8'/%3E%3C/g%3E%3C/svg%3E");
+}
+.flakes i + i { animation-duration: 17s; opacity: .8; }
 
 /* Seoul by night */
 .scene[data-route='seoul'] :is([data-layer='fuji'], [data-layer='clouds'], [data-layer='hills']) { display: none; }

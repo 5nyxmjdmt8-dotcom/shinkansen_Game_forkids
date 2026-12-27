@@ -8,6 +8,7 @@ import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { BlossomBehind, BlossomFront } from './blossom';
 import { Ant } from './pictures';
 import { SeoulBehind, SeoulFront } from './seoul';
+import { Snowman, SnowyBehind } from './snowy';
 import { SiteBehind } from './site';
 
 /** Where things stand. Beats in journey.json are placed to match. */
@@ -48,10 +49,14 @@ export const THINGS: Record<Thing, { art: ReactNode; ko: string; machine?: boole
   excavator: { art: <Excavator />, ko: '포크레인', machine: true }, truck: { art: <DumpTruck />, ko: '덤프트럭', machine: true }, bulldozer: { art: <Bulldozer />, ko: '불도저', machine: true },
 };
 /** Where the choices of a quiz are, from the place where the train waits: on the slope, or up in the trees. */
+export const BUILD_AT = { x: -110, y: MEADOW.height - 40 };
 export const MATCH_BOARD = { x: -1020, y: MEADOW.height - 20 };
 export const QUIZ_SPOTS = {
   slope: [{ x: -1010, y: MEADOW.height - 30 }, { x: -540, y: MEADOW.height - 6 }, { x: -70, y: MEADOW.height - 30 }],
   trees: [{ x: -1130, y: 390 }, { x: -500, y: 410 }, { x: -150, y: 370 }],
+  /** Everything in one row, with room for what is being built. */
+  row: [-1150, -960, -770, -580, -390].map((x, i) => ({ x, y: MEADOW.height - (i % 2 ? 90 : 30) })),
+  sky: [{ x: -1110, y: 370 }, { x: -860, y: 250 }, { x: -610, y: 340 }, { x: -360, y: 250 }, { x: -110, y: 370 }],
   /** Beside the board of two letters. */
   match: [{ x: -680, y: MEADOW.height - 20 }, { x: -430, y: MEADOW.height - 20 }, { x: -180, y: MEADOW.height - 20 }],
 };
@@ -142,6 +147,12 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Bear />, width: 106, height: 139 },
     { art: <Rabbit />, width: 92, height: 127 },
     { art: <Bird color="#f59ab5" wing="#e2739a" />, width: 100, height: 78 },
+  ],
+  snowy: [
+    { art: <Snowman />, width: 110, height: 154 },
+    { art: <Bear />, width: 106, height: 139 },
+    { art: <Penguin />, width: 86, height: 118 },
+    { art: <Bird color="#4a90e2" wing="#2f6fbd" />, width: 100, height: 78 },
   ],
   farm: [
     { art: <Cow />, width: 156, height: 126 },
@@ -703,6 +714,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
     {route === 'site' && <SiteBehind journey={journey} />}
     {route === 'seoul' && <SeoulBehind journey={journey} />}
+    {route === 'snowy' && <SnowyBehind journey={journey} />}
     {route === 'blossom' && <BlossomBehind journey={journey} />}
     {/* Two trains fill the screen behind the nose, so the station stands further back. */}
     <RainbowStation track={track} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />

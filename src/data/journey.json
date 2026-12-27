@@ -176,12 +176,26 @@
         {"say": ["look_at_the_pink_flowers"], "cue": 4900, "holdAt": 5400},
         {"say": ["the_flowers_are_falling_down"], "cue": 5700, "holdAt": 6200},
         {"say": ["its_so_beautiful"], "cue": 6600, "holdAt": 7000},
-        {"say": ["can_you_find_the_apples"], "cue": 7900, "gate": {"action": "quiz", "mission": true, "word": "can_you_find_the_apples", "heard": ["apple"], "choices": ["apple", "apple", "apple"], "answers": ["apple"], "hidden": true, "taps": 3, "each": ["one", "two", "three"], "cheer": ["three_apples", "yummy"]}},
+        {"say": ["can_you_find_the_apples"], "cue": 7900, "gate": {"action": "quiz", "mission": true, "word": "can_you_find_the_apples", "heard": ["apple"], "choices": ["apple", "apple", "apple"], "answers": ["apple"], "place": "trees", "taps": 3, "each": ["one", "two", "three"], "cheer": ["three_apples", "yummy"]}},
         {"say": ["find_the_big_a"], "cue": 9600, "gate": {"action": "quiz", "word": "find_the_big_a", "heard": ["big"], "choices": ["S", "A", "O"], "answers": ["A"], "cheer": ["its_a_big_a", "good_job"]}},
         {"say": ["find_the_little_a"], "cue": 11300, "gate": {"action": "quiz", "mission": true, "word": "find_the_little_a", "heard": ["little"], "choices": ["a", "m", "s"], "answers": ["a"], "match": "A", "cheer": ["its_a_little_a", "yay"]}},
         {"say": ["what_starts_with_a"], "cue": 13000, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_a", "heard": ["apple", "ant", "aunt"], "choices": ["ant", "bear", "apple"], "answers": ["ant", "apple"], "taps": 2, "right": {"ant": "a_is_for_ant", "apple": "a_is_for_apple"}, "cheer": ["good_job"]}},
         {"say": ["you_got_three_stars"], "cue": 14200, "holdAt": 14700},
         {"say": ["were_at_rainbow_station"], "cue": 15700}
+      ]
+    },
+    "snowy": {"ko": "눈꽃 마을", "letter": "B", "double": true, "endX": 18100, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_its_snowing"], "cue": 4900, "holdAt": 5400},
+        {"say": ["the_snow_is_falling_everywhere"], "cue": 5800, "holdAt": 6300},
+        {"say": ["lets_make_a_snowman"], "cue": 7800, "gate": {"action": "quiz", "mission": true, "word": "lets_make_a_snowman", "heard": ["snow", "man", "make"], "choices": ["snowball", "snowball", "snowball", "snowball", "snowball"], "answers": ["snowball"], "place": "row", "build": "snowman", "taps": 5, "each": ["one", "two", "three", "four", "five"], "cheer": ["hello_snowman"]}},
+        {"say": ["touch_three_snowflakes"], "cue": 9500, "gate": {"action": "quiz", "mission": true, "word": "touch_three_snowflakes", "heard": ["three", "snow"], "choices": ["snowflake", "snowflake", "snowflake", "snowflake", "snowflake"], "answers": ["snowflake"], "place": "sky", "taps": 3, "each": ["one", "two", "three"], "cheer": ["three_snowflakes", "good_job"]}},
+        {"say": ["find_the_big_b"], "cue": 11200, "gate": {"action": "quiz", "word": "find_the_big_b", "heard": ["big", "be", "bee"], "choices": ["O", "A", "B"], "answers": ["B"], "cheer": ["its_a_big_b", "yay"]}},
+        {"say": ["find_the_little_b"], "cue": 12900, "gate": {"action": "quiz", "word": "find_the_little_b", "heard": ["little", "be", "bee"], "choices": ["s", "b", "a"], "answers": ["b"], "match": "B", "cheer": ["its_a_little_b", "wow"]}},
+        {"say": ["what_starts_with_b"], "cue": 14600, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_b", "heard": ["bear", "bird"], "choices": ["bear", "rabbit", "bird"], "answers": ["bear", "bird"], "taps": 2, "right": {"bear": "b_is_for_bear", "bird": "b_is_for_bird"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 15800, "holdAt": 16300},
+        {"say": ["were_at_rainbow_station"], "cue": 17300}
       ]
     }
   }

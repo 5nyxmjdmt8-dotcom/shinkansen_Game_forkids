@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type Journey, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../../lib/ride';
 import { sfx } from '../../lib/sfx';
@@ -9,13 +9,14 @@ import { ActionButton } from '../ActionButton/ActionButton';
 import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
 import {
-  ANIMAL_SPOTS, Balloon, BALLOON_SPOTS, Boulder, CANDY, CANYON, COOKIE, CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, Lifter, MACHINE_SPOTS, MUD, MATCH_BOARD, POND, QUIZ_SPOTS, ROCK, SEA, SNOW, SpaceSky, STARS, THINGS, TUNNEL, Whale,
+  ANIMAL_SPOTS, Balloon, BALLOON_SPOTS, Boulder, CANDY, CANYON, COOKIE, CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, Lifter, MACHINE_SPOTS, MUD, BUILD_AT, MATCH_BOARD, POND, QUIZ_SPOTS, ROCK, SEA, SNOW, SpaceSky, STARS, THINGS, TUNNEL, Whale,
 } from './episodes';
 import { BlossomCover, Petals } from './blossom';
 import { Bird } from './friends';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { MatchBoard, Picture } from './pictures';
 import { City, createSeoul, Firework, FIREWORK_COLORS, HanRiver, HORIZON, Launcher, NightSky, Show } from './seoul';
+import { Flurry, Snowman } from './snowy';
 import { createSite, WORKERS } from './site';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt, ValleyRoute } from './scenery';
 
@@ -397,7 +398,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       if (current.choices) {
         // Help, or a spoken answer: find the next right one, or all of them.
         const left = current.choices.flatMap((c, i) => (current.answers!.includes(c) && !(picked.question === current && picked.choices.includes(i)) ? [i] : []));
-        for (const i of whole ? left : left.slice(0, 1)) answer(i);
+        for (const i of left.slice(0, whole ? current.taps ?? 1 : 1)) answer(i);
         return;
       }
       if (current.action === 'slow') sfx.tiptoe();
@@ -778,7 +779,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             <div key={x} className="cloud" style={{ left: x, top: 50 + ((i * 67) % 130), width: 170 + ((i * 53) % 90) }}><Cloud /></div>
           ))}
         </div>
-        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} /></div>
+        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} snowy={episode === 'snowy'} /></div>
         <div className="space" data-layer="space" aria-hidden="true"><SpaceSky /></div>
         {episode === 'seoul' && <><NightSky /><Show /><div className="layer" data-layer="city"><City /></div></>}
         <div className="layer" data-layer="world">
@@ -903,41 +904,46 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             </>
           )}
           {quizzes.map(({ question, cue }) => {
-            const { choices, answers, match, hidden } = question;
-            const has = (i: number) => answered.some((a) => a.question === question && a.choice === i);
-            const next = choices!.findIndex((c, i) => answers!.includes(c) && !has(i));
-            const over = next < 0;
-            return choices!.map((id, i) => {
-              const spot = QUIZ_SPOTS[hidden ? 'trees' : match ? 'match' : 'slope'][i];
-              const right = answers!.includes(id);
-              return (
-                <Fragment key={cue + i}>
-                  {match && i === 0 && <div className="match" data-done={over || undefined} style={{ left: cue + MATCH_BOARD.x, top: -MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
-                  <button
-                    className="choice"
-                    data-choice={id}
-                    data-right={right || undefined}
-                    data-hidden={hidden}
-                    data-match={!!match || undefined}
-                    data-ready={(gate === question && urgent && i === next) || undefined}
-                    data-found={has(i) || undefined}
-                    data-over={(over && !right) || undefined}
-                    style={{ left: cue + spot.x, top: -spot.y }}
-                    onClick={(event) => {
-                      if (gate !== question || has(i)) return;
-                      if (right) return controls.current?.answer(i);
-                      event.currentTarget.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], 600);
-                      controls.current?.miss(pictures[id].name!);
-                    }}
-                    aria-label={pictures[id].ko}
-                  >
-                    <Picture id={id} />
-                    {hidden && <i className="cover"><BlossomCover /></i>}
-                    {hidden && has(i) && <b className="count">{answered.filter((a) => a.question === question).findIndex((a) => a.choice === i) + 1}</b>}
-                  </button>
-                </Fragment>
-              );
-            });
+            const { choices, answers, match, place, build, taps = 1 } = question;
+            const got = answered.filter((a) => a.question === question).map((a) => a.choice);
+            const over = got.length >= taps;
+            const next = over ? -1 : choices!.findIndex((c, i) => answers!.includes(c) && !got.includes(i));
+            return (
+              <Fragment key={cue}>
+                {match && <div className="match" style={{ left: cue + MATCH_BOARD.x, top: -MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
+                {build && <div className="build" data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -BUILD_AT.y }}><Snowman parts={got.length} /></div>}
+                {choices!.map((id, i) => {
+                  const spot = QUIZ_SPOTS[place ?? (match ? 'match' : 'slope')][i];
+                  const right = answers!.includes(id);
+                  const found = got.includes(i);
+                  return (
+                    <button
+                      key={i}
+                      className="choice"
+                      data-choice={id}
+                      data-right={right || undefined}
+                      data-place={place ?? (match ? 'match' : 'slope')}
+                      data-ready={(gate === question && urgent && i === next) || undefined}
+                      data-found={found || undefined}
+                      data-used={(found && !!build) || undefined}
+                      data-over={(over && !found && !(right && taps === 1)) || undefined}
+                      style={{ left: cue + spot.x, top: -spot.y, '--to-build': `${BUILD_AT.x - spot.x}px` } as CSSProperties}
+                      onClick={(event) => {
+                        if (gate !== question || found) return;
+                        if (right) return controls.current?.answer(i);
+                        event.currentTarget.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], 600);
+                        controls.current?.miss(pictures[id].name!);
+                      }}
+                      aria-label={pictures[id].ko}
+                    >
+                      <Picture id={id} />
+                      {place === 'trees' && <i className="cover"><BlossomCover /></i>}
+                      {question.each && !build && found && <b className="count">{got.indexOf(i) + 1}</b>}
+                    </button>
+                  );
+                })}
+              </Fragment>
+            );
           })}
           {route !== 'hill' && !double && <div className="fish jumping" style={{ left: 4180, top: 60 }}><Fish /></div>}
           {route === 'bridge' && FISH.map((f, i) => (
@@ -988,6 +994,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
         </div>
         <div className="snow" data-layer="snow" aria-hidden="true" />
         {episode === 'blossom' && <Petals />}
+        {episode === 'snowy' && <Flurry />}
       </div>
       <div className="route" data-layer="route" aria-hidden="true">
         <div className="route-line">

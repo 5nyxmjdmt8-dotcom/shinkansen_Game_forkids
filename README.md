@@ -13,6 +13,7 @@ GO! ─ farm, for two trains: a friend couples on ─ touch the cow, sheep, pig 
 GO! ─ building site, for two trains ─ find the excavator and dig ─ the dump truck and fill the hole ─ the bulldozer and mend the track ─ Rainbow Station
 GO! ─ Seoul by night, for two trains ─ city lights ─ Han River bridge ─ rainbow fountain ─ red, blue, yellow fireworks ─ big fireworks ─ Rainbow Station
 GO! ─ cherry blossom village (letter A), for two trains ─ find three hidden apples ─ big A, little a ─ what starts with A? ─ three stars ─ Rainbow Station
+GO! ─ snow village (letter B), for two trains ─ five snowballs make a snowman ─ touch three snowflakes ─ big B, little b ─ what starts with B? ─ three stars ─ Rainbow Station
 ```
 
 From the fourth adventure on, two trains travel coupled together. The child picks both on a page before

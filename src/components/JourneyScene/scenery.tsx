@@ -378,12 +378,12 @@ export const Hand = () => (
 );
 
 /** A strip of rolling hills that repeats sideways for the parallax layer. */
-export const Hills = ({ width }: { width: number }) => (
+export const Hills = ({ width, snowy }: { width: number; snowy?: boolean }) => (
   <div className="hills" style={{ width }}>
     {Array.from({ length: Math.ceil(width / 1200) }, (_, i) => (
       <svg key={i} viewBox="0 0 1200 420" width="1201" height="420" overflow="visible">
-        <path d="M0 130C150 40 300 20 450 90C600 160 720 170 860 90C980 20 1100 60 1200 130V420H0Z" fill="#a9d68f" />
-        <path d="M0 210C200 150 320 230 520 200C740 160 860 230 1200 210V1600H0Z" fill="#93ca79" />
+        <path d="M0 130C150 40 300 20 450 90C600 160 720 170 860 90C980 20 1100 60 1200 130V420H0Z" fill={snowy ? '#cddff0' : '#a9d68f'} />
+        <path d="M0 210C200 150 320 230 520 200C740 160 860 230 1200 210V1600H0Z" fill={snowy ? '#dfebf7' : '#93ca79'} />
       </svg>
     ))}
   </div>

@@ -10,6 +10,7 @@ import { Bear, Cow, Dino, Fish, Rabbit, Sheep, Whale } from '../components/Journ
 import { DumpTruck, Excavator } from '../components/JourneyScene/machines';
 import { Picture } from '../components/JourneyScene/pictures';
 import { Firework } from '../components/JourneyScene/seoul';
+import { Snowman } from '../components/JourneyScene/snowy';
 import { TrainSet } from '../components/Train/Train';
 
 const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => (
@@ -103,8 +104,20 @@ const BlossomArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
   </>
 );
 
+const SnowyArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#8fb4df" />
+    <path d="M0 150C90 120 300 136 400 142V300H0Z" fill="#eaf2fb" />
+    <path d="M60 60L96 120H82L108 166H12L38 120H24ZM346 48L386 116H370L398 166H294L322 116H306Z" fill="#4f8f80" /><path d="M60 60L96 120C80 112 72 124 60 118C48 124 40 112 24 120ZM346 48L386 116C368 108 360 122 346 114C332 122 324 108 306 116Z" fill="#fff" />
+    <At x={136} y={18} width={122} height={170}><Snowman /></At>
+    <g fill="#fff"><circle cx="124" cy="40" r="6" /><circle cx="284" cy="30" r="7" /><circle cx="180" cy="16" r="4" /><circle cx="270" cy="90" r="5" /><circle cx="116" cy="96" r="5" /></g>
+    <path d="M0 236H400V300H0Z" fill="#f3f8fe" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
 /** The adventures for two. */
-const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt };
+const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt };
 const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
   if (id !== 'bridge' && id !== 'hill' && id !== 'valley') {
     const Picture = DOUBLE_ART[id];
