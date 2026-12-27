@@ -254,9 +254,9 @@ svg { display: block; }
 /* Caption: the only words on screen while riding */
 .caption {
   position: absolute; z-index: 4; left: 50%; bottom: max(var(--edge), env(safe-area-inset-bottom)); transform: translateX(-50%);
-  max-width: calc(100% - 2 * var(--edge)); transition: border-color .15s;
+  width: max-content; max-width: calc(100% - 2 * var(--edge)); transition: border-color .15s;
 }
-.caption .board-text { display: flex; align-items: center; gap: .3em; padding: .08em .5em 0; font-size: clamp(28px, 8.4vmin, 72px); white-space: nowrap; }
+.caption .board-text { display: flex; align-items: center; gap: .3em; padding: .08em .5em 0; font-size: clamp(28px, 8.4vmin, 72px); line-height: 1.2; text-wrap: balance; }
 .caption .icon { width: .8em; height: .8em; flex: none; color: var(--accent); }
 .caption .board-band { display: block; }
 .caption[data-active] { background: #fff3c4; border-color: var(--accent-dark); }
