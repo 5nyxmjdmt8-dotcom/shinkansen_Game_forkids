@@ -34,7 +34,8 @@ export function Ground({ rail, grass = rail, from, to, colors, gap }: GroundProp
   const tile = 1000;
   const line = (height: (x: number) => number, x0: number, x1: number) => {
     const points: string[] = [];
-    for (let x = x0; x <= x1; x += 20) points.push(`${x - from} ${(-height(x)).toFixed(1)}`);
+    for (let x = x0; x < x1; x += 20) points.push(`${x - from} ${(-height(x)).toFixed(1)}`);
+    points.push(`${x1 - from} ${(-height(x1)).toFixed(1)}`);
     return `M${points.join('L')}`;
   };
   return (
