@@ -140,3 +140,19 @@ export const Dino = () => (
     </g>
   </svg>
 );
+
+/** The rabbit in the moon. */
+export const Rabbit = () => (
+  <svg viewBox="0 0 130 180" aria-hidden="true">
+    <path d="M44 66C26 40 22 4 38 4C54 4 58 40 58 64ZM72 64C70 38 76 2 92 4C108 6 100 42 86 68Z" fill="#fff" stroke="#c9cfe6" strokeWidth="3" />
+    <path d="M44 56C36 36 34 14 39 14C46 14 50 38 51 56ZM79 56C79 36 85 13 91 14C96 16 91 40 84 58Z" fill="#f7b3ae" />
+    <path d="M64 100C94 100 104 126 100 150C98 168 88 174 64 174C40 174 30 168 28 150C24 126 34 100 64 100Z" fill="#fff" stroke="#c9cfe6" strokeWidth="3" />
+    <path d="M34 116C24 126 20 138 26 146" stroke="#fff" strokeWidth="14" strokeLinecap="round" fill="none" />
+    <g className="rabbit-wave"><path d="M92 114C106 108 112 98 114 86" stroke="#fff" strokeWidth="14" strokeLinecap="round" fill="none" /></g>
+    <path d="M65 54C94 54 106 72 104 90C102 110 86 116 65 116C44 116 28 110 26 90C24 72 36 54 65 54Z" fill="#fff" stroke="#c9cfe6" strokeWidth="3" />
+    <circle cx="48" cy="84" r="6" fill="#26303a" /><circle cx="82" cy="84" r="6" fill="#26303a" /><circle cx="50" cy="82" r="2" fill="#fff" /><circle cx="84" cy="82" r="2" fill="#fff" />
+    <path d="M61 92H69L65 97ZM65 97C64 103 57 103 56 99M65 97C66 103 73 103 74 99" fill="#e88a94" stroke="#a65a66" strokeWidth="2.5" strokeLinecap="round" />
+    <circle cx="38" cy="97" r="7" fill="#f7b3ae" /><circle cx="92" cy="97" r="7" fill="#f7b3ae" />
+    <ellipse cx="46" cy="172" rx="16" ry="7" fill="#fff" stroke="#c9cfe6" strokeWidth="3" /><ellipse cx="82" cy="172" rx="16" ry="7" fill="#fff" stroke="#c9cfe6" strokeWidth="3" />
+  </svg>
+);

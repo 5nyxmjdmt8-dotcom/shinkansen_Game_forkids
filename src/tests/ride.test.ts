@@ -63,7 +63,7 @@ describe('ride', () => {
 
   it('gives each route its own story', () => {
     expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go', 'slow']);
-    expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash']);
+    expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash', 'blast', 'star']);
   });
 
   it('says hill sentences only on the hill and bridge sentences only on the bridge', () => {

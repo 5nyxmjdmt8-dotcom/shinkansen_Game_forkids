@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Journey, RouteId } from '../../lib/content';
 import type { Track } from '../../lib/track';
-import { Bat, Dino, Duck, Elephant, Fish, Owl, Penguin, SleepingDino, Whale } from './friends';
+import { Bat, Dino, Duck, Elephant, Fish, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
 import { Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
 
@@ -15,6 +15,10 @@ export const ICE = { from: 6690, to: 7030 };
 export const RAINBOW = { from: 10380, to: 11900 };
 export const MUD = { from: 12020, to: 12760 };
 export const FALLS = { from: 12760, to: 13360 };
+/** The rails leave the ground at `from` and come back at `to`; between them the train is a rocket. */
+export const FLIGHT = { from: 14150, to: 21000 };
+export const STARS = [{ x: 17010, y: 1590 }, { x: 17130, y: 1770 }, { x: 17280, y: 1640 }];
+const MOON = { x: 18010, y: 1170 };
 /** The dinosaur sleeps beside the stretch the train tiptoes along. */
 export const DINO = 14120;
 /** The platform begins this far before the place where the train stops. */
@@ -92,6 +96,7 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
   ],
   hill: [
+    { art: <Rabbit />, width: 92, height: 127 },
     { art: <Penguin />, width: 86, height: 118 },
     { art: <Duck />, width: 104, height: 92 },
     { art: <Penguin />, width: 66, height: 90 },
@@ -311,12 +316,61 @@ function HillBehind({ journey, track }: { journey: Journey; track: Track }) {
           <path d="M240 130V620M330 130V620M430 130V620M520 130V620M620 130V620" stroke="#fff" strokeWidth="16" strokeDasharray="90 60" className="falling" />
         </svg>
       </Prop>
-      <Ground rail={flat} from={RAINBOW.to - 20} to={journey.length} colors={['#7cc35d', '#69b14d']} />
+      <SpaceFlight track={track} />
+      <Ground rail={flat} from={RAINBOW.to - 20} to={journey.length} gap={FLIGHT} colors={['#7cc35d', '#69b14d']} />
       <RoundTrees at={[12080, 12420, 13640]} height={flat} />
       <Prop x={13470} y={-4} width={130} height={112}><div className="cheering slow"><Duck /></div></Prop>
     </>
   );
 }
+
+function SpaceFlight({ track }: { track: Track }) {
+  const { from, to } = FLIGHT;
+  let sleepers = '';
+  for (let x = from + 20; x < to; x += 60) sleepers += `M${x} ${10 - track.heightAt(x)}h26`;
+  let struts = '';
+  for (const x of [14420, 14640, 14860, 20290, 20510, 20730]) struts += `M${x} 10V${20 - track.heightAt(x)}`;
+  return (
+    <>
+      {[[14700, 520, 420], [15250, 330, 520], [15560, 900, 460], [19420, 860, 520], [19900, 300, 460], [20400, 620, 420]].map(([x, y, width]) => (
+        <Prop key={x} x={x} y={y} width={width} height={width * 0.48}><CloudBank /></Prop>
+      ))}
+      <Prop x={MOON.x} y={MOON.y} width={520} height={520}>
+        <svg viewBox="0 0 520 520">
+          <circle cx="260" cy="260" r="286" fill="#fff6c4" opacity=".25" />
+          <circle cx="260" cy="260" r="256" fill="#ffe894" />
+          <path d="M260 4A256 256 0 0 1 260 516A330 330 0 0 0 260 4Z" fill="#f7d566" />
+          <g fill="#efc64f"><circle cx="110" cy="190" r="34" /><circle cx="400" cy="120" r="26" /><circle cx="170" cy="86" r="20" /><circle cx="430" cy="300" r="38" /><circle cx="90" cy="340" r="24" /></g>
+          <path d="M176 200C186 214 208 214 218 200M302 200C312 214 334 214 344 200M224 250C240 272 280 272 296 250" fill="none" stroke="#8a6a1e" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="160" cy="240" r="20" fill="#f7a98e" opacity=".7" /><circle cx="360" cy="240" r="20" fill="#f7a98e" opacity=".7" />
+        </svg>
+      </Prop>
+      <Prop x={MOON.x + 205} y={MOON.y + 502} width={112} height={155}><div className="cheering slow"><Rabbit /></div></Prop>
+      <Along from={from} to={to}>
+        <path d={struts} stroke="#b9c6d6" strokeWidth="16" />
+        <path d={pathAlong(track, from, to, -16)} fill="none" stroke="#ffe27a" strokeWidth="34" />
+        <path d={sleepers} stroke="#f29b3d" strokeWidth="9" />
+        <path d={pathAlong(track, from, to, -2)} fill="none" stroke="#5e6b76" strokeWidth="5" />
+      </Along>
+    </>
+  );
+}
+
+/** The sky up there. It does not scroll with the rails. */
+export const SpaceSky = () => (
+  <>
+    <div className="stars" data-layer="stars" />
+    <svg className="saturn" viewBox="0 0 190 120" aria-hidden="true">
+      <circle cx="95" cy="60" r="42" fill="#f2b880" /><path d="M56 46C80 54 112 54 134 44M54 66C80 76 114 76 136 64" stroke="#dc9660" strokeWidth="8" fill="none" />
+      <path d="M56 50C-30 88 20 108 100 84C186 58 196 22 134 36" fill="none" stroke="#ffe2b0" strokeWidth="9" strokeLinecap="round" />
+    </svg>
+    <svg className="earth" viewBox="0 0 1700 1300" aria-hidden="true">
+      <ellipse cx="850" cy="650" rx="850" ry="640" fill="#8fd6ff" opacity=".35" /><ellipse cx="850" cy="660" rx="810" ry="630" fill="#3b9be0" />
+      <path d="M420 150C520 90 640 70 700 96C720 150 640 180 600 240H380ZM960 60C1100 70 1220 110 1290 170C1240 220 1100 200 1040 160C1000 140 940 100 960 60Z" fill="#6cc070" />
+      <path d="M560 120C640 100 760 128 860 104M1000 210C1080 190 1160 226 1260 206" stroke="#fff" strokeWidth="20" strokeLinecap="round" fill="none" opacity=".85" />
+    </svg>
+  </>
+);
 
 const CloudBank = () => (
   <svg viewBox="0 0 420 200">

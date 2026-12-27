@@ -119,6 +119,12 @@ export const sfx = {
   tiptoe: () => [330, 392].forEach((f, i) => tone(f, i * 0.16, 0.12, 0.09, 'triangle')),
   /** Waking up with a friendly yawn. */
   yawn: () => tone(150, 0, 1, 0.12, 'sawtooth', 300),
+  /** Countdown beeps, then lift-off. */
+  blast: (step = 0) => {
+    if (step < 2) return tone([440, 554][step], 0, 0.3, 0.12, 'triangle');
+    tone(90, 0, 2.4, 0.22, 'sawtooth', 260);
+    noise(200, 2600, 0, 2.8, 0.3, 0.25);
+  },
   water: () => noise(1500, 1100, 0, 0.5, 0.1, 0.1),
   stamp: () => {
     tone(120, 0, 0.3, 0.32, 'sine', 55);

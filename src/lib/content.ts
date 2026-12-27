@@ -21,7 +21,7 @@ export interface Train {
   accentDark: string;
 }
 
-export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow';
+export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star';
 
 /** Something the child does. The train waits for it, and it always ends in success. */
 export interface Gate {

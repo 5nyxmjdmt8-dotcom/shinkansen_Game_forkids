@@ -9,7 +9,7 @@ import { ActionButton } from '../ActionButton/ActionButton';
 import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
 import {
-  CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, ICE, MUD, SEA, SNOW, TUNNEL, Whale,
+  CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, MUD, SEA, SNOW, SpaceSky, STARS, TUNNEL, Whale,
 } from './episodes';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt } from './scenery';
 
@@ -94,6 +94,21 @@ const Mud = ({ width }: { width: number }) => (
   </svg>
 );
 
+const Rocket = () => (
+  <div className="rocket" data-rocket>
+    <svg viewBox="0 0 330 80" aria-hidden="true">
+      <g data-flame>
+        <path className="flame" d="M70 18C30 14 0 30 -70 40C0 50 30 66 70 62Z" fill="#ff8a1f" />
+        <path className="flame" d="M70 28C46 26 20 34 -16 40C20 46 46 54 70 52Z" fill="#fff0a0" />
+      </g>
+      <path d="M70 16L56 8V72L70 64Z" fill="#5e6b76" />
+      <path d="M70 14H250C290 16 318 30 328 40C318 50 290 64 250 66H70Z" fill="#fff" stroke="#c3ccd6" strokeWidth="3" />
+      <path d="M250 14C290 16 318 30 328 40C318 50 290 64 250 66Z" fill="#e23b4e" />
+      <path d="M70 14H120L84 -8H62ZM70 66H120L84 88H62ZM150 14H172V66H150Z" fill="#e23b4e" />
+    </svg>
+  </div>
+);
+
 const Wing = () => (
   <svg className="wing" viewBox="0 0 220 130" aria-hidden="true">
     <path d="M196 24C140 -4 50 10 6 66C36 60 50 64 58 74C78 66 96 70 104 84C126 74 146 80 152 96C176 92 200 74 210 52Z" fill="#fff" stroke="#8fb4d6" strokeWidth="6" strokeLinejoin="round" />
@@ -125,11 +140,13 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
   useEffect(() => {
     const stage = root.current!;
     const layer = (name: string) => stage.querySelector<HTMLElement>(`[data-layer="${name}"]`)!;
-    const [view, world, hills, fuji, clouds, dark, beam, cars, hand, snow, whale, elephants, heat, scope] =
-      ['view', 'world', 'hills', 'fuji', 'clouds', 'dark', 'beam', 'train', 'hand', 'snow', 'whale', 'elephants', 'heat', 'scope'].map(layer);
+    const [view, world, hills, fuji, clouds, dark, beam, cars, hand, snow, whale, elephants, heat, scope, space, stars] =
+      ['view', 'world', 'hills', 'fuji', 'clouds', 'dark', 'beam', 'train', 'hand', 'snow', 'whale', 'elephants', 'heat', 'scope', 'space', 'stars'].map(layer);
     const carriages = [...stage.querySelectorAll<HTMLElement>('[data-car]')];
     const muds = [...stage.querySelectorAll<SVGElement>('[data-mud]')];
     const wings = [...stage.querySelectorAll<HTMLElement>('.wing')];
+    const rockets = [...stage.querySelectorAll<HTMLElement>('[data-rocket]')];
+    const flames = [...stage.querySelectorAll<SVGElement>('[data-flame]')];
     const marker = stage.querySelector<HTMLElement>('[data-marker]')!;
     let items: { el: HTMLElement | SVGElement; x0: number; x1: number; shown: boolean }[] = [];
     let parts: Partial<Record<'cut' | 'residents' | 'ice' | 'falls' | 'asleep' | 'awake', HTMLElement>> = {};
@@ -213,6 +230,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       jump: sfx.jump,
       wash: sfx.splash,
       slow: sfx.yawn,
+      blast: sfx.blast,
+      star: sfx.note,
     };
     /** Adds to the open gate and tells the child what happened. */
     const progress = (amount: number) => {
@@ -226,12 +245,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         live.current.onSay([...(said ? [said] : []), ...current.cheer]);
         roll = 2.4;
         if (finger) finger.moved = true;
-        if (current.action === 'hot') {
-          sfx.boom();
-          shake = 1;
-        }
+        if (current.action === 'hot') sfx.boom();
+        if (current.action === 'hot' || current.action === 'blast') shake = 1;
       } else if (said) live.current.onSay([said]);
-      if (current.action === 'fish') setCaught((c) => (c.includes(step) ? c : [...c, step]));
+      if (current.action === 'fish' || current.action === 'star') setCaught((c) => (c.includes(step) ? c : [...c, step]));
     };
     const touch = (whole = false) => {
       const current = openGate(ride);
@@ -344,7 +361,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       const { at, merge } = journey.fork;
       const lift = ride.route ? (journey.routes[ride.route].lift ?? 0) : 0;
       const lowered = lift * ramp(x, at + 200, at + 700) * (1 - ramp(x, merge - 500, merge));
-      const wantY = (height > 0 ? height * 0.8 : height) - lowered;
+      const wantY = (height > 0 ? Math.min(height, 640) * 0.8 + Math.max(0, height - 640) : height) - lowered;
       cameraY += (wantY - cameraY) * Math.min(1, dt * 4);
 
       const rail = railY();
@@ -417,6 +434,14 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         if (parts.falls) parts.falls.style.opacity = String(water);
       }
       snow.style.opacity = String(hill ? ramp(x, SNOW.from - 100, SNOW.from + 500) * (1 - 0.7 * ramp(x, 7900, 8500)) * (1 - ramp(x, 9200, 9900)) : 0);
+
+      // On the launch ramp the train turns into a rocket, and the sky into space.
+      const up = hill ? ramp(x, FLIGHT.from - 420, FLIGHT.from - 120) * (1 - ramp(x, FLIGHT.to - 100, FLIGHT.to + 400)) : 0;
+      const burning = up * ramp(since.blast ?? 0, 0, 0.4) * (1 - 0.45 * ramp(x, 16400, 16900)) * (1 - ramp(x, 20000, 20700));
+      rockets.forEach((r) => (r.style.transform = `scaleY(${up})`));
+      flames.forEach((f) => (f.style.opacity = String(Math.min(1, burning * 1.6))));
+      space.style.opacity = String(hill && x > FLIGHT.from ? ramp(height, 450, 1250) : 0);
+      stars.style.transform = `translate3d(${(FLIGHT.from - x) * 0.05}px, 0, 0)`;
 
       hand.style.transform = `translate3d(${x - 60}px, ${-height - 90}px, 0)`;
 
@@ -539,6 +564,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
           ))}
         </div>
         <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} /></div>
+        <div className="space" data-layer="space" aria-hidden="true"><SpaceSky /></div>
         <div className="layer" data-layer="world">
           <World journey={journey} tracks={tracks} route={route} />
           <div className="depth" data-layer="train" style={{ zIndex: 6 }}>
@@ -551,7 +577,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
                 )}
                 <TrainCar train={train} kind={kind} lit />
                 <Mud width={CAR_LENGTH[kind] - (kind === 'middle' ? 0 : 40)} />
-                {kind !== 'tail' && <Wing />}
+                {kind !== 'tail' && <><Rocket /><Wing /></>}
                 {kind === 'lead' && (
                   <>
                     <div className="heat" data-layer="heat" />
@@ -577,6 +603,24 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
               aria-label="물고기"
             >
               <Fish color="#4aa3e8" fin="#2b7fc4" />
+            </button>
+          ))}
+          {route === 'hill' && (
+            <svg className="prop constellation" data-on={caught.length === STARS.length || undefined} style={{ left: 0, top: 0 }} width="1" height="1" overflow="visible" aria-hidden="true">
+              <path d={`M${STARS.map((s) => `${s.x} ${-s.y}`).join('L')}Z`} fill="rgba(255, 242, 122, .18)" stroke="#fff27a" strokeWidth="7" strokeDasharray="4 18" strokeLinecap="round" />
+            </svg>
+          )}
+          {route === 'hill' && STARS.map((s, i) => (
+            <button
+              key={s.x}
+              className="star"
+              data-caught={caught.includes(i) || undefined}
+              data-ready={gate?.action === 'star' && caught.length === i || undefined}
+              style={{ left: s.x, top: -s.y, animationDelay: `${-i * 0.8}s` }}
+              onClick={() => controls.current?.touch()}
+              aria-label="별"
+            >
+              <Star />
             </button>
           ))}
           <div className="layer dark" data-layer="dark" style={{ width: DARK_SIZE, height: DARK_SIZE }} />
