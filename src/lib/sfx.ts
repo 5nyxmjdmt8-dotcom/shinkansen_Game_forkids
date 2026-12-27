@@ -130,6 +130,18 @@ export const sfx = {
     for (const at of [0, 0.13, 0.3]) noise(2400, 900, at, 0.11, 0.28, 0.005);
     tone(150, 0, 0.18, 0.16, 'square', 70);
   },
+  pop: () => {
+    noise(1800, 500, 0, 0.12, 0.35, 0.003);
+    tone(700, 0, 0.1, 0.2, 'square', 160);
+    [1047, 1319, 1568].forEach((f, i) => xylophone(f, 0.12 + i * 0.07));
+  },
+  /** A balloon that is not the one: a rubbery squeak. */
+  boing: () => tone(300, 0, 0.3, 0.1, 'triangle', 520),
+  /** One puff of breath; the balloon answers a little higher each time. */
+  puff: (step = 0) => {
+    noise(500, 1100, 0, 0.6, 0.22, 0.12);
+    tone(260 * 1.25 ** step, 0.15, 0.5, 0.08, 'sine', 420 * 1.25 ** step);
+  },
   water: () => noise(1500, 1100, 0, 0.5, 0.1, 0.1),
   stamp: () => {
     tone(120, 0, 0.3, 0.32, 'sine', 55);

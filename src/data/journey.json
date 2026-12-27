@@ -89,6 +89,38 @@
         { "say": ["lets_go_home"], "cue": 18450, "holdAt": 19200 },
         { "say": ["were_at_rainbow_station"], "cue": 21850 }
       ]
+    },
+    "valley": {
+      "ko": "골짜기: 풍선의 모험",
+      "endX": 17300,
+      "track": [[2200, 0], [3100, -320], [4400, -320], [5150, 0], [10700, 0], [12200, 520], [13900, 520], [15500, 0]],
+      "auto": [[10600, 15500, 400]],
+      "beats": [
+        { "say": ["lets_go_down_to_the_valley"], "cue": 2500, "holdAt": 3300 },
+        { "say": ["up_up_up"], "cue": 4540, "holdAt": 5000 },
+        { "say": ["look_at_all_the_balloons"], "cue": 5700, "holdAt": 6300 },
+        { "say": ["hello_bear"], "cue": 6400, "holdAt": 6900 },
+        {
+          "say": ["pop_the_red_balloon"], "cue": 7500,
+          "gate": { "action": "pop", "word": "pop_the_red_balloon", "heard": ["red", "read", "pop"], "balloons": ["blue", "red"], "pick": "red", "cheer": ["pop", "good_job"] }
+        },
+        {
+          "say": ["pop_the_yellow_balloon"], "cue": 8500,
+          "gate": { "action": "pop", "word": "pop_the_yellow_balloon", "heard": ["yellow", "pop"], "balloons": ["yellow", "red", "green"], "pick": "yellow", "cheer": ["pop", "yay"] }
+        },
+        {
+          "say": ["pop_the_blue_balloon"], "cue": 9500,
+          "gate": { "action": "pop", "word": "pop_the_blue_balloon", "heard": ["blue", "blew", "pop"], "balloons": ["green", "yellow", "blue"], "pick": "blue", "cheer": ["pop", "wow"] }
+        },
+        {
+          "say": ["lets_blow_up_the_balloon", "blow_blow_blow"], "cue": 10600,
+          "gate": { "action": "blow", "word": "blow_blow_blow", "heard": ["blow", "low", "big"], "taps": 3, "each": ["its_big", "its_bigger", "its_the_biggest"], "cheer": ["were_floating"] }
+        },
+        { "say": ["were_up_in_the_sky"], "cue": 12100, "holdAt": 12600 },
+        { "say": ["hello_bird"], "cue": 13000, "holdAt": 13500 },
+        { "say": ["lets_go_down"], "cue": 13950, "holdAt": 14700 },
+        { "say": ["were_at_rainbow_station"], "cue": 16550 }
+      ]
     }
   }
 }

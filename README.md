@@ -6,7 +6,8 @@ with one big touch. Every sentence is heard at the moment it happens on screen.
 
 ```
 GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─ dinosaur ─ candy ─┬─ Rainbow Station
-                  └─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ─ outer space ─────────┘
+                  ├─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ─ outer space ─────────┤
+                  └─ valley: down and up ─ pop the red, yellow, blue balloon ─ balloon flight ─────────────┘
 ```
 
 Nothing can be failed. A child who does nothing is shown and told where to touch, twice; then the

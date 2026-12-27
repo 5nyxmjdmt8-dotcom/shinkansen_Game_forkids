@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Action, Gate } from '../../lib/content';
 
-const ART: Record<Exclude<Action, 'fish' | 'star'>, { ko: string; word: string; art: ReactNode }> = {
+const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop'>, { ko: string; word: string; art: ReactNode }> = {
   go: {
     ko: '출발', word: 'GO!',
     art: <path d="M24 50H70M50 26L76 50L50 74" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />,
@@ -55,6 +55,16 @@ const ART: Record<Exclude<Action, 'fish' | 'star'>, { ko: string; word: string; 
       </>
     ),
   },
+  blow: {
+    ko: '풍선 불기', word: 'Blow!',
+    art: (
+      <>
+        <path d="M58 6C78 6 90 20 90 40C90 58 76 70 62 74L58 82H50L48 72C36 66 26 54 26 38C26 20 40 6 58 6Z" fill="#ff5d5d" stroke="#fff" strokeWidth="5" />
+        <path d="M44 20C38 26 36 34 38 42" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        <path d="M6 84H34M2 70H22M14 97H40" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+      </>
+    ),
+  },
   slow: {
     ko: '천천히', word: 'Slow!',
     art: (
@@ -91,8 +101,8 @@ interface Props {
 
 /** The one big thing to touch. The train is waiting for it. */
 export function ActionButton({ gate, urgent, corner, onAct }: Props) {
-  // Fish and stars are touched themselves.
-  if (gate.action === 'fish' || gate.action === 'star') return null;
+  // Fish, stars and balloons are touched themselves.
+  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop') return null;
   const { ko, word, art } = ART[gate.action];
   return (
     <button className="action" data-action={gate.action} data-urgent={urgent || undefined} data-corner={corner || undefined} onClick={onAct} aria-label={ko}>

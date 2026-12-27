@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { journey, sentenceClip, sentences, trains, wordClip, wordsOf, type SentenceId } from '../lib/content';
+import { BALLOON_NAMES, journey, sentenceClip, sentences, trains, wordClip, wordsOf, type SentenceId } from '../lib/content';
 import { PRAISE, WELCOME } from '../lib/praise';
 
 const exists = (url: string) => fs.existsSync(path.resolve('public', url));
@@ -20,9 +20,20 @@ describe('content', () => {
     const used = new Set<string>([
       ...trains.map((t) => t.sentence),
       ...beats.flatMap((b) => [...b.say, ...(b.gate ? [b.gate.word, ...(b.gate.each ?? []), ...b.gate.cheer] : [])]),
-      journey.fork.ask, 'touch_here', ...PRAISE, ...WELCOME,
+      journey.fork.ask, 'touch_here', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES),
     ]);
     expect([...used].sort()).toEqual([...ids].sort());
+  });
+
+  it('always has the balloon it asks for, by name', () => {
+    const gates = Object.values(journey.routes).flatMap((r) => r.beats).flatMap((b) => (b.gate?.action === 'pop' ? [b.gate] : []));
+    expect(gates.length).toBeGreaterThan(0);
+    for (const { balloons, pick, word } of gates) {
+      expect(balloons).toContain(pick);
+      expect(new Set(balloons).size).toBe(balloons!.length);
+      expect(sentences[word].text).toContain(pick);
+    }
+    expect(new Set(gates.map((g) => g.pick)).size).toBe(gates.length);
   });
 
   it('says something for every touch of a gate that needs several', () => {

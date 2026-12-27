@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { Journey, RouteId } from '../../lib/content';
-import type { Track } from '../../lib/track';
-import { Bat, Dino, Duck, Elephant, Fish, Gingerbread, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
-import { Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
+import type { Color, Journey, RouteId } from '../../lib/content';
+import { ramp, type Track } from '../../lib/track';
+import { Bat, Bear, Bird, Dino, Duck, Elephant, Fish, Gingerbread, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
+import { Along, Drift, Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
 
 /** Where things stand. Beats in journey.json are placed to match. */
@@ -25,6 +25,13 @@ export const CANDY = { from: 15800, to: 18330 };
 /** The cookie the train eats its way through; its left edge is just past the place where the train waits. */
 export const COOKIE = 16920;
 const DONUTS = [{ x: 17800, size: 560, icing: '#f584b4' }, { x: 18130, size: 480, icing: '#7a4526' }];
+/** The train hangs from balloons over the canyon. */
+export const CANYON = { from: 10700, to: 15500 };
+export const BALLOON_COLORS: Record<Color, [string, string]> = {
+  red: ['#e8434f', '#c22c3a'], yellow: ['#ffd02e', '#e3a912'], blue: ['#3f8fe0', '#2a6fbb'], green: ['#4db860', '#36964a'],
+};
+/** Where the balloons of one question float, from the place where the train waits. */
+export const BALLOON_SPOTS = [{ x: 40, y: 390 }, { x: 330, y: 330 }, { x: -260, y: 340 }];
 /** The platform begins this far before the place where the train stops. */
 const PLATFORM_BEFORE = 670;
 
@@ -36,13 +43,6 @@ const pathAlong = (track: Track, from: number, to: number, offset = 0) => {
   for (let x = from; x <= to; x += 20) points.push(`${x} ${(-track.heightAt(x) - offset).toFixed(1)}`);
   return `M${points.join('L')}`;
 };
-
-/** An svg in track coordinates, for shapes that follow the rails. */
-const Along = ({ from, to, className, layer, children }: { from: number; to: number; className?: string; layer?: string; children: ReactNode }) => (
-  <svg className={`prop ${className ?? ''}`} data-layer={layer} data-x0={from} data-x1={to} style={{ left: 0, top: 0 }} width="1" height="1" overflow="visible" aria-hidden="true">
-    {children}
-  </svg>
-);
 
 const Palm = ({ x, height = 330 }: { x: number; height?: number }) => (
   <Prop x={x} y={-8} width={260} height={height}>
@@ -99,6 +99,12 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Elephant />, width: 122, height: 103 },
     { art: <Owl />, width: 76, height: 95 },
     { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
+  ],
+  valley: [
+    { art: <Bear />, width: 106, height: 139 },
+    { art: <Bird />, width: 92, height: 72 },
+    { art: <Rabbit />, width: 80, height: 110 },
+    { art: <Bird color="#5aa9ee" wing="#3b82c9" />, width: 92, height: 72 },
   ],
   hill: [
     { art: <Rabbit />, width: 92, height: 127 },
@@ -309,13 +315,6 @@ function BridgeBehind({ journey, track }: { journey: Journey; track: Track }) {
   );
 }
 
-/** Lets one kind of ground run out over the next, instead of a straight edge. */
-const Drift = ({ x, y = 0, color, mirror }: { x: number; y?: number; color: string; mirror?: boolean }) => (
-  <Along from={x - 420} to={x + 420}>
-    <path transform={`translate(${x} ${-y}) scale(${mirror ? -1 : 1} 1)`} d="M6 34C-60 40 -40 110 -110 130S-150 260 -230 300S-280 560 -400 700V1800H6Z" fill={color} />
-  </Along>
-);
-
 /** A glass tube over the rails, sea water in front of the train, and the animals. */
 function BridgeFront({ track }: { track: Track }) {
   const width = SEA.to - SEA.from;
@@ -510,17 +509,92 @@ function HillFront() {
   );
 }
 
+export const Balloon = ({ color }: { color: Color }) => (
+  <svg viewBox="0 0 140 200" aria-hidden="true">
+    <g className="whole">
+      <path d="M70 150C62 164 80 176 70 198" fill="none" stroke="#5e6b76" strokeWidth="4" strokeLinecap="round" />
+      <path d="M70 4C108 4 134 32 134 70C134 108 104 138 76 144L84 156H56L64 144C36 138 6 108 6 70C6 32 32 4 70 4Z" fill={BALLOON_COLORS[color][0]} />
+      <path d="M116 26C128 38 134 52 134 70C134 108 104 138 76 144L84 156H56L64 144C100 132 128 90 116 26Z" fill={BALLOON_COLORS[color][1]} />
+      <path d="M32 62C34 46 42 34 54 28" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="10" strokeLinecap="round" />
+    </g>
+    <g className="burst" fill={BALLOON_COLORS[color][0]}>
+      {Array.from({ length: 10 }, (_, i) => <path key={i} transform={`rotate(${i * 36} 70 75) translate(70 ${i % 2 ? 22 : 8})`} d="M-9 0L0 -20L9 0L0 12Z" fill={i % 3 === 0 ? '#fff27a' : undefined} />)}
+    </g>
+  </svg>
+);
+
+/** The big striped balloon a carriage hangs from. */
+export const Lifter = ({ colors }: { colors: [string, string] }) => (
+  <svg viewBox="0 0 300 350" aria-hidden="true">
+    <path d="M96 236L20 346M204 236L280 346M130 246L110 346M170 246L190 346" stroke="#7a5a3a" strokeWidth="6" />
+    <path d="M150 0C240 0 292 60 292 130C292 190 236 236 194 252H106C64 236 8 190 8 130C8 60 60 0 150 0Z" fill={colors[0]} />
+    <path d="M150 0C96 20 66 70 66 130C66 190 96 236 118 252H106C64 236 8 190 8 130C8 60 60 0 150 0ZM150 0C204 20 234 70 234 130C234 190 204 236 182 252H194C236 236 292 190 292 130C292 60 240 0 150 0Z" fill={colors[1]} />
+    <path d="M150 0C130 60 128 190 138 252H162C172 190 170 60 150 0Z" fill={colors[1]} />
+    <path d="M100 246H200L194 266H106Z" fill="#fff" />
+    <path d="M44 96C50 66 66 46 88 34" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="14" strokeLinecap="round" />
+  </svg>
+);
+
+const HotAirBalloon = ({ x, y, width, colors }: { x: number; y: number; width: number; colors: [string, string] }) => (
+  <Prop x={x} y={y} width={width} height={width * 1.35}>
+    <div className="cheering slow">
+      <Lifter colors={colors} />
+      <svg viewBox="0 0 300 60" aria-hidden="true"><path d="M104 -2H196L186 54H114Z" fill="#b57b42" /><path d="M108 16H192M112 34H188" stroke="#8d5c2c" strokeWidth="6" /></svg>
+    </div>
+  </Prop>
+);
+
+function ValleyBehind({ journey }: { journey: Journey }) {
+  const { from, to } = CANYON;
+  const floor = (x: number) => -430 * ramp(x, from - 40, from + 380) * (1 - ramp(x, to - 380, to + 40));
+  const bunch = [[96, 300, 'red'], [30, 262, 'yellow'], [160, 256, 'blue'], [98, 200, 'green']] as const;
+  return (
+    <>
+      <HotAirBalloon x={5560} y={300} width={170} colors={['#ff9f3f', '#fff3df']} />
+      <HotAirBalloon x={7060} y={360} width={130} colors={['#8a6fd8', '#e3d8ff']} />
+      <HotAirBalloon x={9960} y={330} width={160} colors={['#5ec46a', '#f2ffe8']} />
+      <HotAirBalloon x={12500} y={860} width={190} colors={['#46a8e8', '#fff']} />
+      <HotAirBalloon x={13760} y={700} width={150} colors={['#f584b4', '#fff']} />
+      {([[11300, 470, 420], [12060, 740, 380], [12900, 520, 460], [13420, 880, 360], [14300, 640, 420]] as const).map(([x, y, width]) => (
+        <Prop key={x} x={x} y={y} width={width} height={width * 0.48}><CloudBank /></Prop>
+      ))}
+      <Ground rail={flat} grass={floor} gap={CANYON} from={journey.fork.merge} to={journey.length} colors={['#7cc35d', '#69b14d']} />
+      <Along from={from} to={to}>
+        <path d={`M${from + 700} 440C${from + 1200} 410 ${from + 1700} 470 ${from + 2300} 436S${to - 1300} 420 ${to - 700} 442V520H${from + 700}Z`} fill="#58b9e2" />
+      </Along>
+      <RoundTrees at={[5420, 6080, 7820, 9080, 10180, 15800]} height={flat} />
+      <Pines at={[5300, 6980, 8160, 8900, 10040, 10400, 15960]} height={flat} />
+      <RoundTrees at={[11500, 12300, 13300, 14500]} height={floor} />
+      <Pines at={[11380, 11760, 12700, 13100, 13800, 14700]} height={floor} />
+      <Prop x={6640} y={-6} width={210} height={360}>
+        <svg viewBox="0 0 210 360" aria-hidden="true">
+          {bunch.map(([cx, cy, color]) => (
+            <g key={color}>
+              <path d={`M${cx} ${330 - cy + 50}Q${cx + 8} 200 128 250`} fill="none" stroke="#5e6b76" strokeWidth="3" />
+              <ellipse cx={cx} cy={330 - cy + 6} rx="38" ry="46" fill={BALLOON_COLORS[color][0]} />
+              <path d={`M${cx - 20} ${330 - cy}Q${cx - 18} ${330 - cy - 18} ${cx - 6} ${330 - cy - 26}`} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+            </g>
+          ))}
+        </svg>
+      </Prop>
+      <Prop x={6620} y={-6} width={140} height={183}><div className="cheering slow"><Bear /></div></Prop>
+    </>
+  );
+}
+
 /** Everything after the fork that belongs to one adventure. */
 export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journey: Journey; track: Track }) => (
   <>
-    {route === 'bridge' ? <BridgeBehind journey={journey} track={track} /> : <HillBehind journey={journey} track={track} />}
+    {route === 'bridge' && <BridgeBehind journey={journey} track={track} />}
+    {route === 'hill' && <HillBehind journey={journey} track={track} />}
+    {route === 'valley' && <ValleyBehind journey={journey} />}
     <RainbowStation track={track} endX={journey.routes[route].endX} />
     <Friends route={route} endX={journey.routes[route].endX} />
   </>
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : <HillFront />;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : null;
 
 export const ElephantFamily = () => (
   <>

@@ -167,3 +167,30 @@ export const Gingerbread = () => (
     <path d="M14 72L20 84M106 72L100 84M26 136L42 142M94 136L78 142" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
   </svg>
 );
+
+export const Bear = () => (
+  <svg viewBox="0 0 130 170" aria-hidden="true">
+    <ellipse cx="42" cy="156" rx="22" ry="13" fill="#8a5a33" /><ellipse cx="88" cy="156" rx="22" ry="13" fill="#8a5a33" />
+    <path d="M65 78C98 78 110 104 106 132C104 152 90 160 65 160S26 152 24 132C20 104 32 78 65 78Z" fill="#a9713f" />
+    <ellipse cx="65" cy="124" rx="25" ry="29" fill="#ecc998" />
+    <path d="M30 96C16 104 10 118 12 132" fill="none" stroke="#a9713f" strokeWidth="18" strokeLinecap="round" />
+    <path d="M100 96C114 88 120 76 118 62" fill="none" stroke="#a9713f" strokeWidth="18" strokeLinecap="round" />
+    <circle cx="28" cy="20" r="17" fill="#a9713f" /><circle cx="28" cy="20" r="8" fill="#ecc998" /><circle cx="102" cy="20" r="17" fill="#a9713f" /><circle cx="102" cy="20" r="8" fill="#ecc998" />
+    <circle cx="65" cy="48" r="44" fill="#a9713f" />
+    <ellipse cx="65" cy="62" rx="21" ry="16" fill="#ecc998" /><ellipse cx="65" cy="54" rx="9" ry="6" fill="#3a2414" />
+    <path d="M55 65C59 72 71 72 75 65" fill="none" stroke="#3a2414" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="46" cy="42" r="5.5" fill="#26303a" /><circle cx="84" cy="42" r="5.5" fill="#26303a" />
+    <circle cx="34" cy="58" r="7" fill="#f08a8a" opacity=".7" /><circle cx="96" cy="58" r="7" fill="#f08a8a" opacity=".7" />
+  </svg>
+);
+
+export const Bird = ({ color = '#ff8a5c', wing = '#e2683a' }: { color?: string; wing?: string }) => (
+  <svg viewBox="0 0 140 110" aria-hidden="true">
+    <path d="M112 62L138 46L134 66L140 82L112 76Z" fill={wing} />
+    <path d="M22 44C22 18 60 10 80 32C104 38 122 54 118 70C112 92 76 98 54 90C32 84 22 66 22 44Z" fill={color} />
+    <path d="M52 88C72 94 100 88 112 74C92 78 66 70 46 74Z" fill="#fff3df" />
+    <path d="M24 42L2 50L24 60Z" fill="#ffc933" />
+    <circle cx="42" cy="42" r="8" fill="#fff" /><circle cx="40" cy="42" r="5" fill="#26303a" /><circle cx="50" cy="58" r="6" fill="#f08a8a" opacity=".8" />
+    <path className="bird-wing" d="M58 62C66 34 96 12 122 12C116 40 100 66 78 74C66 78 56 72 58 62Z" fill={wing} />
+  </svg>
+);

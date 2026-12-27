@@ -285,6 +285,35 @@ export function HillRoute({ journey, hill }: { journey: Journey; hill: Track }) 
   );
 }
 
+/** An svg in track coordinates, for shapes that follow the rails. */
+export const Along = ({ from, to, className, layer, children }: { from: number; to: number; className?: string; layer?: string; children: ReactNode }) => (
+  <svg className={`prop ${className ?? ''}`} data-layer={layer} data-x0={from} data-x1={to} style={{ left: 0, top: 0 }} width="1" height="1" overflow="visible" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+/** Lets one kind of ground run out over the next, instead of a straight edge. */
+export const Drift = ({ x, y = 0, color, mirror }: { x: number; y?: number; color: string; mirror?: boolean }) => (
+  <Along from={x - 420} to={x + 420}>
+    <path transform={`translate(${x} ${-y}) scale(${mirror ? -1 : 1} 1)`} d="M6 34C-60 40 -40 110 -110 130S-150 260 -230 300S-280 560 -400 700V1800H6Z" fill={color} />
+  </Along>
+);
+
+/** The lower route, through the valley. It lies in front of the other two. */
+export function ValleyRoute({ journey, valley }: { journey: Journey; valley: Track }) {
+  const { at, merge } = journey.fork;
+  return (
+    <>
+      <Ground rail={valley.heightAt} from={at} to={merge} colors={['#b4dc74', '#a0cd62']} />
+      <Drift x={at} color="#7cc35d" mirror />
+      <Drift x={merge} color="#7cc35d" />
+      {([[2960, '#fff'], [3420, '#f59ab5'], [3900, '#fff'], [4300, '#c7a5ee']] as const).map(([x, color]) => (
+        <Prop key={x} x={x} y={valley.heightAt(x) - 100} width={160} height={60}><Flowers color={color} /></Prop>
+      ))}
+    </>
+  );
+}
+
 /** The level route, over the river. */
 export function BridgeRoute({ journey }: { journey: Journey }) {
   const { river, fork } = journey;
@@ -301,7 +330,7 @@ export function BridgeRoute({ journey }: { journey: Journey }) {
 
 export function Foreground() {
   const flowers: [number, string][] = [
-    [1700, '#fff'], [2060, '#f59ab5'], [2620, '#fff'], [4640, '#c7a5ee'], [4900, '#fff'],
+    [1700, '#fff'], [2060, '#f59ab5'],
   ];
   return (
     <>
@@ -321,6 +350,14 @@ export function RouteArt({ route }: { route: RouteId }) {
         <>
           <path d="M0 112C26 108 34 36 60 36S94 108 120 112V120H0Z" fill="#7cc35d" />
           <path d="M10 110C30 100 38 34 60 34S90 100 110 110" fill="none" stroke="#5e6b76" strokeWidth="6" />
+        </>
+      )}
+      {route === 'valley' && (
+        <>
+          <path d="M0 74C30 74 34 104 60 104S92 74 120 74V120H0Z" fill="#8cc95c" />
+          <path d="M34 62L46 84M66 44L58 84M92 60L72 84" stroke="#5e6b76" strokeWidth="3" />
+          <circle cx="32" cy="42" r="21" fill="#ffc933" /><circle cx="90" cy="42" r="21" fill="#3f8fe0" /><circle cx="61" cy="28" r="23" fill="#e8434f" />
+          <path d="M50 20C52 15 56 12 60 12" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
         </>
       )}
       {route === 'bridge' && (

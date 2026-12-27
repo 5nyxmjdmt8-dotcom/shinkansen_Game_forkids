@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { journey, type Action, type RouteId, type SentenceId } from '../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../lib/ride';
 
-const ROUTES: RouteId[] = ['bridge', 'hill'];
+const ROUTES: RouteId[] = ['bridge', 'hill', 'valley'];
 
 interface Child {
   /** Seconds each sentence takes. */
@@ -64,6 +64,7 @@ describe('ride', () => {
   it('gives each route its own story', () => {
     expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go', 'slow', 'eat']);
     expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash', 'blast', 'star']);
+    expect(play('valley').actions).toEqual(['go', 'pop', 'pop', 'pop', 'blow']);
   });
 
   it('says hill sentences only on the hill and bridge sentences only on the bridge', () => {
@@ -141,6 +142,9 @@ describe('ride', () => {
     };
     expect(slope('hill', 'up_the_hill')).toBeGreaterThan(5);
     expect(slope('hill', 'down_the_hill')).toBeLessThan(0);
+    expect(slope('valley', 'lets_go_down_to_the_valley')).toBeLessThan(-5);
+    expect(slope('valley', 'up_up_up')).toBeGreaterThan(5);
+    expect(slope('valley', 'lets_go_down')).toBeLessThan(0);
     expect(slope('bridge', 'were_under_the_sea')).toBeLessThan(-5);
   });
 });

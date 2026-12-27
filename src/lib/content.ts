@@ -21,7 +21,8 @@ export interface Train {
   accentDark: string;
 }
 
-export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star' | 'eat';
+export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star' | 'eat' | 'pop' | 'blow';
+export type Color = 'red' | 'yellow' | 'blue' | 'green';
 
 /** Something the child does. The train waits for it, and it always ends in success. */
 export interface Gate {
@@ -36,6 +37,9 @@ export interface Gate {
   each?: SentenceId[];
   /** Said when it is done. */
   cheer: SentenceId[];
+  /** For 'pop': the balloons in the air, and the one to listen for. */
+  balloons?: Color[];
+  pick?: Color;
 }
 
 export interface Beat {
@@ -52,7 +56,7 @@ export interface Beat {
   tiptoe?: number;
 }
 
-export type RouteId = 'hill' | 'bridge';
+export type RouteId = 'hill' | 'bridge' | 'valley';
 
 export interface Route {
   ko: string;
@@ -81,6 +85,11 @@ export interface Journey {
 export const sentences = sentenceData as Record<SentenceId, Sentence>;
 export const trains = trainData as Train[];
 export const journey = journeyData as unknown as Journey;
+
+/** Said when a balloon of another colour is touched. */
+export const BALLOON_NAMES: Record<Color, SentenceId> = {
+  red: 'its_a_red_balloon', yellow: 'its_a_yellow_balloon', blue: 'its_a_blue_balloon', green: 'its_a_green_balloon',
+};
 
 /** Must match word_key() in tools/generate_audio.py. */
 export const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z]/g, '');
