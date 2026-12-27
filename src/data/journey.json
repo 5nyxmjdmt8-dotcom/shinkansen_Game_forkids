@@ -169,6 +169,20 @@
         {"say": ["i_love_seoul"], "cue": 16500, "holdAt": 17000},
         {"say": ["were_at_rainbow_station"], "cue": 17800}
       ]
+    },
+    "blossom": {"ko": "벚꽃 마을", "letter": "A", "double": true, "endX": 16500, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_at_the_pink_flowers"], "cue": 4900, "holdAt": 5400},
+        {"say": ["the_flowers_are_falling_down"], "cue": 5700, "holdAt": 6200},
+        {"say": ["its_so_beautiful"], "cue": 6600, "holdAt": 7000},
+        {"say": ["can_you_find_the_apples"], "cue": 7900, "gate": {"action": "quiz", "mission": true, "word": "can_you_find_the_apples", "heard": ["apple"], "choices": ["apple", "apple", "apple"], "answers": ["apple"], "hidden": true, "taps": 3, "each": ["one", "two", "three"], "cheer": ["three_apples", "yummy"]}},
+        {"say": ["find_the_big_a"], "cue": 9600, "gate": {"action": "quiz", "word": "find_the_big_a", "heard": ["big"], "choices": ["S", "A", "O"], "answers": ["A"], "cheer": ["its_a_big_a", "good_job"]}},
+        {"say": ["find_the_little_a"], "cue": 11300, "gate": {"action": "quiz", "mission": true, "word": "find_the_little_a", "heard": ["little"], "choices": ["a", "m", "s"], "answers": ["a"], "match": "A", "cheer": ["its_a_little_a", "yay"]}},
+        {"say": ["what_starts_with_a"], "cue": 13000, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_a", "heard": ["apple", "ant", "aunt"], "choices": ["ant", "bear", "apple"], "answers": ["ant", "apple"], "taps": 2, "right": {"ant": "a_is_for_ant", "apple": "a_is_for_apple"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 14200, "holdAt": 14700},
+        {"say": ["were_at_rainbow_station"], "cue": 15700}
+      ]
     }
   }
 }

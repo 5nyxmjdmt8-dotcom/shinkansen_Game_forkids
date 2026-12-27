@@ -41,6 +41,8 @@ BATCH = 8
 
 def word_key(word):
     """Must match wordKey() in src/lib/content.ts."""
+    if word != "I" and re.fullmatch(r"[A-Z]|[A-Za-z][!?.,]", word):
+        return "letter_" + word[0].lower()
     return re.sub(r"[^a-z]", "", word.lower())
 
 

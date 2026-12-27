@@ -1,8 +1,11 @@
 import journeyData from '../data/journey.json';
+import pictureData from '../data/pictures.json';
 import sentenceData from '../data/sentences.json';
 import trainData from '../data/trains.json';
 
 export type SentenceId = keyof typeof sentenceData;
+/** Something a quiz can show: a picture, or a letter. */
+export type PictureId = keyof typeof pictureData;
 export type TrainId = 'e5' | 'e6' | 'n700s' | 'doctor' | 'e7' | 'e8' | 's500' | 's800'
   | 's0' | 's100' | 's200' | 'e2' | 'e4' | 's700' | 'n700' | 'alfa';
 export type Speed = 'normal' | 'slow';
@@ -23,7 +26,7 @@ export interface Train {
 }
 
 export type Action = 'go' | 'light' | 'fish' | 'stop' | 'hot' | 'jump' | 'wash' | 'slow' | 'blast' | 'star' | 'eat' | 'pop' | 'blow' | 'connect' | 'find' | 'push'
-  | 'dig' | 'dump' | 'doze' | 'lights' | 'fountain' | 'launch' | 'show';
+  | 'dig' | 'dump' | 'doze' | 'lights' | 'fountain' | 'launch' | 'show' | 'quiz';
 export type Color = 'red' | 'yellow' | 'blue' | 'green';
 export type Animal = 'cow' | 'sheep' | 'pig';
 export type Machine = 'excavator' | 'truck' | 'bulldozer';
@@ -48,6 +51,17 @@ export interface Gate {
   /** For 'find': who is there, and the one to listen for. */
   things?: Thing[];
   find?: Thing;
+  /** For 'quiz': what is on show and which of it is right; `taps` is how many have to be found. */
+  choices?: PictureId[];
+  answers?: PictureId[];
+  /** Said on finding one, where `each` would not fit because the order is free. */
+  right?: Partial<Record<PictureId, SentenceId>>;
+  /** The choices are hidden up in the trees. */
+  hidden?: boolean;
+  /** A letter to complete with its other form. */
+  match?: PictureId;
+  /** Doing this earns one of the stars of the ride. */
+  mission?: boolean;
 }
 
 export interface Beat {
@@ -68,12 +82,14 @@ export interface Beat {
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom';
 
 export interface Route {
   ko: string;
   /** A second train, picked beforehand, couples on behind. Such a ride has no fork. */
   double?: boolean;
+  /** The letter learned here. It is not tied to the scenery, so it can move to another adventure. */
+  letter?: string;
   /** Where the train stops at Rainbow Station. */
   endX: number;
   /** Height of the rails, as [x, height] points. */
@@ -98,9 +114,12 @@ export interface Journey {
 
 export const sentences = sentenceData as Record<SentenceId, Sentence>;
 export const trains = trainData as Train[];
+export const pictures = pictureData as Record<PictureId, { ko: string; name?: SentenceId }>;
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom'];
+/** How many stars an adventure gives; the first ones have none on the way. */
+export const missionsOf = (id: RouteId) => journey.routes[id].beats.filter((b) => b.gate?.mission).length;
 
 /** Trains that really run coupled together. */
 const COUPLES: [TrainId, TrainId][] = [['e5', 'e6'], ['e5', 'e8']];
@@ -124,8 +143,9 @@ export const THING_NAMES: Record<Thing, SentenceId> = {
   excavator: 'its_an_excavator', truck: 'its_a_dump_truck', bulldozer: 'its_a_bulldozer',
 };
 
-/** Must match word_key() in tools/generate_audio.py. */
-export const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z]/g, '');
+/** Must match word_key() in tools/generate_audio.py. A letter by itself is called by its name, unlike the word "a". */
+export const wordKey = (word: string) =>
+  word !== 'I' && /^([A-Z]|[A-Za-z][!?.,])$/.test(word) ? `letter_${word[0].toLowerCase()}` : word.toLowerCase().replace(/[^a-z]/g, '');
 
 export const wordsOf = (id: SentenceId) => sentences[id].text.split(' ');
 

@@ -1,12 +1,14 @@
-import { useEffect, type ReactNode } from 'react';
-import { EPISODES, journey, type ForkRoute, type RouteId, type Speed, type TrainId } from '../lib/content';
+import { useEffect, useState, type ReactNode } from 'react';
+import { EPISODES, journey, missionsOf, type ForkRoute, type RouteId, type Speed, type TrainId } from '../lib/content';
 import { sfx } from '../lib/sfx';
 import { speech } from '../lib/speech';
 import { Star } from '../components/art';
 import { HomeIcon } from '../components/icons';
+import { BlossomTree } from '../components/JourneyScene/blossom';
 import { Balloon } from '../components/JourneyScene/episodes';
 import { Bear, Cow, Dino, Fish, Rabbit, Sheep, Whale } from '../components/JourneyScene/friends';
 import { DumpTruck, Excavator } from '../components/JourneyScene/machines';
+import { Picture } from '../components/JourneyScene/pictures';
 import { Firework } from '../components/JourneyScene/seoul';
 import { TrainSet } from '../components/Train/Train';
 
@@ -88,15 +90,33 @@ const SeoulArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
   </>
 );
 
+const BlossomArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#bfe6f5" />
+    <path d="M196 92L240 48H266L310 92L340 190H160Z" fill="#8fb4d6" /><path d="M224 64L240 48H266L282 64L266 76L252 66L238 78Z" fill="#fff" />
+    <path d="M0 160C90 136 300 146 400 152V300H0Z" fill="#a3d47c" />
+    <At x={-34} y={6} width={190} height={198}><BlossomTree /></At><At x={262} y={18} width={176} height={184}><BlossomTree /></At>
+    <At x={172} y={112} width={58} height={62}><Picture id="apple" /></At>
+    <g fill="#f59ab5"><ellipse cx="176" cy="40" rx="8" ry="5" transform="rotate(30 176 40)" /><ellipse cx="226" cy="100" rx="8" ry="5" transform="rotate(-30 226 100)" /><ellipse cx="248" cy="26" rx="8" ry="5" /></g>
+    <path d="M0 236H400V300H0Z" fill="#8ccb68" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
 /** The adventures for two. */
-const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt };
+const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt };
 const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
-  if (id === 'farm' || id === 'site' || id === 'seoul') {
+  if (id !== 'bridge' && id !== 'hill' && id !== 'valley') {
     const Picture = DOUBLE_ART[id];
     return <Picture {...pair} />;
   }
   return ART[id];
 };
+
+const PAGE = 6;
+const Arrow = ({ back }: { back?: boolean }) => (
+  <svg viewBox="0 0 60 60" aria-hidden="true"><path d={back ? 'M38 10L18 30L38 50' : 'M22 10L42 30L22 50'} fill="none" stroke="var(--accent)" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
 
 interface Props {
   train: TrainId;
@@ -114,6 +134,14 @@ export function Episodes({ train, friend, stars, speed, onHome, onPick }: Props)
     void speech.say('where_do_you_want_to_go', speed);
     // Asked once, on opening.
   }, []);
+  const pages = Math.ceil(EPISODES.length / PAGE);
+  // Opens where the next new adventure is.
+  const [page, setPage] = useState(() => Math.floor(Math.max(0, EPISODES.findIndex((id) => !stars.includes(id))) / PAGE));
+  const shown = EPISODES.slice(page * PAGE, (page + 1) * PAGE);
+  const turn = (to: number) => {
+    sfx.tap();
+    setPage(to);
+  };
   const pick = (id: RouteId | null) => {
     sfx.tap();
     onPick(id);
@@ -122,18 +150,27 @@ export function Episodes({ train, friend, stars, speed, onHome, onPick }: Props)
     <main className="episodes">
       <button className="round corner-left" onClick={onHome} aria-label="처음으로"><HomeIcon /></button>
       <div className="episode-list">
-        {EPISODES.map((id, i) => (
+        {shown.map((id, k) => [id, page * PAGE + k] as const).map(([id, i]) => (
           <button key={id} className="episode" data-episode={id} onClick={() => pick(id)} aria-label={`${i + 1}탄 ${journey.routes[id].ko}${stars.includes(id) ? ', 별 받음' : ''}`}>
             <span className="episode-art"><svg viewBox="0 0 400 300" aria-hidden="true"><Art id={id} train={train} friend={friend} /></svg></span>
             <span className="episode-name" lang="ko"><b>{i + 1}탄</b> {journey.routes[id].ko}</span>
-            {stars.includes(id) && <span className="episode-star"><Star /></span>}
+            {journey.routes[id].letter && <span className="episode-letter" lang="en">{journey.routes[id].letter}{journey.routes[id].letter!.toLowerCase()}</span>}
+            {stars.includes(id) && <span className="episode-star" data-count={missionsOf(id) || 1}>{Array.from({ length: missionsOf(id) || 1 }, (_, n) => <Star key={n} />)}</span>}
           </button>
         ))}
+        {/* Keeps the page as tall as a full one, so the arrows stay under the finger. */}
+        {Array.from({ length: PAGE - shown.length }, (_, k) => (
+          <div key={`${page}-${k}`} className="episode ghost" aria-hidden="true"><span className="episode-art"><svg viewBox="0 0 400 300" /></span><span className="episode-name">&nbsp;</span></div>
+        ))}
       </div>
+      <div className="episode-bar">
+      <button className="round page-back" disabled={page === 0} onClick={() => turn(page - 1)} aria-label="앞 탄 보기"><Arrow back /></button>
       <button className="episode-any" lang="ko" onClick={() => pick(null)}>
         <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 30H24C36 30 38 10 52 10M24 30H52M24 30C36 30 38 50 52 50" fill="none" stroke="var(--accent)" strokeWidth="7" strokeLinecap="round" /></svg>
         가면서 고르기
       </button>
+      <button className="round page-next" disabled={page === pages - 1} onClick={() => turn(page + 1)} aria-label="다음 탄 보기"><Arrow /></button>
+      </div>
     </main>
   );
 }

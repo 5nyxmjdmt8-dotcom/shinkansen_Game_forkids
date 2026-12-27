@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, partnerOf, reallyCouple, journey, sentenceClip, sentences, trains, wordClip, wordsOf, type SentenceId } from '../lib/content';
+import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, missionsOf, partnerOf, pictures, reallyCouple, journey, sentenceClip, sentences, trains, wordClip, wordKey, wordsOf, type SentenceId } from '../lib/content';
 import { PRAISE, WELCOME } from '../lib/praise';
 
 const exists = (url: string) => fs.existsSync(path.resolve('public', url));
@@ -19,8 +19,8 @@ describe('content', () => {
     const beats = [...journey.opening, ...Object.values(journey.routes).flatMap((r) => r.beats)];
     const used = new Set<string>([
       ...trains.map((t) => t.sentence),
-      ...beats.flatMap((b) => [...b.say, ...(b.gate ? [b.gate.word, ...(b.gate.each ?? []), ...b.gate.cheer] : [])]),
-      journey.fork.ask, 'touch_here', 'where_do_you_want_to_go', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES), ...Object.values(FIREWORK_NAMES), ...Object.values(THING_NAMES), 'pick_a_friend',
+      ...beats.flatMap((b) => [...b.say, ...(b.gate ? [b.gate.word, ...(b.gate.each ?? []), ...Object.values(b.gate.right ?? {}), ...b.gate.cheer] : [])]),
+      journey.fork.ask, 'touch_here', 'where_do_you_want_to_go', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES), ...Object.values(FIREWORK_NAMES), ...Object.values(THING_NAMES), ...Object.values(pictures).flatMap((p) => (p.name ? [p.name] : [])), 'pick_a_friend',
     ]);
     expect([...used].sort()).toEqual([...ids].sort());
   });
@@ -44,6 +44,22 @@ describe('content', () => {
       expect(new Set(things).size).toBe(things!.length);
       expect(sentences[word].text).toContain(find);
     }
+  });
+
+  it('has quizzes that can be solved, and where every other choice says its name', () => {
+    const quizzes = Object.values(journey.routes).flatMap((r) => r.beats).flatMap((b) => (b.gate?.action === 'quiz' ? [b.gate] : []));
+    expect(quizzes.length).toBeGreaterThan(0);
+    for (const { choices, answers, taps = 1, right } of quizzes) {
+      expect(choices!.length).toBeLessThanOrEqual(3);
+      expect(choices!.filter((c) => answers!.includes(c))).toHaveLength(taps);
+      for (const c of choices!) if (!answers!.includes(c)) expect(pictures[c].name, c).toBeDefined();
+      for (const c of Object.keys(right ?? {})) expect(answers).toContain(c);
+    }
+    expect(missionsOf('blossom')).toBe(3);
+  });
+
+  it('calls a letter by its name, unlike the word a', () => {
+    expect(['A', 'a!', 'A?', 'S!', 'a', 'I', 'It\'s'].map(wordKey)).toEqual(['letter_a', 'letter_a', 'letter_a', 'letter_s', 'a', 'i', 'its']);
   });
 
   it('always finds another train to couple on', () => {

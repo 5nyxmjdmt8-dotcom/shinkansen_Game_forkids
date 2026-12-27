@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Action, Gate } from '../../lib/content';
 
-const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find' | 'launch'>, { ko: string; word: string; art: ReactNode }> = {
+const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find' | 'launch' | 'quiz'>, { ko: string; word: string; art: ReactNode }> = {
   go: {
     ko: '출발', word: 'GO!',
     art: <path d="M24 50H70M50 26L76 50L50 74" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />,
@@ -158,8 +158,8 @@ interface Props {
 
 /** The one big thing to touch. The train is waiting for it. */
 export function ActionButton({ gate, urgent, corner, onAct }: Props) {
-  // Fish, stars, balloons, fireworks, animals and machines are touched themselves.
-  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop' || gate.action === 'find' || gate.action === 'launch') return null;
+  // Fish, stars, balloons, fireworks, animals, machines and pictures are touched themselves.
+  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop' || gate.action === 'find' || gate.action === 'launch' || gate.action === 'quiz') return null;
   const { ko, word, art } = ART[gate.action];
   return (
     <button className="action" data-action={gate.action} data-urgent={urgent || undefined} data-corner={corner || undefined} onClick={onAct} aria-label={ko}>

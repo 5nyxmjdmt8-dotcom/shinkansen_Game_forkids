@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type Journey, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
+import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type Journey, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../../lib/ride';
 import { sfx } from '../../lib/sfx';
 import { speech } from '../../lib/speech';
@@ -9,10 +9,12 @@ import { ActionButton } from '../ActionButton/ActionButton';
 import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
 import {
-  ANIMAL_SPOTS, Balloon, BALLOON_SPOTS, Boulder, CANDY, CANYON, COOKIE, CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, Lifter, MACHINE_SPOTS, MUD, POND, ROCK, SEA, SNOW, SpaceSky, STARS, THINGS, TUNNEL, Whale,
+  ANIMAL_SPOTS, Balloon, BALLOON_SPOTS, Boulder, CANDY, CANYON, COOKIE, CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, Lifter, MACHINE_SPOTS, MUD, MATCH_BOARD, POND, QUIZ_SPOTS, ROCK, SEA, SNOW, SpaceSky, STARS, THINGS, TUNNEL, Whale,
 } from './episodes';
+import { BlossomCover, Petals } from './blossom';
 import { Bird } from './friends';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
+import { MatchBoard, Picture } from './pictures';
 import { City, createSeoul, Firework, FIREWORK_COLORS, HanRiver, HORIZON, Launcher, NightSky, Show } from './seoul';
 import { createSite, WORKERS } from './site';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt, ValleyRoute } from './scenery';
@@ -173,7 +175,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
   const root = useRef<HTMLDivElement>(null);
   const live = useRef({ paused, ...events });
   live.current = { paused, ...events };
-  const controls = useRef<{ take: (route: RouteId) => void; touch: (whole?: boolean) => void; miss: (name: SentenceId) => void }>(null);
+  const controls = useRef<{ take: (route: RouteId) => void; touch: (whole?: boolean) => void; miss: (name: SentenceId) => void; answer: (choice: number) => void }>(null);
 
   const [forked, setForked] = useState(false);
   const [route, setRoute] = useState<RouteId | null>(episode);
@@ -184,6 +186,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
 
   const [popped, setPopped] = useState<Color[]>([]);
   const [found, setFound] = useState<Gate[]>([]);
+  /** Right choices already found, by quiz. */
+  const [answered, setAnswered] = useState<{ question: Gate; choice: number }[]>([]);
   const double = !!episode && !!journey.routes[episode].double;
   const kinds = double ? SHORT : CARS;
 
@@ -209,7 +213,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
   }, [journey, episode, double]);
   const launchers = useMemo(() => journey.routes.seoul.beats.flatMap(({ cue = 0, gate: question }) =>
     (question?.balloons ?? []).map((color, i) => ({ question: question!, color, x: cue + LAUNCH_SPOTS[i] }))), [journey]);
-  const tracks = useMemo(() => ({ farm: routeTrack(journey, 'farm'), site: routeTrack(journey, 'site'), seoul: routeTrack(journey, 'seoul'), valley: routeTrack(journey, 'valley'), hill: routeTrack(journey, 'hill'), bridge: routeTrack(journey, 'bridge') }), [journey]);
+  const quizzes = useMemo(() => (route ? journey.routes[route].beats : []).flatMap(({ cue = 0, gate: question }) => (question?.choices ? [{ question, cue }] : [])), [journey, route]);
+  const missions = useMemo(() => (route ? journey.routes[route].beats : []).flatMap(({ gate: question }) => (question?.mission ? [question] : [])), [journey, route]);
+  const [earned, setEarned] = useState(0);
+  const tracks = useMemo(() => Object.fromEntries((Object.keys(journey.routes) as RouteId[]).map((id) => [id, routeTrack(journey, id)])) as Record<RouteId, Track>, [journey]);
 
   useEffect(() => {
     const stage = root.current!;
@@ -222,6 +229,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
     const site = episode === 'site' ? createSite(stage) : null;
     const seoul = episode === 'seoul' ? createSeoul(stage) : null;
     const city = stage.querySelector<HTMLElement>('[data-layer="city"]');
+    const petals = stage.querySelector<HTMLElement>('[data-layer="petals"]');
     const heart = stage.querySelector<HTMLElement>('.together');
     const muds = [...stage.querySelectorAll<SVGElement>('[data-mud]')];
     const wings = [...stage.querySelectorAll<HTMLElement>('.wing')];
@@ -342,14 +350,15 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       fountain: sfx.splash,
       launch: sfx.launch,
       show: sfx.show,
+      quiz: sfx.note,
     };
     /** Adds to the open gate and tells the child what happened. */
-    const progress = (amount: number) => {
+    const progress = (amount: number, right?: SentenceId) => {
       const current = openGate(ride);
       if (!current) return;
       const step = Math.round(ride.progress * (current.taps ?? 1));
       const done = act(ride, amount);
-      const said = current.each?.[step];
+      const said = right ?? current.each?.[step];
       if (!HOLDING[current.action] || done) SOUND[current.action](step);
       if (done) {
         live.current.onSay([...(said ? [said] : []), ...current.cheer]);
@@ -358,6 +367,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
         if (current.action === 'hot') sfx.boom();
         if (current.action === 'hot' || current.action === 'blast') shake = 1;
       } else if (said) live.current.onSay([said]);
+      if (done && current.mission) {
+        sfx.stamp();
+        setEarned((n) => n + 1);
+      }
       if (current.action === 'eat') bitten = 0;
       if (current.pick) setPopped((c) => [...c, current.pick!]);
       if (current.find) {
@@ -366,10 +379,27 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       }
       if (current.action === 'fish' || current.action === 'star') setCaught((c) => (c.includes(step) ? c : [...c, step]));
     };
+    let picked: { question?: Gate; choices: number[] } = { choices: [] };
+    const answer = (choice: number) => {
+      const current = openGate(ride);
+      if (!current?.choices || live.current.paused) return;
+      if (picked.question !== current) picked = { question: current, choices: [] };
+      if (picked.choices.includes(choice)) return;
+      idle = 0;
+      picked.choices.push(choice);
+      setAnswered((c) => [...c, { question: current, choice }]);
+      progress(1 / (current.taps ?? 1), current.right?.[current.choices[choice]]);
+    };
     const touch = (whole = false) => {
       const current = openGate(ride);
       if (!current || live.current.paused) return;
       idle = 0;
+      if (current.choices) {
+        // Help, or a spoken answer: find the next right one, or all of them.
+        const left = current.choices.flatMap((c, i) => (current.answers!.includes(c) && !(picked.question === current && picked.choices.includes(i)) ? [i] : []));
+        for (const i of whole ? left : left.slice(0, 1)) answer(i);
+        return;
+      }
       if (current.action === 'slow') sfx.tiptoe();
       progress(whole ? 1 - ride.progress : current.action === 'wash' ? 0.2 : 1 / (current.taps ?? 1));
     };
@@ -381,7 +411,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       sfx.boing();
       live.current.onSay([name, current.word]);
     };
-    controls.current = { take, touch, miss };
+    controls.current = { take, touch, miss, answer };
 
     const down = (event: PointerEvent) => {
       if (finger || live.current.paused) return;
@@ -503,6 +533,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       if (city) city.style.transform = `translate3d(${-cameraX * 0.12}px, ${rail - HORIZON + cameraY}px, 0)`;
       site?.(ride, dt);
       seoul?.(ride, dt);
+      if (petals) petals.style.opacity = String(ramp(x, 4300, 6000));
       clouds.style.transform = `translate3d(${-cameraX * 0.12}px, ${cameraY * 0.15}px, 0)`;
 
       // Frozen to the spot in front of the ice, the train shivers.
@@ -871,6 +902,43 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
               ))}
             </>
           )}
+          {quizzes.map(({ question, cue }) => {
+            const { choices, answers, match, hidden } = question;
+            const has = (i: number) => answered.some((a) => a.question === question && a.choice === i);
+            const next = choices!.findIndex((c, i) => answers!.includes(c) && !has(i));
+            const over = next < 0;
+            return choices!.map((id, i) => {
+              const spot = QUIZ_SPOTS[hidden ? 'trees' : match ? 'match' : 'slope'][i];
+              const right = answers!.includes(id);
+              return (
+                <Fragment key={cue + i}>
+                  {match && i === 0 && <div className="match" data-done={over || undefined} style={{ left: cue + MATCH_BOARD.x, top: -MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
+                  <button
+                    className="choice"
+                    data-choice={id}
+                    data-right={right || undefined}
+                    data-hidden={hidden}
+                    data-match={!!match || undefined}
+                    data-ready={(gate === question && urgent && i === next) || undefined}
+                    data-found={has(i) || undefined}
+                    data-over={(over && !right) || undefined}
+                    style={{ left: cue + spot.x, top: -spot.y }}
+                    onClick={(event) => {
+                      if (gate !== question || has(i)) return;
+                      if (right) return controls.current?.answer(i);
+                      event.currentTarget.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], 600);
+                      controls.current?.miss(pictures[id].name!);
+                    }}
+                    aria-label={pictures[id].ko}
+                  >
+                    <Picture id={id} />
+                    {hidden && <i className="cover"><BlossomCover /></i>}
+                    {hidden && has(i) && <b className="count">{answered.filter((a) => a.question === question).findIndex((a) => a.choice === i) + 1}</b>}
+                  </button>
+                </Fragment>
+              );
+            });
+          })}
           {route !== 'hill' && !double && <div className="fish jumping" style={{ left: 4180, top: 60 }}><Fish /></div>}
           {route === 'bridge' && FISH.map((f, i) => (
             <button
@@ -919,6 +987,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
           <div className="hand" data-layer="hand"><Hand /></div>
         </div>
         <div className="snow" data-layer="snow" aria-hidden="true" />
+        {episode === 'blossom' && <Petals />}
       </div>
       <div className="route" data-layer="route" aria-hidden="true">
         <div className="route-line">
@@ -926,6 +995,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
           <i data-marker />
         </div>
       </div>
+      {missions.length > 0 && <div className="missions" aria-label={`별 ${earned}개`}>{missions.map((_, i) => <i key={i} data-on={i < earned || undefined}><Star /></i>)}</div>}
       {gate && <ActionButton key={`${gate.action}${opening}`} gate={gate} urgent={urgent} corner={opening || gate.action === 'blow'} onAct={() => controls.current?.touch()} />}
     </div>
   );

@@ -1,0 +1,11 @@
+{
+  "apple": { "ko": "사과" },
+  "ant": { "ko": "개미" },
+  "bear": { "ko": "곰", "name": "its_a_bear" },
+  "A": { "ko": "큰 A" },
+  "a": { "ko": "작은 a" },
+  "S": { "ko": "큰 S", "name": "its_an_s" },
+  "s": { "ko": "작은 s", "name": "its_an_s" },
+  "O": { "ko": "큰 O", "name": "its_an_o" },
+  "m": { "ko": "작은 m", "name": "its_an_m" }
+}
