@@ -56,3 +56,9 @@ export const MicIcon = () => (
 export const AgainIcon = () => (
   <Icon><path d="M39 25A15 15 0 1 1 34 13M35 4V14H25" /></Icon>
 );
+export const BackIcon = () => (
+  <Icon><path d="M29 9L14 24L29 39M15 24H40" /></Icon>
+);
+export const LinkIcon = () => (
+  <Icon><path d="M20 15H14A9 9 0 0 0 14 33H20M28 15H34A9 9 0 0 1 34 33H28M17 24H31" /></Icon>
+);

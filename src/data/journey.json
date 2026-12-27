@@ -121,6 +121,22 @@
         { "say": ["lets_go_down"], "cue": 13950, "holdAt": 14700 },
         { "say": ["were_at_rainbow_station"], "cue": 16550 }
       ]
+    },
+    "farm": {"ko": "친구와 농장", "double": true, "endX": 20700, "track": [[13300, 0], [15300, 600], [17000, 600], [18900, 0]], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_at_the_farm"], "cue": 4900, "holdAt": 5500},
+        {"say": ["touch_the_cow"], "cue": 6300, "gate": {"action": "find", "word": "touch_the_cow", "heard": ["cow", "moo"], "animals": ["pig", "cow"], "find": "cow", "cheer": ["the_cow_says_moo"]}},
+        {"say": ["touch_the_sheep"], "cue": 7900, "gate": {"action": "find", "word": "touch_the_sheep", "heard": ["sheep", "ship", "baa"], "animals": ["sheep", "cow", "pig"], "find": "sheep", "cheer": ["the_sheep_says_baa", "good_job"]}},
+        {"say": ["touch_the_pig"], "cue": 9500, "gate": {"action": "find", "word": "touch_the_pig", "heard": ["pig", "big", "oink"], "animals": ["sheep", "pig", "cow"], "find": "pig", "cheer": ["the_pig_says_oink", "yay"]}},
+        {"say": ["look_at_the_big_rock"], "cue": 10800, "holdAt": 11300},
+        {"say": ["lets_push_together"], "cue": 11700, "tiptoe": 480, "gate": {"action": "push", "word": "push", "heard": ["push"], "taps": 3, "each": ["push", "push", "push"], "cheer": ["we_did_it_together"]}},
+        {"say": ["lets_climb_the_mountain"], "cue": 13400, "holdAt": 14000},
+        {"say": ["were_so_high"], "cue": 15300, "holdAt": 15800},
+        {"say": ["hello_goat"], "cue": 16200, "holdAt": 16700},
+        {"say": ["lets_go_down"], "cue": 17250, "holdAt": 18000},
+        {"say": ["were_at_rainbow_station"], "cue": 19900}
+      ]
     }
   }
 }

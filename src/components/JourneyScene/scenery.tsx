@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Journey, RouteId } from '../../lib/content';
+import type { Journey, ForkRoute } from '../../lib/content';
 import { ramp, type Track } from '../../lib/track';
 import { StationCat } from '../art';
 
@@ -342,7 +342,7 @@ export function Foreground() {
 }
 
 /** Pictures on the route buttons. */
-export function RouteArt({ route }: { route: RouteId }) {
+export function RouteArt({ route }: { route: ForkRoute }) {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <rect width="120" height="120" fill="#bfe6f5" />

@@ -488,6 +488,21 @@ export function TrainSide({ train }: { train: TrainId }) {
   );
 }
 
+/** Leading cars back to back, or two whole trains with `friend` coupled on behind. */
+export function TrainSet({ trains }: { trains: TrainId[] }) {
+  return (
+    <svg className="train-set" viewBox={`0 -4 ${trains.length * 972} 154`} aria-hidden="true">
+      {trains.map((train, i) => (
+        <g key={i} transform={`translate(${i * 972} 0)`}>
+          {/* Turned round here: inside another svg, 'tail' would turn about the wrong point. */}
+          <g transform="translate(480 0) scale(-1 1)"><TrainCar train={train} kind="lead" /></g>
+          <g transform="translate(484 0)"><TrainCar train={train} kind="lead" /></g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 const FRONTS: Record<TrainId, ReactNode> = {
   e5: (
     <>

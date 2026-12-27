@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Color, Journey, RouteId } from '../../lib/content';
+import type { Animal, Color, Journey, RouteId } from '../../lib/content';
 import { ramp, type Track } from '../../lib/track';
-import { Bat, Bear, Bird, Dino, Duck, Elephant, Fish, Gingerbread, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
+import { Bat, Bear, Bird, Cow, Dino, Duck, Elephant, Fish, Gingerbread, Goat, Owl, Penguin, Pig, Rabbit, Sheep, SleepingDino, Whale } from './friends';
 import { Along, Drift, Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
 
@@ -32,6 +32,16 @@ export const BALLOON_COLORS: Record<Color, [string, string]> = {
 };
 /** Where the balloons of one question float, from the place where the train waits. */
 export const BALLOON_SPOTS = [{ x: 40, y: 390 }, { x: 330, y: 330 }, { x: -260, y: 340 }];
+/** The green slope the farm animals stand on, behind the rails. */
+const MEADOW = { from: 4700, to: 11200, height: 215 };
+/** Where the animals of one question stand, from the place where the train waits. */
+export const ANIMAL_SPOTS = [{ x: -1010, y: MEADOW.height - 30 }, { x: -540, y: MEADOW.height - 6 }, { x: -70, y: MEADOW.height - 30 }];
+export const ANIMALS: Record<Animal, { art: ReactNode; ko: string; ratio: number }> = {
+  cow: { art: <Cow />, ko: '소', ratio: 210 / 260 }, sheep: { art: <Sheep />, ko: '양', ratio: 200 / 240 }, pig: { art: <Pig />, ko: '돼지', ratio: 190 / 250 },
+};
+/** The rock's middle, touching the nose of the waiting train; pushed far enough, it falls into the pond. */
+export const ROCK = { x: 11700 + 180, radius: 185 };
+export const POND = { x: 12330, y: -200 };
 /** The platform begins this far before the place where the train stops. */
 const PLATFORM_BEFORE = 670;
 
@@ -99,6 +109,12 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Elephant />, width: 122, height: 103 },
     { art: <Owl />, width: 76, height: 95 },
     { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
+  ],
+  farm: [
+    { art: <Cow />, width: 156, height: 126 },
+    { art: <Sheep />, width: 138, height: 115 },
+    { art: <Pig />, width: 144, height: 110 },
+    { art: <Goat />, width: 122, height: 117 },
   ],
   valley: [
     { art: <Bear />, width: 106, height: 139 },
@@ -582,19 +598,84 @@ function ValleyBehind({ journey }: { journey: Journey }) {
   );
 }
 
+const Barn = ({ x, y, width }: { x: number; y: number; width: number }) => (
+  <Prop x={x} y={y} width={width} height={width * 0.75}>
+    <svg viewBox="0 0 400 300" aria-hidden="true">
+      <path d="M318 300V96C318 60 390 60 390 96V300Z" fill="#c9d1d8" /><path d="M318 100C318 56 390 56 390 100Z" fill="#8d99a5" /><path d="M318 150H390M318 200H390M318 250H390" stroke="#aab5bf" strokeWidth="4" />
+      <path d="M30 300V130L80 60L170 14L260 60L310 130V300Z" fill="#cf3f3a" /><path d="M10 140L70 54L170 2L270 54L330 140L306 146L258 72L170 28L82 72L34 146Z" fill="#7b3a34" />
+      <path d="M110 300V184H230V300Z" fill="#a82f2c" stroke="#fff" strokeWidth="8" /><path d="M110 184L230 300M230 184L110 300" stroke="#fff" strokeWidth="7" />
+      <rect x="142" y="84" width="56" height="50" fill="#5b2320" stroke="#fff" strokeWidth="7" />
+    </svg>
+  </Prop>
+);
+
+const Hay = ({ x, y }: { x: number; y: number }) => (
+  <Prop x={x} y={y} width={130} height={116}>
+    <svg viewBox="0 0 130 116" aria-hidden="true"><circle cx="64" cy="58" r="56" fill="#e9c25a" stroke="#c49a34" strokeWidth="4" /><path d="M64 58C64 44 84 46 84 62C84 84 44 86 42 58C40 26 100 22 104 62C106 96 60 106 38 92" fill="none" stroke="#c49a34" strokeWidth="5" strokeLinecap="round" /></svg>
+  </Prop>
+);
+
+function FarmBehind({ journey, track }: { journey: Journey; track: Track }) {
+  const { from, to, height } = MEADOW;
+  const fence: number[] = [];
+  for (let x = from + 500; x < to - 500; x += 90) fence.push(x);
+  const h = track.heightAt;
+  return (
+    <>
+      <Along from={from - 500} to={to + 500}>
+        <path d={`M${from - 500} 0C${from - 100} -40 ${from} ${-height - 90} ${from + 700} ${-height - 80}H${to - 700}C${to} ${-height - 90} ${to + 100} -40 ${to + 500} 0V60H${from - 500}Z`} fill="#a9d97c" />
+      </Along>
+      <Barn x={5060} y={height + 50} width={430} />
+      <Barn x={8480} y={height + 60} width={360} />
+      <RoundTrees at={[5780, 7180, 10120]} height={() => height + 60} />
+      <Along from={from} to={to}>
+        <path d={`${fence.map((x) => `M${x} ${-height - 118}V${-height - 40}`).join('')}M${from + 480} ${-height - 100}H${to - 560}M${from + 480} ${-height - 68}H${to - 560}`} fill="none" stroke="#fffaf0" strokeWidth="12" strokeLinecap="round" />
+        <path d={`M${from - 400} 0C${from} -20 ${from + 100} ${-height} ${from + 700} ${-height}H${to - 700}C${to - 100} ${-height} ${to} -20 ${to + 400} 0V60H${from - 400}Z`} fill="#8fcc62" />
+      </Along>
+      <Hay x={4990} y={120} /><Hay x={6500} y={156} /><Hay x={8090} y={156} /><Hay x={9760} y={156} />
+      <Along from={13900} to={18900}>
+        <path d="M14300 -200L14900 -900L15180 -760L15700 -1300L16060 -1040L16420 -1420L16980 -960L17260 -1080L18300 -200Z" fill="#9fb0bf" />
+        <path d="M15700 -1300L15520 -1120L15640 -1150L15730 -1090L15830 -1150L15900 -1155ZM16420 -1420L16190 -1180L16330 -1230L16440 -1150L16560 -1230L16700 -1190Z" fill="#fff" />
+        <path d="M15900 -560C15950 -720 16030 -770 16120 -772H16380C16480 -770 16560 -700 16620 -560Z" fill="#7d8c9b" /><path d="M15960 -640L16080 -772H16380L16300 -700Z" fill="#93a2b0" />
+      </Along>
+      <Prop x={16130} y={764} width={230} height={220}><div className="cheering slow"><Goat /></div></Prop>
+      <Pines at={[2400, 3300, 4300, 11400, 12500, 13500, 14200, 14800, 15400, 17000, 17700, 18500, 19200]} height={h} />
+      <RoundTrees at={[2700, 3800, 11050, 13050, 14500, 17350, 18900]} height={h} />
+      <Ground rail={h} from={0} to={journey.length} colors={['#7cc35d', '#69b14d']} />
+    </>
+  );
+}
+
+const FarmFront = () => (
+  <Along from={POND.x - 420} to={POND.x + 420}>
+    <ellipse cx={POND.x} cy={-POND.y} rx="330" ry="84" fill="#4fa04a" /><ellipse cx={POND.x} cy={-POND.y} rx="304" ry="69" fill="#58b9e2" />
+    <path d={`M${POND.x - 200} ${-POND.y - 24}h90M${POND.x + 60} ${-POND.y + 24}h120M${POND.x - 90} ${-POND.y + 34}h60`} stroke="#d8f3fc" strokeWidth="8" strokeLinecap="round" />
+  </Along>
+);
+
+export const Boulder = () => (
+  <svg viewBox="-190 -190 380 380" aria-hidden="true">
+    <path d="M-60 -172L64 -178L150 -108L184 -6L150 104L70 174L-54 178L-146 116L-184 10L-150 -100Z" fill="#8d99a5" stroke="#5f6b77" strokeWidth="6" strokeLinejoin="round" />
+    <path d="M-60 -172L64 -178L20 -90L-96 -60L-150 -100Z" fill="#b3bdc7" /><path d="M20 -90L150 -108L184 -6L60 20Z" fill="#a0abb6" /><path d="M60 20L150 104L70 174L-20 90Z" fill="#76828e" />
+    <path d="M-110 20L-70 60L-90 110M96 -60L70 -20" fill="none" stroke="#5f6b77" strokeWidth="7" strokeLinecap="round" />
+  </svg>
+);
+
 /** Everything after the fork that belongs to one adventure. */
 export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journey: Journey; track: Track }) => (
   <>
     {route === 'bridge' && <BridgeBehind journey={journey} track={track} />}
     {route === 'hill' && <HillBehind journey={journey} track={track} />}
     {route === 'valley' && <ValleyBehind journey={journey} />}
-    <RainbowStation track={track} endX={journey.routes[route].endX} />
-    <Friends route={route} endX={journey.routes[route].endX} />
+    {route === 'farm' && <FarmBehind journey={journey} track={track} />}
+    {/* Two trains fill the screen behind the nose, so the station stands further back. */}
+    <RainbowStation track={track} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
+    <Friends route={route} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
   </>
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : null;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : null;
 
 export const ElephantFamily = () => (
   <>

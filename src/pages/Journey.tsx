@@ -11,6 +11,7 @@ import { JourneyScene } from '../components/JourneyScene/JourneyScene';
 
 interface Props {
   train: TrainId;
+  friend: TrainId;
   episode: RouteId | null;
   speed: Speed;
   mic: boolean;
@@ -23,7 +24,7 @@ interface Props {
   onStar: (route: RouteId) => void;
 }
 
-export function Journey({ train, episode, speed, mic, starred, onSpeed, onMic, onHome, onAgain, onMore, onStar }: Props) {
+export function Journey({ train, friend, episode, speed, mic, starred, onSpeed, onMic, onHome, onAgain, onMore, onStar }: Props) {
   const [paused, setPaused] = useState(false);
   const [arrived, setArrived] = useState(false);
   const [refused, setRefused] = useState(false);
@@ -70,6 +71,7 @@ export function Journey({ train, episode, speed, mic, starred, onSpeed, onMic, o
       <JourneyScene
         journey={journey}
         train={train}
+        friend={friend}
         episode={episode}
         paused={paused}
         mic={mic}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Action, Gate } from '../../lib/content';
 
-const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop'>, { ko: string; word: string; art: ReactNode }> = {
+const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop' | 'find'>, { ko: string; word: string; art: ReactNode }> = {
   go: {
     ko: '출발', word: 'GO!',
     art: <path d="M24 50H70M50 26L76 50L50 74" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />,
@@ -65,6 +65,24 @@ const ART: Record<Exclude<Action, 'fish' | 'star' | 'pop'>, { ko: string; word: 
       </>
     ),
   },
+  connect: {
+    ko: '연결하기', word: 'Click!',
+    art: (
+      <>
+        <path d="M2 34H30C40 34 44 42 44 50C44 58 40 66 30 66H2ZM98 34H70C60 34 56 42 56 50C56 58 60 66 70 66H98Z" fill="#fff" />
+        <path d="M34 50H66" stroke="#ffd34d" strokeWidth="12" strokeLinecap="round" /><path d="M50 26V12M36 28L28 16M64 28L72 16" stroke="#ffd34d" strokeWidth="7" strokeLinecap="round" />
+      </>
+    ),
+  },
+  push: {
+    ko: '밀기', word: 'Push!',
+    art: (
+      <>
+        <path d="M4 50H46M28 30L48 50L28 70" fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M66 24L84 22L98 40L96 64L82 78H66L56 64L54 40Z" fill="#c3ccd6" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
+      </>
+    ),
+  },
   slow: {
     ko: '천천히', word: 'Slow!',
     art: (
@@ -101,8 +119,8 @@ interface Props {
 
 /** The one big thing to touch. The train is waiting for it. */
 export function ActionButton({ gate, urgent, corner, onAct }: Props) {
-  // Fish, stars and balloons are touched themselves.
-  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop') return null;
+  // Fish, stars, balloons and animals are touched themselves.
+  if (gate.action === 'fish' || gate.action === 'star' || gate.action === 'pop' || gate.action === 'find') return null;
   const { ko, word, art } = ART[gate.action];
   return (
     <button className="action" data-action={gate.action} data-urgent={urgent || undefined} data-corner={corner || undefined} onClick={onAct} aria-label={ko}>

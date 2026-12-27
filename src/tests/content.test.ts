@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BALLOON_NAMES, journey, sentenceClip, sentences, trains, wordClip, wordsOf, type SentenceId } from '../lib/content';
+import { ANIMAL_NAMES, BALLOON_NAMES, partnerOf, reallyCouple, journey, sentenceClip, sentences, trains, wordClip, wordsOf, type SentenceId } from '../lib/content';
 import { PRAISE, WELCOME } from '../lib/praise';
 
 const exists = (url: string) => fs.existsSync(path.resolve('public', url));
@@ -20,7 +20,7 @@ describe('content', () => {
     const used = new Set<string>([
       ...trains.map((t) => t.sentence),
       ...beats.flatMap((b) => [...b.say, ...(b.gate ? [b.gate.word, ...(b.gate.each ?? []), ...b.gate.cheer] : [])]),
-      journey.fork.ask, 'touch_here', 'where_do_you_want_to_go', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES),
+      journey.fork.ask, 'touch_here', 'where_do_you_want_to_go', ...PRAISE, ...WELCOME, ...Object.values(BALLOON_NAMES), ...Object.values(ANIMAL_NAMES), 'pick_a_friend',
     ]);
     expect([...used].sort()).toEqual([...ids].sort());
   });
@@ -34,6 +34,22 @@ describe('content', () => {
       expect(sentences[word].text).toContain(pick);
     }
     expect(new Set(gates.map((g) => g.pick)).size).toBe(gates.length);
+  });
+
+  it('always has the animal it asks for, by name', () => {
+    const gates = journey.routes.farm.beats.flatMap((b) => (b.gate?.action === 'find' ? [b.gate] : []));
+    expect(gates).toHaveLength(3);
+    for (const { animals, find, word } of gates) {
+      expect(animals).toContain(find);
+      expect(new Set(animals).size).toBe(animals!.length);
+      expect(sentences[word].text).toContain(find);
+    }
+  });
+
+  it('always finds another train to couple on', () => {
+    for (const { id } of trains) expect(partnerOf(id)).not.toBe(id);
+    expect(reallyCouple('e5', 'e6') && reallyCouple('e8', 'e5')).toBe(true);
+    expect(reallyCouple('e6', 'e8') || reallyCouple('e5', 'e5')).toBe(false);
   });
 
   it('says something for every touch of a gate that needs several', () => {

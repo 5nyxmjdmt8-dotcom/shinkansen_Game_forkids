@@ -1,15 +1,16 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useProgress } from './hooks/useProgress';
-import { sentences, trains, type RouteId, type SentenceId } from './lib/content';
+import { journey, partnerOf, sentences, trains, type RouteId, type SentenceId } from './lib/content';
 import { unlockSfx } from './lib/sfx';
 import { speech } from './lib/speech';
 import { Episodes } from './pages/Episodes';
 import { Home } from './pages/Home';
 import { Journey } from './pages/Journey';
+import { PairSelection } from './pages/PairSelection';
 import { TrainSelection } from './pages/TrainSelection';
 
-type Screen = 'home' | 'trains' | 'episodes' | 'journey';
+type Screen = 'home' | 'trains' | 'episodes' | 'pair' | 'journey';
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('home');
@@ -19,6 +20,7 @@ export function App() {
   const [episode, setEpisode] = useState<RouteId | null>(null);
   const progress = useProgress();
   const train = trains.find((t) => t.id === progress.trainId) ?? trains[0];
+  const friend = trains.find((t) => t.id === progress.friendId && t.id !== train.id)?.id ?? partnerOf(train.id);
 
   const go = useCallback((next: Screen) => {
     speech.stop();
@@ -56,11 +58,15 @@ export function App() {
               <TrainSelection selected={train.id} speed={progress.speed} onSelect={progress.setTrain} onHome={goHome} onPlay={pick} />
             )}
             {screen === 'episodes' && (
-              <Episodes stars={progress.stars} speed={progress.speed} onHome={goHome} onPick={(id) => { setEpisode(id); play(); }} />
+              <Episodes train={train.id} friend={friend} stars={progress.stars} speed={progress.speed} onHome={goHome} onPick={(id) => { setEpisode(id); go(id && journey.routes[id].double ? 'pair' : 'journey'); }} />
+            )}
+            {screen === 'pair' && (
+              <PairSelection train={train.id} friend={friend} speed={progress.speed} onPair={progress.setPair} onBack={pick} onPlay={play} />
             )}
             {screen === 'journey' && (
               <Journey
                 train={train.id}
+                friend={friend}
                 episode={episode}
                 speed={progress.speed}
                 mic={progress.mic}

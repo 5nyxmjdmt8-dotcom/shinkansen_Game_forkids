@@ -194,3 +194,71 @@ export const Bird = ({ color = '#ff8a5c', wing = '#e2683a' }: { color?: string; 
     <path className="bird-wing" d="M58 62C66 34 96 12 122 12C116 40 100 66 78 74C66 78 56 72 58 62Z" fill={wing} />
   </svg>
 );
+
+const Eye = ({ x, y, r = 7 }: { x: number; y: number; r?: number }) => (
+  <><circle cx={x} cy={y} r={r} fill="#26303a" /><circle cx={x + r * 0.3} cy={y - r * 0.35} r={r * 0.35} fill="#fff" /></>
+);
+
+export const Cow = () => (
+  <svg viewBox="0 0 260 210" aria-hidden="true">
+    <path d="M24 84C6 96 8 130 14 150" fill="none" stroke="#e9e4da" strokeWidth="8" strokeLinecap="round" /><circle cx="14" cy="154" r="9" fill="#3a3230" />
+    <path d="M50 140V200H78V150ZM150 140V200H178V140Z" fill="#fbf8f1" /><path d="M50 188H78V204H50ZM150 188H178V204H150Z" fill="#4a3f3a" />
+    <path d="M22 100C22 66 46 58 80 58H160C190 58 200 80 200 112C200 146 184 160 150 160H70C38 160 22 140 22 100Z" fill="#fbf8f1" stroke="#cfc6b8" strokeWidth="3" />
+    <path d="M56 60C48 92 70 108 92 98C112 88 108 66 98 58H80C70 58 62 58 56 60ZM118 160C112 134 130 122 150 130C168 138 170 152 162 160Z" fill="#3a3230" />
+    <path d="M92 156C92 176 126 176 126 156Z" fill="#f5b0b4" />
+    <g className="nod">
+      <path d="M160 38C150 28 150 14 158 8C160 20 168 26 178 28ZM224 38C234 28 234 14 226 8C224 20 216 26 206 28Z" fill="#e8d6a8" stroke="#b79f68" strokeWidth="2" />
+      <path d="M156 50C138 40 126 48 124 58C136 70 150 68 160 62ZM228 50C246 40 258 48 258 58C248 70 234 68 224 62Z" fill="#3a3230" />
+      <path d="M192 24C220 24 234 42 232 68C230 96 222 122 192 122C162 122 154 96 152 68C150 42 164 24 192 24Z" fill="#fbf8f1" stroke="#cfc6b8" strokeWidth="3" />
+      <path d="M154 58C152 40 164 26 184 25C186 48 176 74 160 80C156 74 154 66 154 58Z" fill="#3a3230" />
+      <ellipse cx="192" cy="104" rx="36" ry="24" fill="#f5b0b4" /><ellipse cx="179" cy="100" rx="5" ry="6" fill="#b8656e" /><ellipse cx="205" cy="100" rx="5" ry="6" fill="#b8656e" />
+      <path d="M180 114C186 120 198 120 204 114" fill="none" stroke="#b8656e" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="173" cy="62" r="10" fill="#fff" /><Eye x={174} y={63} /><Eye x={211} y={63} />
+    </g>
+  </svg>
+);
+
+export const Sheep = () => (
+  <svg viewBox="0 0 240 200" aria-hidden="true">
+    <path d="M62 140V192H82V140ZM140 140V192H160V140Z" fill="#4a4250" />
+    <path d="M40 140C14 136 8 108 24 94C14 70 36 50 58 58C68 34 102 32 114 48C132 32 164 40 168 62C192 62 204 88 190 104C204 124 188 146 166 142C156 160 128 162 116 148C102 164 72 162 64 146C56 150 46 148 40 140Z" fill="#fffdf6" stroke="#cfc8bd" strokeWidth="4" />
+    <path d="M60 84C70 78 80 82 82 92M96 116C106 110 116 114 118 124M106 74C116 68 126 72 128 82M58 120C66 114 76 118 78 126" fill="none" stroke="#dcd5c8" strokeWidth="5" strokeLinecap="round" />
+    <g className="nod">
+      <path d="M152 78C134 72 124 82 126 94C138 100 150 96 156 90ZM216 78C234 72 242 82 238 94C228 100 218 96 212 90Z" fill="#4a4250" />
+      <path d="M184 50C208 50 220 66 218 90C216 114 206 132 184 132C162 132 152 114 150 90C148 66 160 50 184 50Z" fill="#5b5262" />
+      <path d="M150 66C142 48 160 34 172 42C180 28 202 32 204 44C220 40 228 58 216 68C204 76 196 66 184 68C170 72 160 78 150 66Z" fill="#fffdf6" stroke="#cfc8bd" strokeWidth="3" />
+      <circle cx="169" cy="88" r="10" fill="#fff" /><circle cx="200" cy="88" r="10" fill="#fff" /><Eye x={170} y={89} r={6} /><Eye x={201} y={89} r={6} />
+      <path d="M176 110C182 116 188 116 194 110" fill="none" stroke="#f3c3c8" strokeWidth="5" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
+export const Pig = () => (
+  <svg viewBox="0 0 250 190" aria-hidden="true">
+    <path d="M26 92C6 92 2 72 14 66C26 62 30 78 18 80" fill="none" stroke="#e58a9c" strokeWidth="7" strokeLinecap="round" />
+    <path d="M54 130V182H82V140ZM146 130V182H174V130Z" fill="#f29bab" /><path d="M54 170H82V184H54ZM146 170H174V184H146Z" fill="#a85868" />
+    <path d="M22 100C22 58 58 42 108 42C162 42 194 62 194 104C194 142 160 156 108 156C54 156 22 140 22 100Z" fill="#f9b3bf" stroke="#e08a9b" strokeWidth="3" />
+    <g className="nod">
+      <path d="M148 46C136 22 146 14 170 32ZM222 46C234 22 224 14 200 32Z" fill="#f29bab" stroke="#e08a9b" strokeWidth="3" />
+      <path d="M185 26C218 26 236 48 234 78C232 108 214 124 185 124C156 124 138 108 136 78C134 48 152 26 185 26Z" fill="#fcc1cb" stroke="#e08a9b" strokeWidth="3" />
+      <ellipse cx="185" cy="88" rx="27" ry="20" fill="#f08ea0" /><ellipse cx="176" cy="88" rx="5" ry="8" fill="#a84a5d" /><ellipse cx="194" cy="88" rx="5" ry="8" fill="#a84a5d" />
+      <Eye x={160} y={64} /><Eye x={210} y={64} /><path d="M172 113C180 119 190 119 198 113" fill="none" stroke="#a84a5d" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="150" cy="88" r="8" fill="#f58c9f" opacity=".7" /><circle cx="221" cy="88" r="8" fill="#f58c9f" opacity=".7" />
+    </g>
+  </svg>
+);
+
+export const Goat = () => (
+  <svg viewBox="0 0 230 220" aria-hidden="true">
+    <path d="M28 96L10 76L34 80Z" fill="#e9e4da" />
+    <path d="M52 140L44 212H66L78 150ZM136 140L140 212H162L160 140Z" fill="#e9e4da" /><path d="M46 198H67L66 214H44ZM139 198H162V214H140Z" fill="#5a4c44" />
+    <path d="M24 104C26 78 50 76 90 78C130 78 150 66 172 78C182 108 172 152 140 156H66C36 156 22 136 24 104Z" fill="#fbf8f1" stroke="#cfc6b8" strokeWidth="3" />
+    <g className="nod">
+      <path d="M158 34C146 14 130 6 112 10C130 18 138 34 146 46ZM190 32C186 12 174 -2 156 -4C168 8 172 22 174 36Z" fill="#a08c74" stroke="#7a6853" strokeWidth="3" />
+      <path d="M150 58C130 56 120 66 122 76C136 82 148 76 156 70Z" fill="#e9e4da" stroke="#cfc6b8" strokeWidth="3" />
+      <path d="M176 28C200 28 210 44 214 64C218 84 222 102 206 108C186 114 160 104 152 84C144 58 152 28 176 28Z" fill="#fbf8f1" stroke="#cfc6b8" strokeWidth="3" />
+      <path d="M176 104C178 122 186 134 194 140C200 128 202 118 200 106Z" fill="#e9e4da" stroke="#cfc6b8" strokeWidth="3" />
+      <Eye x={172} y={62} /><Eye x={200} y={62} r={6} /><path d="M206 88L216 86M190 98C198 102 206 102 212 98" fill="none" stroke="#7a6853" strokeWidth="4" strokeLinecap="round" />
+    </g>
+  </svg>
+);

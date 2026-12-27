@@ -1,17 +1,18 @@
 import { useEffect, type ReactNode } from 'react';
-import { EPISODES, journey, type RouteId, type Speed } from '../lib/content';
+import { EPISODES, journey, type RouteId, type Speed, type TrainId } from '../lib/content';
 import { sfx } from '../lib/sfx';
 import { speech } from '../lib/speech';
 import { Star } from '../components/art';
 import { HomeIcon } from '../components/icons';
 import { Balloon } from '../components/JourneyScene/episodes';
-import { Bear, Dino, Fish, Rabbit, Whale } from '../components/JourneyScene/friends';
+import { Bear, Cow, Dino, Fish, Rabbit, Sheep, Whale } from '../components/JourneyScene/friends';
+import { TrainSet } from '../components/Train/Train';
 
 const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => (
   <svg x={x} y={y} width={width} height={height}>{children}</svg>
 );
 
-const ART: Record<RouteId, ReactNode> = {
+const ART: Record<Exclude<RouteId, 'farm'>, ReactNode> = {
   bridge: (
     <>
       <rect width="400" height="300" fill="#bfe6f5" />
@@ -49,7 +50,22 @@ const ART: Record<RouteId, ReactNode> = {
   ),
 };
 
+/** Shows the child's own two trains. */
+const FarmArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#bfe6f5" />
+    <path d="M0 130C90 96 180 120 250 112S360 92 400 108V300H0Z" fill="#a9d97c" />
+    <path d="M150 126V62L196 26L242 62V126Z" fill="#cf3f3a" /><path d="M138 70L196 18L254 70L244 78L196 38L148 78Z" fill="#7b3a34" /><path d="M176 126V84H216V126ZM176 84L216 126M216 84L176 126" fill="#a82f2c" stroke="#fff" strokeWidth="4" />
+    <At x={18} y={62} width={136} height={110}><Cow /></At>
+    <At x={262} y={72} width={118} height={98}><Sheep /></At>
+    <path d="M0 236H400V300H0Z" fill="#74b84c" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
 interface Props {
+  train: TrainId;
+  friend: TrainId;
   stars: string[];
   speed: Speed;
   onHome: () => void;
@@ -58,7 +74,7 @@ interface Props {
 }
 
 /** A picture for every adventure; one touch and the train leaves. */
-export function Episodes({ stars, speed, onHome, onPick }: Props) {
+export function Episodes({ train, friend, stars, speed, onHome, onPick }: Props) {
   useEffect(() => {
     void speech.say('where_do_you_want_to_go', speed);
     // Asked once, on opening.
@@ -73,7 +89,7 @@ export function Episodes({ stars, speed, onHome, onPick }: Props) {
       <div className="episode-list">
         {EPISODES.map((id, i) => (
           <button key={id} className="episode" data-episode={id} onClick={() => pick(id)} aria-label={`${i + 1}탄 ${journey.routes[id].ko}${stars.includes(id) ? ', 별 받음' : ''}`}>
-            <span className="episode-art"><svg viewBox="0 0 400 300" aria-hidden="true">{ART[id]}</svg></span>
+            <span className="episode-art"><svg viewBox="0 0 400 300" aria-hidden="true">{id === 'farm' ? <FarmArt train={train} friend={friend} /> : ART[id]}</svg></span>
             <span className="episode-name" lang="ko"><b>{i + 1}탄</b> {journey.routes[id].ko}</span>
             {stars.includes(id) && <span className="episode-star"><Star /></span>}
           </button>

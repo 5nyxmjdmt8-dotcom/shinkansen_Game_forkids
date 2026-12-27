@@ -8,7 +8,12 @@ with one big touch. Every sentence is heard at the moment it happens on screen.
 GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─ dinosaur ─ candy ─┬─ Rainbow Station
                   ├─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ─ outer space ─────────┤
                   └─ valley: down and up ─ pop the red, yellow, blue balloon ─ balloon flight ─────────────┘
+
+GO! ─ farm, for two trains: a friend couples on ─ touch the cow, sheep, pig ─ push the rock together ─ mountain goat ─ Rainbow Station
 ```
+
+From the fourth adventure on, two trains travel coupled together. The child picks both on a page before
+the ride (`PairSelection.tsx`); a route is for two when it has `"double": true` in `journey.json`.
 
 Nothing can be failed. A child who does nothing is shown and told where to touch, twice; then the
 story goes on by itself. Speaking the word also works when a grown-up has switched the microphone
