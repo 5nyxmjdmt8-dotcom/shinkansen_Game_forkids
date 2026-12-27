@@ -125,6 +125,11 @@ export const sfx = {
     tone(90, 0, 2.4, 0.22, 'sawtooth', 260);
     noise(200, 2600, 0, 2.8, 0.3, 0.25);
   },
+  /** Crunch, crunch. */
+  crunch: () => {
+    for (const at of [0, 0.13, 0.3]) noise(2400, 900, at, 0.11, 0.28, 0.005);
+    tone(150, 0, 0.18, 0.16, 'square', 70);
+  },
   water: () => noise(1500, 1100, 0, 0.5, 0.1, 0.1),
   stamp: () => {
     tone(120, 0, 0.3, 0.32, 'sine', 55);

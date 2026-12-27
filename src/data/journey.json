@@ -14,7 +14,7 @@
   "routes": {
     "bridge": {
       "ko": "다리: 숲과 바다의 모험",
-      "endX": 16900,
+      "endX": 19300,
       "track": [[8900, 0], [9700, -560], [10700, -560], [11900, 0]],
       "lift": 90,
       "auto": [[10700, 11900, 330]],
@@ -44,7 +44,13 @@
           "say": ["shh", "the_dinosaur_is_sleeping", "lets_go_slowly"], "cue": 14000, "holdAt": 14780, "tiptoe": 620,
           "gate": { "action": "slow", "word": "lets_go_slowly", "heard": ["slow", "slowly"], "taps": 3, "cheer": ["wow", "hello_dinosaur"] }
         },
-        { "say": ["were_at_rainbow_station"], "cue": 16150 }
+        { "say": ["were_in_candy_land"], "cue": 15950, "holdAt": 16500 },
+        {
+          "say": ["look_at_the_big_cookie", "lets_eat_the_cookie"], "cue": 16900,
+          "gate": { "action": "eat", "word": "lets_eat_the_cookie", "heard": ["eat", "cookie", "yummy"], "taps": 3, "each": ["crunch", "munch", "yummy"], "cheer": ["we_ate_the_cookie", "its_so_sweet"] }
+        },
+        { "say": ["lets_go_through_the_donut"], "cue": 17480, "holdAt": 17900 },
+        { "say": ["were_at_rainbow_station"], "cue": 18550 }
       ]
     },
     "hill": {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Journey, RouteId } from '../../lib/content';
 import type { Track } from '../../lib/track';
-import { Bat, Dino, Duck, Elephant, Fish, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
+import { Bat, Dino, Duck, Elephant, Fish, Gingerbread, Owl, Penguin, Rabbit, SleepingDino, Whale } from './friends';
 import { Ground, Mountain, Pines, Platform, Portal, Prop, RoundTrees, Waves } from './scenery';
 import { StationCat } from '../art';
 
@@ -21,6 +21,10 @@ export const STARS = [{ x: 17010, y: 1590 }, { x: 17130, y: 1770 }, { x: 17280, 
 const MOON = { x: 18010, y: 1170 };
 /** The dinosaur sleeps beside the stretch the train tiptoes along. */
 export const DINO = 14120;
+export const CANDY = { from: 15800, to: 18330 };
+/** The cookie the train eats its way through; its left edge is just past the place where the train waits. */
+export const COOKIE = 16920;
+const DONUTS = [{ x: 17800, size: 560, icing: '#f584b4' }, { x: 18130, size: 480, icing: '#7a4526' }];
 /** The platform begins this far before the place where the train stops. */
 const PLATFORM_BEFORE = 670;
 
@@ -91,6 +95,7 @@ function RainbowStation({ track, endX }: { track: Track; endX: number }) {
 const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }[]> = {
   bridge: [
     { art: <Dino />, width: 122, height: 133 },
+    { art: <Gingerbread />, width: 84, height: 112 },
     { art: <Elephant />, width: 122, height: 103 },
     { art: <Owl />, width: 76, height: 95 },
     { art: <Fish color="#4aa3e8" fin="#2b7fc4" />, width: 84, height: 54 },
@@ -161,6 +166,101 @@ function DinosaurForest() {
   );
 }
 
+const Lollipop = ({ x, height, colors }: { x: number; height: number; colors: [string, string] }) => (
+  <Prop x={x} y={-6} width={height * 0.5} height={height}>
+    <svg viewBox="0 0 200 400">
+      <rect x="92" y="170" width="16" height="230" rx="6" fill="#fff" stroke="#e6d3dd" strokeWidth="3" />
+      <circle cx="100" cy="100" r="96" fill={colors[0]} />
+      <path d="M100 100C104 80 134 84 132 108C130 142 78 146 68 108C58 62 112 34 146 62C186 94 172 166 112 172C52 176 14 130 24 80" fill="none" stroke={colors[1]} strokeWidth="17" strokeLinecap="round" />
+    </svg>
+  </Prop>
+);
+
+const CandyCane = ({ x, height }: { x: number; height: number }) => (
+  <Prop x={x} y={-6} width={height * 0.5} height={height}>
+    <svg viewBox="0 0 150 300">
+      <path d="M40 300V80C40 14 124 14 124 80V104" fill="none" stroke="#fff" strokeWidth="34" strokeLinecap="round" />
+      <path d="M40 300V80C40 14 124 14 124 80V104" fill="none" stroke="#e23b4e" strokeWidth="34" strokeDasharray="24 28" />
+    </svg>
+  </Prop>
+);
+
+const Gumdrop = ({ x, width, color }: { x: number; width: number; color: string }) => (
+  <Prop x={x} y={-6} width={width} height={width * 0.8}>
+    <svg viewBox="0 0 200 160">
+      <path d="M8 160C8 60 50 6 100 6S192 60 192 160Z" fill={color} />
+      <path d="M44 84C52 54 68 38 84 32" stroke="#fff" strokeOpacity=".7" strokeWidth="12" strokeLinecap="round" fill="none" />
+      {[[70, 110], [110, 70], [140, 120], [100, 136], [44, 134]].map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="5" fill="#fff" opacity=".8" />)}
+    </svg>
+  </Prop>
+);
+
+const Cupcake = ({ x, width }: { x: number; width: number }) => (
+  <Prop x={x} y={-6} width={width} height={width * 1.1}>
+    <svg viewBox="0 0 300 330">
+      <path d="M46 180H254L226 330H74Z" fill="#7fd0e8" /><path d="M86 180L100 330M128 180L134 330M172 180L166 330M214 180L200 330" stroke="#4fb0cf" strokeWidth="9" />
+      <path d="M40 196C4 190 6 140 44 136C42 96 78 82 96 92C104 44 190 40 206 92C236 84 262 106 256 138C296 142 296 190 262 196Z" fill="#fff0c9" />
+      <path d="M52 160C100 176 200 176 250 158M94 112C130 126 176 126 208 110" stroke="#f3d28c" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <circle cx="150" cy="38" r="26" fill="#e23b4e" /><path d="M154 14C160 0 172 -6 184 -6" stroke="#4f9a35" strokeWidth="7" fill="none" strokeLinecap="round" />
+    </svg>
+  </Prop>
+);
+
+/** A ring around the rails. The far half is drawn behind the train, the near half in front of it. */
+const Donut = ({ x, size, icing, front }: { x: number; size: number; icing: string; front?: boolean }) => (
+  <Prop x={x - size * 0.28} y={-8} width={size * 0.56} height={size * 0.68}>
+    <svg className={front ? 'donut-front' : undefined} viewBox="0 0 280 340">
+      <path fillRule="evenodd" d="M140 0C216 0 280 112 280 250C280 290 276 316 268 340H190C200 316 206 290 206 256C206 186 178 128 140 128S74 186 74 256C74 290 80 316 90 340H12C4 316 0 290 0 250C0 112 64 0 140 0Z" fill="#d99a4e" />
+      <path d="M140 14C206 14 264 112 268 236C258 262 244 230 232 250C222 268 216 240 212 216C202 156 174 112 140 112S78 156 68 216C64 240 58 268 48 250C36 230 22 262 12 236C16 112 74 14 140 14Z" fill={icing} />
+      {[[60, 130, 30], [96, 66, -40], [140, 50, 10], [186, 74, 50], [222, 130, -20], [240, 196, 40], [40, 196, -50], [118, 92, 60], [170, 100, -30]].map(([cx, cy, turn], i) => (
+        <rect key={cx} x={cx - 11} y={cy - 4} width="22" height="8" rx="4" transform={`rotate(${turn} ${cx} ${cy})`} fill={['#fff', '#ffd93d', '#46a8e8', '#5ec46a'][i % 4]} />
+      ))}
+    </svg>
+  </Prop>
+);
+
+/** Each touch bites another piece out of it, until there is a tunnel. */
+function Cookie() {
+  return (
+    <Prop x={COOKIE} y={-20} width={460} height={470}>
+      <svg viewBox="0 0 460 470">
+        <defs>
+          <mask id="bites">
+            <rect x="-20" y="-20" width="500" height="520" fill="#fff" />
+            <g data-bite="0.3"><circle cx="10" cy="372" r="92" /><circle cx="60" cy="330" r="54" /><circle cx="70" cy="410" r="60" /></g>
+            <g data-bite="0.6"><circle cx="150" cy="360" r="92" /><circle cx="208" cy="330" r="58" /><circle cx="210" cy="410" r="64" /></g>
+            <g data-bite="0.99"><circle cx="300" cy="360" r="96" /><circle cx="390" cy="350" r="92" /><circle cx="460" cy="380" r="90" /><rect y="350" width="470" height="150" /></g>
+          </mask>
+        </defs>
+        <g mask="url(#bites)">
+          <path d="M230 4C366 4 456 104 456 236C456 340 420 420 350 470H110C40 420 4 340 4 236C4 104 94 4 230 4Z" fill="#e8b36a" />
+          <path d="M230 4C366 4 456 104 456 236C456 340 420 420 350 470H290C370 420 406 330 400 236C392 110 320 40 180 10C196 6 212 4 230 4Z" fill="#d99a4e" />
+          <g fill="#6b3f1d">
+            {[[120, 110, 28], [230, 70, 22], [330, 130, 30], [190, 180, 26], [290, 230, 24], [70, 220, 24], [396, 240, 26], [130, 290, 28], [240, 330, 30], [360, 340, 26], [70, 370, 22], [180, 420, 24], [310, 420, 26]].map(([cx, cy, r]) => <circle key={`${cx}${cy}`} cx={cx} cy={cy} r={r} />)}
+          </g>
+        </g>
+      </svg>
+      {Array.from({ length: 16 }, (_, i) => (
+        <i key={i} className="crumb" data-crumb={i} style={{ width: 16 + ((i * 7) % 22), height: 14 + ((i * 11) % 18), top: 300 + ((i * 23) % 110) }} />
+      ))}
+    </Prop>
+  );
+}
+
+function CandyLand() {
+  return (
+    <>
+      <Cupcake x={16560} width={330} /><Cupcake x={17450} width={260} />
+      <Lollipop x={15900} height={400} colors={['#f584b4', '#fff']} /><Lollipop x={16330} height={330} colors={['#ffd34d', '#f2803a']} />
+      <Lollipop x={17420} height={420} colors={['#8a6fd8', '#e3d8ff']} /><Lollipop x={18200} height={360} colors={['#46a8e8', '#fff']} />
+      {([[16120, 300], [16960, 380], [17940, 320]] as const).map(([x, height]) => <CandyCane key={x} x={x} height={height} />)}
+      {([[16040, 150, '#5ec46a'], [16460, 170, '#f2803a'], [16860, 140, '#8a6fd8'], [17360, 170, '#ffd34d'], [17660, 130, '#46a8e8'], [18060, 150, '#e23b4e']] as const).map(([x, width, color]) => <Gumdrop key={x} x={x} width={width} color={color} />)}
+      <Prop x={16290} y={-4} width={104} height={138}><div className="cheering slow"><Gingerbread /></div></Prop>
+      {DONUTS.map((d) => <Donut key={d.x} {...d} />)}
+    </>
+  );
+}
+
 function BridgeBehind({ journey, track }: { journey: Journey; track: Track }) {
   const seaWidth = SEA.to - SEA.from;
   const deep = -SEA.floor;
@@ -198,7 +298,10 @@ function BridgeBehind({ journey, track }: { journey: Journey; track: Track }) {
       {[11840, 12080, 12360, 13290, 13560, 13820].map((x, i) => <Palm key={x} x={x} height={300 + (i % 3) * 46} />)}
       {[12240, 12560, 13400, 13720].map((x, i) => <Bush key={x} x={x} flower={['#ff7fa5', '#ffd34d'][i % 2]} />)}
       <DinosaurForest />
-      <Ground rail={track.heightAt} from={SEA.to} to={journey.length} colors={['#6db956', '#57a546']} />
+      <CandyLand />
+      <Ground rail={track.heightAt} from={SEA.to} to={CANDY.from} colors={['#6db956', '#57a546']} />
+      <Ground rail={track.heightAt} from={CANDY.from} to={CANDY.to} colors={['#f9c3da', '#f3a5c6']} />
+      <Ground rail={track.heightAt} from={CANDY.to} to={journey.length} colors={['#7cc35d', '#69b14d']} />
       <Prop x={CROSSING - 90} y={-60} width={560} height={62}>
         <svg viewBox="0 0 560 62"><path d="M20 0H500L560 62H0Z" fill="#d9b77e" /><path d="M10 12H512M6 34H532" stroke="#5e6b76" strokeWidth="6" /></svg>
       </Prop>
@@ -223,6 +326,10 @@ function BridgeFront({ track }: { track: Track }) {
     <>
       <Drift x={SEA.from} color="#ecd9a0" />
       <Drift x={SEA.to} y={track.heightAt(SEA.to)} color="#6db956" />
+      <Drift x={CANDY.from} color="#f9c3da" />
+      <Drift x={CANDY.to} color="#7cc35d" />
+      <Cookie />
+      {DONUTS.map((d) => <Donut key={d.x} {...d} front />)}
       <Portal x={TUNNEL.from} base={0} />
       <Portal x={TUNNEL.to} base={0} />
       <Along from={SEA.from} to={SEA.to}>

@@ -5,8 +5,8 @@ The child pulls a real Shinkansen along with a finger, chooses the way, and clea
 with one big touch. Every sentence is heard at the moment it happens on screen.
 
 ```
-GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─ dinosaur ─┬─ Rainbow Station
-                  └─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ─ outer space ─┘
+GO! ─ Which way? ─┬─ bridge: over the bridge ─ dark tunnel ─ under the sea ─ elephants ─ dinosaur ─ candy ─┬─ Rainbow Station
+                  └─ hill:   up and down ─ ice wall ─ rainbow jump ─ waterfall wash ─ outer space ─────────┘
 ```
 
 Nothing can be failed. A child who does nothing is shown and told where to touch, twice; then the

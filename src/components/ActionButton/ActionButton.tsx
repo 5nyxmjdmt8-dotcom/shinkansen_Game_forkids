@@ -46,6 +46,15 @@ const ART: Record<Exclude<Action, 'fish' | 'star'>, { ko: string; word: string; 
       </>
     ),
   },
+  eat: {
+    ko: '냠냠 먹기', word: 'Eat!',
+    art: (
+      <>
+        <path d="M50 8C56 18 66 20 74 16C76 26 84 32 94 34C98 64 78 94 50 94C24 94 6 74 6 50C6 26 26 8 50 8Z" fill="#e8b36a" stroke="#8a5a2b" strokeWidth="5" />
+        <g fill="#6b3f1d"><circle cx="34" cy="36" r="7" /><circle cx="58" cy="44" r="6" /><circle cx="30" cy="64" r="6" /><circle cx="54" cy="72" r="7" /><circle cx="76" cy="58" r="6" /></g>
+      </>
+    ),
+  },
   slow: {
     ko: '천천히', word: 'Slow!',
     art: (

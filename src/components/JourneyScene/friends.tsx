@@ -156,3 +156,14 @@ export const Rabbit = () => (
     <ellipse cx="46" cy="172" rx="16" ry="7" fill="#fff" stroke="#c9cfe6" strokeWidth="3" /><ellipse cx="82" cy="172" rx="16" ry="7" fill="#fff" stroke="#c9cfe6" strokeWidth="3" />
   </svg>
 );
+
+export const Gingerbread = () => (
+  <svg viewBox="0 0 120 160" aria-hidden="true">
+    <path d="M60 6C82 6 94 22 94 38C94 50 88 58 80 64C96 66 110 58 116 72C120 86 102 92 86 92C88 106 98 124 100 138C100 156 76 158 70 142L60 116L50 142C44 158 20 156 20 138C22 124 32 106 34 92C18 92 0 86 4 72C10 58 24 66 40 64C32 58 26 50 26 38C26 22 38 6 60 6Z" fill="#c98544" stroke="#fff3df" strokeWidth="5" strokeLinejoin="round" />
+    <circle cx="48" cy="34" r="5" fill="#3a2414" /><circle cx="72" cy="34" r="5" fill="#3a2414" />
+    <path d="M46 46C52 54 68 54 74 46" fill="none" stroke="#3a2414" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="38" cy="44" r="5" fill="#f08a8a" /><circle cx="82" cy="44" r="5" fill="#f08a8a" />
+    <circle cx="60" cy="76" r="6" fill="#e2578f" /><circle cx="60" cy="96" r="6" fill="#5ec46a" />
+    <path d="M14 72L20 84M106 72L100 84M26 136L42 142M94 136L78 142" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+  </svg>
+);

@@ -62,7 +62,7 @@ describe('ride', () => {
   });
 
   it('gives each route its own story', () => {
-    expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go', 'slow']);
+    expect(play('bridge').actions).toEqual(['go', 'light', 'fish', 'stop', 'go', 'slow', 'eat']);
     expect(play('hill').actions).toEqual(['go', 'hot', 'jump', 'wash', 'blast', 'star']);
   });
 

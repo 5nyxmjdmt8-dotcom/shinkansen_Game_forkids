@@ -180,6 +180,11 @@ svg { display: block; }
 .flame { transform-origin: 70px 40px; animation: flicker .12s linear infinite alternate; }
 @keyframes flicker { from { transform: scaleX(.8); } to { transform: scaleX(1.15); } }
 .rabbit-wave { transform-origin: 92px 114px; animation: waving .35s ease-in-out infinite alternate; }
+.crumb { position: absolute; opacity: 0; border-radius: 40%; background: #d99a4e; }
+.crumb:nth-of-type(3n) { background: #6b3f1d; }
+.face { position: absolute; left: 262px; top: 2px; width: 170px; height: 130px; opacity: 0; pointer-events: none; }
+.face svg { width: 100%; height: 100%; overflow: visible; }
+.donut-front { clip-path: inset(-20px -20px 0 50%); }
 .whale { z-index: 7; width: 900px; opacity: 0; pointer-events: none; transform-origin: 60% 20%; }
 .elephants { z-index: 7; width: 480px; height: 250px; opacity: 0; pointer-events: none; transform-origin: 50% 100%; }
 .facing-left { position: absolute; bottom: 0; transform: scaleX(-1); }
@@ -278,6 +283,7 @@ svg { display: block; }
 .action[data-action='hot'] { --fill: #e8501e; }
 .action[data-action='jump'] { --fill: #7a4fd0; }
 .action[data-action='blast'] { --fill: #d8335a; }
+.action[data-action='eat'] { --fill: #e2578f; }
 .action[data-action='slow'] { --fill: #4f9a35; }
 .action[data-action='wash'] { --fill: #1e86c8; }
 .action[data-urgent] { animation: urgent .38s ease-in-out infinite alternate; }

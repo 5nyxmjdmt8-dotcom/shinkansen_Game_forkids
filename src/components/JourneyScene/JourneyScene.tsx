@@ -9,7 +9,7 @@ import { ActionButton } from '../ActionButton/ActionButton';
 import { Fuji, Star } from '../art';
 import { CAR_HEIGHT, CAR_LENGTH, TrainCar, type CarKind } from '../Train/Train';
 import {
-  CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, MUD, SEA, SNOW, SpaceSky, STARS, TUNNEL, Whale,
+  CANDY, COOKIE, CROSSING, DINO, ElephantFamily, EpisodeBehind, EpisodeFront, Fish, FISH, FLIGHT, ICE, MUD, SEA, SNOW, SpaceSky, STARS, TUNNEL, Whale,
 } from './episodes';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt } from './scenery';
 
@@ -94,6 +94,21 @@ const Mud = ({ width }: { width: number }) => (
   </svg>
 );
 
+/** A hungry face for Candy Land. */
+const Face = () => (
+  <div className="face" data-layer="face">
+    <svg viewBox="0 0 170 130" aria-hidden="true">
+      <circle cx="34" cy="22" r="20" fill="#fff" stroke="#26303a" strokeWidth="4" /><circle cx="78" cy="28" r="20" fill="#fff" stroke="#26303a" strokeWidth="4" />
+      <circle cx="41" cy="24" r="9" fill="#26303a" /><circle cx="85" cy="30" r="9" fill="#26303a" />
+      <g data-layer="jaw" style={{ transformOrigin: '110px 72px' }}>
+        <path d="M58 72C80 66 136 70 168 88C160 122 74 132 58 72Z" fill="#8c1f35" stroke="#26303a" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M84 108C98 96 126 98 138 110C122 120 100 120 84 108Z" fill="#f58a9b" />
+        <path d="M66 72L76 86L88 71L100 87L112 73L124 90L136 77L146 92L156 83" fill="#fff" />
+      </g>
+    </svg>
+  </div>
+);
+
 const Rocket = () => (
   <div className="rocket" data-rocket>
     <svg viewBox="0 0 330 80" aria-hidden="true">
@@ -140,8 +155,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
   useEffect(() => {
     const stage = root.current!;
     const layer = (name: string) => stage.querySelector<HTMLElement>(`[data-layer="${name}"]`)!;
-    const [view, world, hills, fuji, clouds, dark, beam, cars, hand, snow, whale, elephants, heat, scope, space, stars] =
-      ['view', 'world', 'hills', 'fuji', 'clouds', 'dark', 'beam', 'train', 'hand', 'snow', 'whale', 'elephants', 'heat', 'scope', 'space', 'stars'].map(layer);
+    const [view, world, hills, fuji, clouds, dark, beam, cars, hand, snow, whale, elephants, heat, scope, space, stars, face, jaw] =
+      ['view', 'world', 'hills', 'fuji', 'clouds', 'dark', 'beam', 'train', 'hand', 'snow', 'whale', 'elephants', 'heat', 'scope', 'space', 'stars', 'face', 'jaw'].map(layer);
     const carriages = [...stage.querySelectorAll<HTMLElement>('[data-car]')];
     const muds = [...stage.querySelectorAll<SVGElement>('[data-mud]')];
     const wings = [...stage.querySelectorAll<HTMLElement>('.wing')];
@@ -152,6 +167,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     let parts: Partial<Record<'cut' | 'residents' | 'ice' | 'falls' | 'asleep' | 'awake', HTMLElement>> = {};
     let cracks: SVGElement[] = [];
     let shards: SVGElement[] = [];
+    let bites: SVGElement[] = [];
+    let crumbs: HTMLElement[] = [];
     /** Finds the scenery again after React has added the chosen adventure. */
     const collect = () => {
       items = [...stage.querySelectorAll<HTMLElement | SVGElement>('[data-x0]')].map((el) => ({
@@ -159,6 +176,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       }));
       parts = { cut: layer('cut'), residents: layer('residents'), ice: layer('ice'), falls: layer('falls'), asleep: layer('asleep'), awake: layer('awake') };
       cracks = [...stage.querySelectorAll<SVGElement>('[data-crack]')];
+      bites = [...stage.querySelectorAll<SVGElement>('[data-bite]')];
+      crumbs = [...stage.querySelectorAll<HTMLElement>('[data-crumb]')];
       shards = [...stage.querySelectorAll<SVGElement>('[data-shard]')];
     };
     collect();
@@ -196,6 +215,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
     let shownGate: Gate | undefined;
     let shownUrgent = false;
     let wasFlying = false;
+    /** Seconds since the last bite. */
+    let bitten = 99;
     let water = 0;
     const passed = new Set<string>();
     let frame = 0;
@@ -232,6 +253,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       slow: sfx.yawn,
       blast: sfx.blast,
       star: sfx.note,
+      eat: sfx.crunch,
     };
     /** Adds to the open gate and tells the child what happened. */
     const progress = (amount: number) => {
@@ -248,6 +270,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         if (current.action === 'hot') sfx.boom();
         if (current.action === 'hot' || current.action === 'blast') shake = 1;
       } else if (said) live.current.onSay([said]);
+      if (current.action === 'eat') bitten = 0;
       if (current.action === 'fish' || current.action === 'star') setCaught((c) => (c.includes(step) ? c : [...c, step]));
     };
     const touch = (whole = false) => {
@@ -406,6 +429,20 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
         const step = walk > 0 && walk < 1 ? Math.abs(Math.sin((since.stop ?? 0) * 5)) * 9 : 0;
         elephants.style.transform = `translate3d(${CROSSING - 60 - walk * 130}px, ${-250 + walk * 190 - step}px, 0) scale(${0.8 + walk * 0.3})`;
         elephants.style.opacity = String(ramp(x, 11900, 12200));
+      }
+
+      if (bridge) {
+        bitten += dt;
+        const eaten = openGate(ride)?.action === 'eat' ? ride.progress : since.eat === undefined ? 0 : 1;
+        bites.forEach((b) => (b.style.opacity = eaten >= Number(b.dataset.bite) ? '1' : '0'));
+        crumbs.forEach((c, i) => {
+          c.style.opacity = String(1 - ramp(bitten, 0.5, 1));
+          c.style.transform = `translate(${eaten * 260 - 60 + bitten * ((i % 7) - 4) * 90}px, ${-bitten * (260 + (i % 5) * 90) + bitten * bitten * 900}px) rotate(${bitten * 400}deg)`;
+        });
+        face.style.opacity = String(ramp(x, CANDY.from + 500, COOKIE - 200) * (1 - ramp(since.eat ?? 0, 3, 4)));
+        // Mouth open in front of the cookie; every bite snaps it shut a few times.
+        const chewing = 1 - ramp(bitten, 0.8, 1.2);
+        jaw.style.transform = `scaleY(${1 - chewing * (0.5 + 0.45 * Math.sin(bitten * 26))})`;
       }
 
       const awake = since.slow !== undefined && since.slow > 0.5;
@@ -581,6 +618,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
                 {kind === 'lead' && (
                   <>
                     <div className="heat" data-layer="heat" />
+                    <Face />
                     {starred && <div className="nose-star"><Star /></div>}
                     <div className="beam" data-layer="beam" />
                   </>
