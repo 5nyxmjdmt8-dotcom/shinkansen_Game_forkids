@@ -416,7 +416,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, paused,
       const rail = railY();
       world.style.transform = `translate3d(${-cameraX}px, ${rail + cameraY}px, 0)`;
       hills.style.transform = `translate3d(${-cameraX * 0.3}px, ${rail - 250 + cameraY * 0.45}px, 0)`;
-      fuji.style.transform = `translate3d(${viewWidth * 0.5 - cameraX * 0.03}px, ${rail - 380 + cameraY * 0.25}px, 0)`;
+      fuji.style.transform = `translate3d(${viewWidth * 0.5 - cameraX * 0.03}px, ${rail - 380 + cameraY * (cameraY > 0 ? 0.42 : 0.25)}px, 0)`;
       clouds.style.transform = `translate3d(${-cameraX * 0.12}px, ${cameraY * 0.15}px, 0)`;
 
       // Frozen to the spot in front of the ice, the train shivers.
