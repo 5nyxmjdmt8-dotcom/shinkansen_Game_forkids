@@ -58,8 +58,10 @@ export interface Gate {
   right?: Partial<Record<PictureId, SentenceId>>;
   /** Where the choices are; on the slope behind the rails when left out. In the trees they are hidden. */
   place?: 'trees' | 'row' | 'sky' | 'line';
-  /** The choices are what this is made of, one part each. */
-  build?: 'snowman' | 'volcano';
+  /** The right ones have to be found in the order of `answers`. */
+  order?: boolean;
+  /** The choices are what this is made of, one part each; 'whole' is only there to look at. */
+  build?: 'snowman' | 'volcano' | 'rainbow' | 'whole' | 'missing';
   /** A letter to complete with its other form. */
   match?: PictureId;
   /** Doing this earns one of the stars of the ride. */
@@ -84,7 +86,7 @@ export interface Beat {
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy' | 'undersea' | 'volcano';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy' | 'undersea' | 'volcano' | 'rainbow';
 
 export interface Route {
   ko: string;
@@ -119,7 +121,7 @@ export const trains = trainData as Train[];
 export const pictures = pictureData as Record<PictureId, { ko: string; name?: SentenceId }>;
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy', 'undersea', 'volcano'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy', 'undersea', 'volcano', 'rainbow'];
 /** How many stars an adventure gives; the first ones have none on the way. */
 export const missionsOf = (id: RouteId) => journey.routes[id].beats.filter((b) => b.gate?.mission).length;
 

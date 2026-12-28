@@ -7,6 +7,7 @@ import { StationCat } from '../art';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { BlossomBehind, BlossomFront } from './blossom';
 import { Ant, Crab, Dog } from './pictures';
+import { Egg, RainbowBehind } from './rainbow';
 import { VolcanoBehind, VolcanoFront } from './volcano';
 import { UnderseaBehind, UnderseaFront } from './undersea';
 import { SeoulBehind, SeoulFront } from './seoul';
@@ -156,6 +157,11 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Bear />, width: 106, height: 139 },
     { art: <Penguin />, width: 86, height: 118 },
     { art: <Bird color="#4a90e2" wing="#2f6fbd" />, width: 100, height: 78 },
+  ],
+  rainbow: [
+    { art: <Elephant />, width: 150, height: 120 },
+    { art: <Egg />, width: 74, height: 89 },
+    { art: <Rabbit />, width: 78, height: 108 },
   ],
   volcano: [
     { art: <Dog />, width: 100, height: 111 },
@@ -727,6 +733,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
     {route === 'site' && <SiteBehind journey={journey} />}
     {route === 'seoul' && <SeoulBehind journey={journey} />}
+    {route === 'rainbow' && <RainbowBehind journey={journey} />}
     {route === 'volcano' && <VolcanoBehind journey={journey} />}
     {route === 'undersea' && <UnderseaBehind journey={journey} track={track} />}
     {route === 'snowy' && <SnowyBehind journey={journey} />}

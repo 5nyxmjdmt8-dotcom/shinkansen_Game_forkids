@@ -231,6 +231,23 @@
         {"say": ["you_got_three_stars"], "cue": 13000, "holdAt": 13500},
         {"say": ["were_at_rainbow_station"], "cue": 14600}
       ]
+    },
+    "rainbow": {"ko": "무지개 마을", "letter": "E", "double": true, "endX": 20100, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_at_the_rainbow_in_the_sky"], "cue": 5450, "holdAt": 5900},
+        {"say": ["it_has_so_many_pretty_colors"], "cue": 6050, "holdAt": 6500},
+        {"say": ["lets_paint_a_new_rainbow_together"], "cue": 7300, "holdAt": 7900},
+        {"say": ["touch_red_first_and_then_yellow"], "cue": 8100, "gate": {"action": "quiz", "word": "touch_red_first_and_then_yellow", "heard": ["red", "yellow"], "choices": ["bluepaint", "redpaint", "pinkpaint", "greenpaint", "yellowpaint"], "place": "row", "build": "rainbow", "order": true, "taps": 2, "answers": ["redpaint", "yellowpaint"], "cheer": ["good_job"]}},
+        {"say": ["now_touch_green_and_then_blue"], "gate": {"action": "quiz", "mission": true, "word": "now_touch_green_and_then_blue", "heard": ["green", "blue"], "choices": ["bluepaint", "redpaint", "pinkpaint", "greenpaint", "yellowpaint"], "place": "row", "build": "rainbow", "order": true, "taps": 2, "answers": ["greenpaint", "bluepaint"], "cheer": ["we_made_a_beautiful_rainbow"]}},
+        {"say": ["how_many_colors_can_you_see"], "cue": 9800, "gate": {"action": "quiz", "word": "how_many_colors_can_you_see", "heard": ["four", "for"], "choices": ["3", "5", "4"], "place": "row", "build": "whole", "answers": ["4"], "cheer": ["i_can_see_four_colors"]}},
+        {"say": ["which_color_is_missing_now"], "cue": 11600, "gate": {"action": "quiz", "mission": true, "word": "which_color_is_missing_now", "heard": ["green"], "choices": ["yellowpaint", "greenpaint", "redpaint", "bluepaint"], "place": "row", "build": "missing", "answers": ["greenpaint"], "cheer": ["the_green_one_was_missing", "yay"]}},
+        {"say": ["can_you_find_the_big_letter_e"], "cue": 13200, "gate": {"action": "quiz", "word": "can_you_find_the_big_letter_e", "heard": ["big", "letter"], "choices": ["B", "F", "E", "D"], "place": "line", "answers": ["E"], "cheer": ["you_found_the_big_letter_e"]}},
+        {"say": ["now_find_the_little_letter_e"], "cue": 14800, "gate": {"action": "quiz", "word": "now_find_the_little_letter_e", "heard": ["little", "letter"], "choices": ["a", "e", "c"], "answers": ["e"], "match": "E", "cheer": ["you_found_the_little_letter_e"]}},
+        {"say": ["what_starts_with_the_letter_e"], "cue": 16400, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_the_letter_e", "heard": ["egg", "elephant"], "choices": ["dog", "egg", "duck", "elephant"], "place": "line", "answers": ["egg", "elephant"], "taps": 2, "right": {"egg": "egg_starts_with_the_letter_e", "elephant": "elephant_starts_with_the_letter_e"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 17700, "holdAt": 18200},
+        {"say": ["were_at_rainbow_station"], "cue": 19300}
+      ]
     }
   }
 }

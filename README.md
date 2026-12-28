@@ -16,6 +16,7 @@ GO! ─ cherry blossom village (letter A), for two trains ─ find three hidden 
 GO! ─ snow village (letter B), for two trains ─ five snowballs make a snowman ─ touch three snowflakes ─ big B, little b ─ what starts with B? ─ three stars ─ Rainbow Station
 GO! ─ under the sea (letter C), for two trains ─ red, blue, yellow fish ─ count five fish ─ the big whale ─ big C, little c ─ what starts with C? ─ three stars ─ Rainbow Station
 GO! ─ land of volcanoes (letter D), for two trains ─ feed the volcano big D and little d ─ find the dog, the dinosaur, the duck ─ what starts with D? ─ three stars ─ Rainbow Station
+GO! ─ rainbow village (letter E, one step harder), for two trains ─ paint a rainbow in the order heard ─ how many colours? ─ which is missing? ─ big E, little e ─ what starts with E? ─ three stars ─ Rainbow Station
 ```
 
 From the fourth adventure on, two trains travel coupled together. The child picks both on a page before

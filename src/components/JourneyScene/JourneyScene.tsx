@@ -1,5 +1,5 @@
 import { type CSSProperties, Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type Journey, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
+import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type PictureId, type Journey, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../../lib/ride';
 import { sfx } from '../../lib/sfx';
 import { speech } from '../../lib/speech';
@@ -17,7 +17,10 @@ import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { MatchBoard, Picture } from './pictures';
 import { City, createSeoul, Firework, FIREWORK_COLORS, HanRiver, HORIZON, Launcher, NightSky, Show } from './seoul';
 import { Flurry, Snowman } from './snowy';
+import { FourRainbow, type Band } from './rainbow';
 import { Volcano } from './volcano';
+
+const BANDS: Band[] = ['red', 'yellow', 'green', 'blue'];
 import { createSite, WORKERS } from './site';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt, ValleyRoute } from './scenery';
 
@@ -404,7 +407,8 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       idle = 0;
       if (current.choices) {
         // Help, or a spoken answer: find the next right one, or all of them.
-        const left = current.choices.flatMap((c, i) => (current.answers!.includes(c) && !(picked.question === current && picked.choices.includes(i)) ? [i] : []));
+        const inTurn = (c: PictureId) => (current.order ? current.answers!.indexOf(c) : 0);
+        const left = current.choices.flatMap((c, i) => (current.answers!.includes(c) && !(picked.question === current && picked.choices.includes(i)) ? [i] : [])).sort((a, b) => inTurn(current.choices![a]) - inTurn(current.choices![b]));
         for (const i of left.slice(0, whole ? current.taps ?? 1 : 1)) answer(i);
         return;
       }
@@ -918,14 +922,15 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             const { choices, answers, match, place, build, taps = 1 } = question;
             const got = answered.filter((a) => questions.includes(a.question)).map((a) => a.choice);
             const over = questions.every(done);
-            const next = choices!.findIndex((c, i) => answers!.includes(c) && !got.includes(i));
+            const wanted = question.order ? answers!.filter((c) => !got.includes(choices!.indexOf(c))).slice(0, 1) : answers!;
+            const next = choices!.findIndex((c, i) => wanted.includes(c) && !got.includes(i));
             return (
               <Fragment key={cue}>
                 {match && <div className="match" style={{ left: cue + MATCH_BOARD.x, top: -base - MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
-                {build && <div className="build" data-build={build} data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -base - BUILD_AT.y }}>{build === 'volcano' ? <Volcano fed={got.length} /> : <Snowman parts={got.length} />}</div>}
+                {build && <div className="build" data-build={build} data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -base - BUILD_AT.y }}>{build === 'volcano' ? <Volcano fed={got.length} /> : build !== 'snowman' ? <FourRainbow painted={BANDS.filter((band, i) => (build === 'rainbow' ? i < got.length : build === 'whole' || over || band !== 'green'))} /> : <Snowman parts={got.length} />}</div>}
                 {choices!.map((id, i) => {
                   const spot = QUIZ_SPOTS[place ?? (match ? 'match' : 'slope')][i];
-                  const right = answers!.includes(id);
+                  const right = wanted.includes(id);
                   const found = got.includes(i);
                   return (
                     <button
@@ -936,11 +941,11 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
                       data-place={place ?? (match ? 'match' : 'slope')}
                       data-ready={(gate === question && urgent && i === next) || undefined}
                       data-found={found || undefined}
-                      data-used={(found && build) || undefined}
+                      data-used={(found && build !== 'whole' && build) || undefined}
                       data-over={(over && !found && !(right && taps === 1)) || undefined}
-                      style={{ left: cue + spot.x, top: -base - spot.y, '--to-build': `${BUILD_AT.x - spot.x}px`, '--lift': `${spot.y - BUILD_AT.y - 330}px` } as CSSProperties}
+                      style={{ left: cue + spot.x, top: -base - spot.y, '--to-build': `${BUILD_AT.x - spot.x}px`, '--lift': `${spot.y - BUILD_AT.y - (build === 'volcano' ? 330 : 230)}px` } as CSSProperties}
                       onClick={(event) => {
-                        if (gate !== question || (found && right)) return;
+                        if (gate !== question || (found && (right || build))) return;
                         if (right) return controls.current?.answer(i);
                         event.currentTarget.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], 600);
                         controls.current?.miss(pictures[id].name!);
