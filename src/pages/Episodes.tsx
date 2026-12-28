@@ -11,6 +11,7 @@ import { DumpTruck, Excavator } from '../components/JourneyScene/machines';
 import { Picture } from '../components/JourneyScene/pictures';
 import { Firework } from '../components/JourneyScene/seoul';
 import { Snowman } from '../components/JourneyScene/snowy';
+import { Volcano } from '../components/JourneyScene/volcano';
 import { TrainSet } from '../components/Train/Train';
 
 const At = ({ x, y, width, height, children }: { x: number; y: number; width: number; height: number; children: ReactNode }) => (
@@ -129,8 +130,20 @@ const UnderseaArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => 
   </>
 );
 
+const VolcanoArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#a9d3ea" /><rect y="80" width="400" height="120" fill="#ffe0bd" opacity=".7" />
+    <At x={100} y={14} width={200} height={175}><Volcano fed={1} /></At>
+    <path d="M0 184C90 166 300 176 400 178V300H0Z" fill="#d9a27c" />
+    <At x={292} y={76} width={100} height={108}><Dino /></At>
+    <At x={14} y={96} width={82} height={90}><Picture id="dog" /></At>
+    <path d="M0 236H400V300H0Z" fill="#c98f6c" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
 /** The adventures for two. */
-const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt, undersea: UnderseaArt };
+const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt, undersea: UnderseaArt, volcano: VolcanoArt };
 const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
   if (id !== 'bridge' && id !== 'hill' && id !== 'valley') {
     const Picture = DOUBLE_ART[id];

@@ -293,6 +293,25 @@ svg { display: block; }
 .petals i + i { animation-duration: 14s; background-position: 200px 170px; }
 @keyframes petals { to { transform: translate(-420px, 420px); } }
 
+/* Land of volcanoes */
+.scene[data-route='volcano'] { background: linear-gradient(#8ecbf0, #d3e9f0 38%, #ffe9cc 70%); }
+.smoke { animation: smoking 3.6s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes smoking { 0% { transform: translateY(20px) scale(.3); opacity: 0; } 15% { opacity: .95; } 100% { transform: translate(26px, -150px) scale(1.5); opacity: 0; } }
+.lava { animation: lava 1.4s ease-in-out infinite alternate; }
+@keyframes lava { to { fill: #ff5a2b; } }
+.choice[data-place='line'] { width: 215px; margin-left: -108px; }
+.build[data-build='volcano'] { width: 480px; margin-left: -240px; }
+.build[data-build='volcano'][data-done] > svg { animation: rumble .14s linear .7s 12 alternate; }
+@keyframes rumble { from { translate: -4px 0; } to { translate: 4px 0; } }
+.erupting { animation: arrive .5s ease-out .7s both; transform-box: fill-box; transform-origin: 50% 90%; }
+/* Letters are thrown into the volcano from above. */
+.choice[data-used='volcano'] { opacity: 1; transform: none; animation: thrown .8s ease-in forwards; }
+@keyframes thrown {
+  50% { transform: translate(calc(var(--to-build) * .55), calc(var(--lift) - 10px)) rotate(190deg) scale(.8); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate(var(--to-build), var(--lift)) rotate(360deg) scale(.4); opacity: 0; }
+}
+
 /* Under the sea */
 .ocean { width: 100%; height: 100%; background: linear-gradient(#86d6ee, #55b4de 420px, #3f9fd0); }
 .ocean svg { width: 100%; height: 100%; }

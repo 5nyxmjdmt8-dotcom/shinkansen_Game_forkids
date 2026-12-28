@@ -6,7 +6,8 @@ import { Along, Drift, Ground, Mountain, Pines, Platform, Portal, Prop, RoundTre
 import { StationCat } from '../art';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { BlossomBehind, BlossomFront } from './blossom';
-import { Ant, Crab } from './pictures';
+import { Ant, Crab, Dog } from './pictures';
+import { VolcanoBehind, VolcanoFront } from './volcano';
 import { UnderseaBehind, UnderseaFront } from './undersea';
 import { SeoulBehind, SeoulFront } from './seoul';
 import { Snowman, SnowyBehind } from './snowy';
@@ -58,6 +59,7 @@ export const QUIZ_SPOTS = {
   /** Everything in one row, with room for what is being built. */
   row: [-1150, -960, -770, -580, -390].map((x, i) => ({ x, y: MEADOW.height - (i % 2 ? 90 : 30) })),
   sky: [{ x: -1110, y: 370 }, { x: -860, y: 250 }, { x: -610, y: 340 }, { x: -360, y: 250 }, { x: -110, y: 370 }],
+  line: [-1080, -830, -580, -330, -80].map((x, i) => ({ x, y: MEADOW.height - (i % 2 ? 6 : 34) })),
   /** Beside the board of two letters. */
   match: [{ x: -680, y: MEADOW.height - 20 }, { x: -430, y: MEADOW.height - 20 }, { x: -180, y: MEADOW.height - 20 }],
 };
@@ -154,6 +156,11 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Bear />, width: 106, height: 139 },
     { art: <Penguin />, width: 86, height: 118 },
     { art: <Bird color="#4a90e2" wing="#2f6fbd" />, width: 100, height: 78 },
+  ],
+  volcano: [
+    { art: <Dog />, width: 100, height: 111 },
+    { art: <Dino />, width: 122, height: 133 },
+    { art: <Duck />, width: 96, height: 83 },
   ],
   undersea: [
     { art: <Crab />, width: 150, height: 110 },
@@ -720,6 +727,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
     {route === 'site' && <SiteBehind journey={journey} />}
     {route === 'seoul' && <SeoulBehind journey={journey} />}
+    {route === 'volcano' && <VolcanoBehind journey={journey} />}
     {route === 'undersea' && <UnderseaBehind journey={journey} track={track} />}
     {route === 'snowy' && <SnowyBehind journey={journey} />}
     {route === 'blossom' && <BlossomBehind journey={journey} />}
@@ -730,7 +738,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : route === 'undersea' ? <UnderseaFront track={track} /> : null;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : route === 'undersea' ? <UnderseaFront track={track} /> : route === 'volcano' ? <VolcanoFront /> : null;
 
 export const ElephantFamily = () => (
   <>

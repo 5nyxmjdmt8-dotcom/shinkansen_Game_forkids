@@ -17,6 +17,7 @@ import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { MatchBoard, Picture } from './pictures';
 import { City, createSeoul, Firework, FIREWORK_COLORS, HanRiver, HORIZON, Launcher, NightSky, Show } from './seoul';
 import { Flurry, Snowman } from './snowy';
+import { Volcano } from './volcano';
 import { createSite, WORKERS } from './site';
 import { BridgeRoute, Cloud, Foreground, Hand, HillRoute, Hills, Lineside, RouteArt, ValleyRoute } from './scenery';
 
@@ -393,6 +394,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       if (picked.choices.includes(choice)) return;
       idle = 0;
       picked.choices.push(choice);
+      if (current.build === 'volcano') window.setTimeout(() => (current.mission ? sfx.boom() : sfx.puff()), 700);
       setAnswered((c) => [...c, { question: current, choice }]);
       progress(1 / (current.taps ?? 1), current.right?.[current.choices[choice]]);
     };
@@ -785,7 +787,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             <div key={x} className="cloud" style={{ left: x, top: 50 + ((i * 67) % 130), width: 170 + ((i * 53) % 90) }}><Cloud /></div>
           ))}
         </div>
-        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} snowy={episode === 'snowy'} /></div>
+        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} tone={episode === 'snowy' || episode === 'volcano' ? episode : undefined} /></div>
         <div className="space" data-layer="space" aria-hidden="true"><SpaceSky /></div>
         {episode === 'seoul' && <><NightSky /><Show /><div className="layer" data-layer="city"><City /></div></>}
         <div className="layer" data-layer="world">
@@ -920,7 +922,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             return (
               <Fragment key={cue}>
                 {match && <div className="match" style={{ left: cue + MATCH_BOARD.x, top: -base - MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
-                {build && <div className="build" data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -base - BUILD_AT.y }}><Snowman parts={got.length} /></div>}
+                {build && <div className="build" data-build={build} data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -base - BUILD_AT.y }}>{build === 'volcano' ? <Volcano fed={got.length} /> : <Snowman parts={got.length} />}</div>}
                 {choices!.map((id, i) => {
                   const spot = QUIZ_SPOTS[place ?? (match ? 'match' : 'slope')][i];
                   const right = answers!.includes(id);
@@ -934,9 +936,9 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
                       data-place={place ?? (match ? 'match' : 'slope')}
                       data-ready={(gate === question && urgent && i === next) || undefined}
                       data-found={found || undefined}
-                      data-used={(found && !!build) || undefined}
+                      data-used={(found && build) || undefined}
                       data-over={(over && !found && !(right && taps === 1)) || undefined}
-                      style={{ left: cue + spot.x, top: -base - spot.y, '--to-build': `${BUILD_AT.x - spot.x}px` } as CSSProperties}
+                      style={{ left: cue + spot.x, top: -base - spot.y, '--to-build': `${BUILD_AT.x - spot.x}px`, '--lift': `${spot.y - BUILD_AT.y - 330}px` } as CSSProperties}
                       onClick={(event) => {
                         if (gate !== question || (found && right)) return;
                         if (right) return controls.current?.answer(i);

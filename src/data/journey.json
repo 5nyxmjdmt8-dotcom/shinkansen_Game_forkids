@@ -215,6 +215,22 @@
         {"say": ["you_got_three_stars"], "cue": 17300, "holdAt": 17700},
         {"say": ["were_at_rainbow_station"], "cue": 18700}
       ]
+    },
+    "volcano": {"ko": "화산 지대", "letter": "D", "double": true, "endX": 15400, "track": [], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["look_at_the_big_volcano"], "cue": 5450, "holdAt": 5900},
+        {"say": ["smoke_is_coming_out"], "cue": 6100, "holdAt": 6500},
+        {"say": ["lets_feed_the_volcano"], "cue": 7300, "holdAt": 7800},
+        {"say": ["find_the_big_d"], "cue": 8000, "gate": {"action": "quiz", "word": "find_the_big_d", "heard": ["big", "dee"], "choices": ["C", "D", "a", "d"], "place": "row", "build": "volcano", "answers": ["D"], "cheer": ["its_a_big_d"]}},
+        {"say": ["find_the_little_d"], "gate": {"action": "quiz", "mission": true, "word": "find_the_little_d", "heard": ["little", "dee"], "choices": ["C", "D", "a", "d"], "place": "row", "build": "volcano", "answers": ["d"], "cheer": ["its_a_little_d", "wow_thats_amazing"]}},
+        {"say": ["find_the_dog"], "cue": 9900, "gate": {"action": "quiz", "word": "find_the_dog", "heard": ["dog"], "choices": ["dog", "dinosaur", "duck"], "answers": ["dog"], "cheer": ["good_job"]}},
+        {"say": ["find_the_dinosaur"], "gate": {"action": "quiz", "word": "find_the_dinosaur", "heard": ["dinosaur"], "choices": ["dog", "dinosaur", "duck"], "answers": ["dinosaur"], "cheer": ["wow"]}},
+        {"say": ["find_the_duck"], "gate": {"action": "quiz", "mission": true, "word": "find_the_duck", "heard": ["duck"], "choices": ["dog", "dinosaur", "duck"], "answers": ["duck"], "cheer": ["yay"]}},
+        {"say": ["what_starts_with_d"], "cue": 11700, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_d", "heard": ["dog", "duck", "dinosaur"], "choices": ["dog", "cat", "dinosaur", "crab", "duck"], "place": "line", "answers": ["dog", "dinosaur", "duck"], "taps": 3, "right": {"dog": "d_is_for_dog", "dinosaur": "d_is_for_dinosaur", "duck": "d_is_for_duck"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 13000, "holdAt": 13500},
+        {"say": ["were_at_rainbow_station"], "cue": 14600}
+      ]
     }
   }
 }

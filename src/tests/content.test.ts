@@ -57,7 +57,7 @@ describe('content', () => {
       for (const c of choices!) if (!answers!.includes(c)) expect(pictures[c].name, c).toBeDefined();
       for (const c of Object.keys(right ?? {})) expect(answers).toContain(c);
     }
-    for (const id of ['blossom', 'snowy', 'undersea'] as const) expect(missionsOf(id)).toBe(3);
+    for (const id of ['blossom', 'snowy', 'undersea', 'volcano'] as const) expect(missionsOf(id)).toBe(3);
   });
 
   it('shows the same choices for questions asked at one place', () => {
