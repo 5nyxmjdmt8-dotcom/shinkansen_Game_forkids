@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ownLine } from '../../lib/content';
 import type { Color, Journey, RouteId, Thing } from '../../lib/content';
 import { ramp, type Track } from '../../lib/track';
 import { Bat, Bear, Bird, Cow, Dino, Duck, Elephant, Fish, Gingerbread, Goat, Owl, Penguin, Pig, Rabbit, Sheep, SleepingDino, Tiger, Whale } from './friends';
@@ -7,6 +8,7 @@ import { StationCat } from '../art';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { BlossomBehind, BlossomFront } from './blossom';
 import { Ant, Crab, Dog } from './pictures';
+import { ForestBehind, ForestFront, Fox, Frog } from './forest';
 import { Egg, RainbowBehind } from './rainbow';
 import { VolcanoBehind, VolcanoFront } from './volcano';
 import { UnderseaBehind, UnderseaFront } from './undersea';
@@ -157,6 +159,12 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Bear />, width: 106, height: 139 },
     { art: <Penguin />, width: 86, height: 118 },
     { art: <Bird color="#4a90e2" wing="#2f6fbd" />, width: 100, height: 78 },
+  ],
+  forest: [
+    { art: <Fox />, width: 104, height: 109 },
+    { art: <Rabbit />, width: 82, height: 114 },
+    { art: <Frog />, width: 96, height: 77 },
+    { art: <Owl />, width: 84, height: 105 },
   ],
   rainbow: [
     { art: <Elephant />, width: 150, height: 120 },
@@ -733,19 +741,20 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
     {route === 'site' && <SiteBehind journey={journey} />}
     {route === 'seoul' && <SeoulBehind journey={journey} />}
+    {route === 'forest' && <ForestBehind journey={journey} />}
     {route === 'rainbow' && <RainbowBehind journey={journey} />}
     {route === 'volcano' && <VolcanoBehind journey={journey} />}
     {route === 'undersea' && <UnderseaBehind journey={journey} track={track} />}
     {route === 'snowy' && <SnowyBehind journey={journey} />}
     {route === 'blossom' && <BlossomBehind journey={journey} />}
     {/* Two trains fill the screen behind the nose, so the station stands further back. */}
-    <RainbowStation track={track} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
-    <Friends route={route} endX={journey.routes[route].endX - (journey.routes[route].double ? 300 : 0)} />
+    <RainbowStation track={track} endX={journey.routes[route].endX - (ownLine(route) ? 300 : 0)} />
+    <Friends route={route} endX={journey.routes[route].endX - (ownLine(route) ? 300 : 0)} />
   </>
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : route === 'undersea' ? <UnderseaFront track={track} /> : route === 'volcano' ? <VolcanoFront /> : null;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : route === 'undersea' ? <UnderseaFront track={track} /> : route === 'volcano' ? <VolcanoFront /> : route === 'forest' ? <ForestFront /> : null;
 
 export const ElephantFamily = () => (
   <>

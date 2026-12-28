@@ -248,6 +248,21 @@
         {"say": ["you_got_three_stars"], "cue": 17700, "holdAt": 18200},
         {"say": ["were_at_rainbow_station"], "cue": 19300}
       ]
+    },
+    "forest": {"ko": "깊은 숲", "letter": "F", "endX": 18300, "track": [], "auto": [], "beats": [
+        {"say": ["were_riding_through_the_deep_forest"], "cue": 3500, "holdAt": 3950},
+        {"say": ["look_at_that_big_tall_tree"], "cue": 4400, "holdAt": 4800},
+        {"say": ["a_little_bird_is_sitting_there"], "cue": 4950, "holdAt": 5400},
+        {"say": ["can_you_find_the_little_rabbit"], "cue": 6500, "gate": {"action": "quiz", "word": "can_you_find_the_little_rabbit", "heard": ["rabbit"], "choices": ["fox", "rabbit", "owl", "bear"], "place": "line", "answers": ["rabbit"], "cheer": ["you_found_the_little_rabbit"]}},
+        {"say": ["touch_the_bear_first_and_then_the_fox"], "gate": {"action": "quiz", "mission": true, "word": "touch_the_bear_first_and_then_the_fox", "heard": ["bear", "fox"], "choices": ["fox", "rabbit", "owl", "bear"], "place": "line", "answers": ["bear", "fox"], "order": true, "taps": 2, "cheer": ["you_found_all_the_forest_animals"]}},
+        {"say": ["lets_count_the_birds_in_the_forest"], "cue": 8200, "gate": {"action": "quiz", "mission": true, "word": "lets_count_the_birds_in_the_forest", "heard": ["three", "bird", "count"], "choices": ["bird", "butterfly", "bird", "butterfly", "bird"], "place": "sky", "answers": ["bird"], "taps": 3, "each": ["one", "two", "three"], "cheer": ["i_can_see_three_little_birds"]}},
+        {"say": ["which_animal_has_very_long_ears"], "cue": 9900, "gate": {"action": "quiz", "word": "which_animal_has_very_long_ears", "heard": ["rabbit"], "choices": ["owl", "bear", "fox", "rabbit"], "place": "line", "answers": ["rabbit"], "cheer": ["the_rabbit_has_very_long_ears"]}},
+        {"say": ["can_you_find_the_big_letter_f"], "cue": 11500, "gate": {"action": "quiz", "word": "can_you_find_the_big_letter_f", "heard": ["big", "letter"], "choices": ["E", "D", "B", "F"], "place": "line", "answers": ["F"], "cheer": ["you_found_the_big_letter_f"]}},
+        {"say": ["now_find_the_little_letter_f"], "cue": 13100, "gate": {"action": "quiz", "word": "now_find_the_little_letter_f", "heard": ["little", "letter"], "choices": ["f", "e", "a"], "answers": ["f"], "match": "F", "cheer": ["you_found_the_little_letter_f"]}},
+        {"say": ["what_starts_with_the_letter_f"], "cue": 14700, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_the_letter_f", "heard": ["fox", "frog"], "choices": ["owl", "fox", "rabbit", "frog"], "place": "line", "answers": ["fox", "frog"], "taps": 2, "right": {"fox": "fox_starts_with_the_letter_f", "frog": "frog_starts_with_the_letter_f"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 15900, "holdAt": 16400},
+        {"say": ["were_at_rainbow_station"], "cue": 17500}
+      ]
     }
   }
 }

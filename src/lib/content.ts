@@ -86,11 +86,11 @@ export interface Beat {
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy' | 'undersea' | 'volcano' | 'rainbow';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy' | 'undersea' | 'volcano' | 'rainbow' | 'forest';
 
 export interface Route {
   ko: string;
-  /** A second train, picked beforehand, couples on behind. Such a ride has no fork. */
+  /** A second train, picked beforehand, couples on behind. */
   double?: boolean;
   /** The letter learned here. It is not tied to the scenery, so it can move to another adventure. */
   letter?: string;
@@ -121,7 +121,9 @@ export const trains = trainData as Train[];
 export const pictures = pictureData as Record<PictureId, { ko: string; name?: SentenceId }>;
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy', 'undersea', 'volcano', 'rainbow'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy', 'undersea', 'volcano', 'rainbow', 'forest'];
+/** An adventure on a line of its own, without the fork, and with a wide view. */
+export const ownLine = (id: RouteId | null) => !!id && !['bridge', 'hill', 'valley'].includes(id);
 /** How many stars an adventure gives; the first ones have none on the way. */
 export const missionsOf = (id: RouteId) => journey.routes[id].beats.filter((b) => b.gate?.mission).length;
 

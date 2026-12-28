@@ -1,5 +1,5 @@
 import { type CSSProperties, Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type PictureId, type Journey, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
+import { BALLOON_NAMES, FIREWORK_NAMES, THING_NAMES, type Action, type Color, type ForkRoute, type Gate, type PictureId, type Journey, ownLine, pictures, RouteId, SentenceId, type Thing, TrainId } from '../../lib/content';
 import { act, advanceRide, atFork, choose, openGate, routeTrack, startRide } from '../../lib/ride';
 import { sfx } from '../../lib/sfx';
 import { speech } from '../../lib/speech';
@@ -31,14 +31,14 @@ const COUPLING = 8;
 /** The scene is laid out in these units and scaled to the screen. */
 const VIEW_HEIGHT = 800;
 const MIN_VIEW_WIDTH = 900;
-/** With two trains the picture steps back this far. */
+/** On a line of its own the picture steps back this far. */
 const WIDE = { height: 1200, width: 1500 };
 const RAIL_Y = 540;
 const DARK_SIZE = 4400;
 /** Where the train's nose sits across the screen: further back at a fork, to show both routes. */
 const TRAIN_AT = 0.52;
 const TRAIN_AT_FORK = 0.36;
-const TRAIN_AT_DOUBLE = 0.84;
+const TRAIN_AT_WIDE = 0.84;
 /** At the station the picture moves on a little, to show who is waiting there. */
 const TRAIN_AT_PARTY = 0.72;
 /** Where the friend comes into sight, and the gap it leaves until the child connects the trains. */
@@ -100,17 +100,17 @@ interface Finger {
 
 /** The scenery never changes during a ride, apart from the adventure being laid out at the fork. */
 const World = memo(function World({ journey, tracks, route }: { journey: Journey; tracks: Record<RouteId, Track>; route: RouteId | null }) {
-  const double = !!route && !!journey.routes[route].double;
+  const own = ownLine(route);
   return (
     <>
       {route === 'seoul' && <div className="depth" style={{ zIndex: 0 }}><HanRiver length={journey.length} /></div>}
       <div className="depth" style={{ zIndex: 1 }}><Lineside /></div>
       <div className="depth" style={{ zIndex: 2 }}>
-        {!double && <HillRoute journey={journey} hill={tracks.hill} />}
+        {!own && <HillRoute journey={journey} hill={tracks.hill} />}
         {route && <EpisodeBehind route={route} journey={journey} track={tracks[route]} />}
       </div>
       <div className="depth" style={{ zIndex: 5 }}>
-        {!double && <><BridgeRoute journey={journey} /><ValleyRoute journey={journey} valley={tracks.valley} /></>}
+        {!own && <><BridgeRoute journey={journey} /><ValleyRoute journey={journey} valley={tracks.valley} /></>}
       </div>
       <div className="depth" style={{ zIndex: 7 }}>
         <Foreground />
@@ -193,6 +193,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
   const [found, setFound] = useState<Gate[]>([]);
   /** Right choices already found, by quiz. */
   const [answered, setAnswered] = useState<{ question: Gate; choice: number }[]>([]);
+  const own = ownLine(episode);
   const double = !!episode && !!journey.routes[episode].double;
   const kinds = double ? SHORT : CARS;
 
@@ -202,7 +203,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
   const things = useMemo(() => {
     const all: { questions: Gate[]; thing: Thing; x: number; y: number }[] = [];
     let here: typeof all = [];
-    for (const { cue, gate: question } of double ? journey.routes[episode!].beats : []) {
+    for (const { cue, gate: question } of own ? journey.routes[episode!].beats : []) {
       if (cue !== undefined) here = [];
       if (!question?.things) continue;
       if (here.length) here.forEach((t) => t.questions.push(question));
@@ -215,7 +216,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       }
     }
     return all;
-  }, [journey, episode, double]);
+  }, [journey, episode, own]);
   const launchers = useMemo(() => journey.routes.seoul.beats.flatMap(({ cue = 0, gate: question }) =>
     (question?.balloons ?? []).map((color, i) => ({ question: question!, color, x: cue + LAUNCH_SPOTS[i] }))), [journey]);
   const quizzes = useMemo(() => (route ? journey.routes[route].beats : []).reduce<{ questions: Gate[]; cue: number }[]>((all, { cue, gate: question }) => {
@@ -524,11 +525,11 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       const hill = ride.route === 'hill';
       const bridge = ride.route === 'bridge';
       const valley = ride.route === 'valley';
-      if (double && wide < 1 && since.go !== undefined) {
+      if (own && wide < 1 && since.go !== undefined) {
         wide = ramp(x, 1400, 2300);
         resize();
       }
-      const place = double ? TRAIN_AT + ((x > journey.routes[ride.route!].endX - 700 ? TRAIN_AT_PARTY : (ride.beats[ride.beat]?.look ?? TRAIN_AT_DOUBLE)) - TRAIN_AT) * wide : atFork(ride, journey) ? TRAIN_AT_FORK : TRAIN_AT;
+      const place = own ? TRAIN_AT + ((x > journey.routes[ride.route!].endX - 700 ? TRAIN_AT_PARTY : (ride.beats[ride.beat]?.look ?? TRAIN_AT_WIDE)) - TRAIN_AT) * wide : atFork(ride, journey) ? TRAIN_AT_FORK : TRAIN_AT;
       trainAt += (place - trainAt) * Math.min(1, dt * 2);
       shake = Math.max(0, shake - dt * 1.4);
       cameraX = x - viewWidth * trainAt + Math.sin(shake * 60) * shake * 14;
@@ -678,7 +679,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       once('friend', double && x > FRIEND.from + 250, sfx.horn);
       once('boat', !!seoul && x > 8300, sfx.boat);
       once('goat', ride.route === 'farm' && x > 16250, sfx.baa);
-      once('points', !!episode && !double && x > journey.fork.at - 200, sfx.points);
+      once('points', !!episode && !own && x > journey.fork.at - 200, sfx.points);
       once('sea', bridge && x > SEA.from + 200, sfx.splash);
       once('dive', ride.route === 'undersea' && x > 4750, () => { sfx.splash(); sfx.bubbles(); });
       once('whale', bridge && x > 10420, sfx.whale);
@@ -760,7 +761,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
     };
-  }, [journey, tracks, episode, double, kinds]);
+  }, [journey, tracks, episode, own, double, kinds]);
 
   // The microphone only listens while the train waits for a word, and never to the game's own voice.
   useEffect(() => {
@@ -791,7 +792,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
             <div key={x} className="cloud" style={{ left: x, top: 50 + ((i * 67) % 130), width: 170 + ((i * 53) % 90) }}><Cloud /></div>
           ))}
         </div>
-        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} tone={episode === 'snowy' || episode === 'volcano' ? episode : undefined} /></div>
+        <div className="layer" data-layer="hills"><Hills width={journey.length * 0.3 + 2400} tone={episode === 'snowy' || episode === 'volcano' || episode === 'forest' ? episode : undefined} /></div>
         <div className="space" data-layer="space" aria-hidden="true"><SpaceSky /></div>
         {episode === 'seoul' && <><NightSky /><Show /><div className="layer" data-layer="city"><City /></div></>}
         <div className="layer" data-layer="world">
@@ -851,10 +852,10 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
               ))}
             </>
           )}
-          {double && (
+          {own && (
             <>
               {route === 'farm' && <div className="layer boulder" style={{ width: ROCK.radius * 2 }}><Boulder /></div>}
-              <div className="layer together"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C10 58 4 40 6 26C10 4 40 2 50 24C60 2 90 4 94 26C96 40 90 58 50 86Z" fill="#ff5d7a" stroke="#fff" strokeWidth="6" /></svg></div>
+              {double && <div className="layer together"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C10 58 4 40 6 26C10 4 40 2 50 24C60 2 90 4 94 26C96 40 90 58 50 86Z" fill="#ff5d7a" stroke="#fff" strokeWidth="6" /></svg></div>}
               {things.map(({ questions, thing, x, y }) => {
                 const asked = !!gate && questions.includes(gate);
                 return (
@@ -961,7 +962,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
               </Fragment>
             );
           })}
-          {route !== 'hill' && !double && <div className="fish jumping" style={{ left: 4180, top: 60 }}><Fish /></div>}
+          {route !== 'hill' && !own && <div className="fish jumping" style={{ left: 4180, top: 60 }}><Fish /></div>}
           {route === 'bridge' && FISH.map((f, i) => (
             <button
               key={f.x}

@@ -12,6 +12,7 @@ import { Picture } from '../components/JourneyScene/pictures';
 import { Firework } from '../components/JourneyScene/seoul';
 import { FourRainbow } from '../components/JourneyScene/rainbow';
 import { Snowman } from '../components/JourneyScene/snowy';
+import { Fox } from '../components/JourneyScene/forest';
 import { Volcano } from '../components/JourneyScene/volcano';
 import { TrainSet } from '../components/Train/Train';
 
@@ -154,11 +155,23 @@ const RainbowArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
   </>
 );
 
-/** The adventures for two. */
-const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt, undersea: UnderseaArt, volcano: VolcanoArt, rainbow: RainbowArt };
+const ForestArt = ({ train }: { train: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#c4e6d6" />
+    <path d="M30 190V90H46V190ZM196 190V60H222V190ZM350 190V90H366V190Z" fill="#80563a" />
+    <g fill="#8dbd8c"><circle cx="110" cy="70" r="52" /><circle cx="300" cy="66" r="54" /></g><g fill="#56a569"><circle cx="36" cy="62" r="56" /><circle cx="210" cy="46" r="68" /><circle cx="362" cy="58" r="56" /></g>
+    <path d="M0 184C90 168 300 176 400 178V300H0Z" fill="#7fc079" />
+    <At x={14} y={92} width={92} height={97}><Fox /></At><At x={300} y={88} width={74} height={102}><Rabbit /></At><At x={246} y={24} width={56} height={44}><Picture id="bird" /></At>
+    <path d="M0 236H400V300H0Z" fill="#5fa65c" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-60} y={174} width={440} height={64}><TrainSet trains={[train]} /></At>
+  </>
+);
+
+/** The adventures on a line of their own. */
+const OWN_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt, undersea: UnderseaArt, volcano: VolcanoArt, rainbow: RainbowArt, forest: ForestArt };
 const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
   if (id !== 'bridge' && id !== 'hill' && id !== 'valley') {
-    const Picture = DOUBLE_ART[id];
+    const Picture = OWN_ART[id];
     return <Picture {...pair} />;
   }
   return ART[id];

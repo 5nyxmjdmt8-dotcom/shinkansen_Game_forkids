@@ -299,6 +299,11 @@ svg { display: block; }
 
 .choice[data-choice='elephant'] { width: 270px; margin-left: -135px; }
 
+/* Deep forest */
+.scene[data-route='forest'] { background: linear-gradient(#a5dbe8, #e2f4d8 70%); }
+.perched { position: absolute; left: 540px; top: 252px; width: 104px; animation: nod 1.1s ease-in-out infinite alternate; }
+.choice[data-choice='butterfly'] > svg { animation-duration: .9s; }
+
 /* Land of volcanoes */
 .scene[data-route='volcano'] { background: linear-gradient(#8ecbf0, #d3e9f0 38%, #ffe9cc 70%); }
 .smoke { animation: smoking 3.6s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }

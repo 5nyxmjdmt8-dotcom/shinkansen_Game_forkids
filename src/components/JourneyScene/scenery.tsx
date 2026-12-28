@@ -377,7 +377,7 @@ export const Hand = () => (
   </svg>
 );
 
-const HILLS = { snowy: ['#cddff0', '#dfebf7'], volcano: ['#e3b48f', '#d6a07a'], green: ['#a9d68f', '#93ca79'] };
+const HILLS = { snowy: ['#cddff0', '#dfebf7'], volcano: ['#e3b48f', '#d6a07a'], forest: ['#a8d3a0', '#8fc48a'], green: ['#a9d68f', '#93ca79'] };
 
 /** A strip of rolling hills that repeats sideways for the parallax layer. */
 export const Hills = ({ width, tone = 'green' }: { width: number; tone?: keyof typeof HILLS }) => (

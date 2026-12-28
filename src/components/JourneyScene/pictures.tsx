@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { PictureId } from '../../lib/content';
 import { StationCat } from '../art';
+import { Butterfly, Fox, Frog } from './forest';
 import { Egg, Paint } from './rainbow';
-import { Bear, Bird, Dino, Duck, Elephant, Fish, Rabbit, Whale } from './friends';
+import { Bear, Bird, Dino, Duck, Elephant, Fish, Owl, Rabbit, Whale } from './friends';
 
 const Apple = () => (
   <svg viewBox="0 0 150 160" aria-hidden="true">
@@ -75,7 +76,7 @@ const Letter = ({ letter }: { letter: string }) => (
 
 const ART: Record<string, ReactNode> = { apple: <Apple />, ant: <Ant />, bear: <Bear />, rabbit: <Rabbit />, bird: <Bird color="#4a90e2" wing="#2f6fbd" />, snowball: <Snowball />, snowflake: <Snowflake />,
   redfish: <Fish color="#e8434f" fin="#b92c38" />, bluefish: <Fish color="#2b55d9" fin="#1c3da8" />, yellowfish: <Fish color="#ffd02e" fin="#e3a912" />, greenfish: <Fish color="#43b457" fin="#2c8a3e" />,
-  fish: <Fish />, whale: <Whale />, crab: <Crab />, cat: <StationCat />, dog: <Dog />, dinosaur: <Dino />, duck: <Duck />, elephant: <Elephant />, egg: <Egg />,
+  fish: <Fish />, whale: <Whale />, crab: <Crab />, cat: <StationCat />, dog: <Dog />, dinosaur: <Dino />, duck: <Duck />, elephant: <Elephant />, fox: <Fox />, frog: <Frog />, owl: <Owl />, butterfly: <Butterfly />, egg: <Egg />,
   redpaint: <Paint color="#ef4b52" />, yellowpaint: <Paint color="#ffcf33" />, greenpaint: <Paint color="#4dba5f" />, bluepaint: <Paint color="#3f7fe8" />, pinkpaint: <Paint color="#ff8ac0" />,
 };
 
