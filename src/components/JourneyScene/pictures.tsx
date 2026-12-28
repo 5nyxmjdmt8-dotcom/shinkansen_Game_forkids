@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PictureId } from '../../lib/content';
-import { Bear, Bird, Rabbit } from './friends';
+import { StationCat } from '../art';
+import { Bear, Bird, Fish, Rabbit, Whale } from './friends';
 
 const Apple = () => (
   <svg viewBox="0 0 150 160" aria-hidden="true">
@@ -22,6 +23,16 @@ export const Ant = () => (
       <circle cx="176" cy="76" r="13" fill="#fff" /><circle cx="208" cy="76" r="13" fill="#fff" /><circle cx="178" cy="78" r="7" fill="#26303a" /><circle cx="210" cy="78" r="7" fill="#26303a" />
       <path d="M176 102C186 112 200 112 208 102" fill="none" stroke="#5b2f22" strokeWidth="5" strokeLinecap="round" /><circle cx="160" cy="98" r="7" fill="#f08a70" /><circle cx="221" cy="98" r="7" fill="#f08a70" />
     </g>
+  </svg>
+);
+
+export const Crab = () => (
+  <svg viewBox="0 0 260 190" aria-hidden="true">
+    <g fill="none" stroke="#c93a34" strokeWidth="12" strokeLinecap="round"><path d="M70 140L36 158L30 180M88 156L62 176L60 186M190 140L224 158L230 180M172 156L198 176L200 186M66 104L34 82M194 104L226 82" /><path d="M106 72V48M154 72V48" strokeWidth="8" /></g>
+    <path d="M40 90C10 84 0 52 14 26C22 34 26 42 28 52C34 40 42 30 54 26C68 50 62 80 40 90ZM220 90C250 84 260 52 246 26C238 34 234 42 232 52C226 40 218 30 206 26C192 50 198 80 220 90Z" fill="#ee5048" stroke="#c93a34" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M52 116C52 82 90 68 130 68S208 82 208 116C208 150 172 170 130 170S52 150 52 116Z" fill="#ee5048" stroke="#c93a34" strokeWidth="5" />
+    <circle cx="106" cy="40" r="17" fill="#fff" stroke="#c93a34" strokeWidth="4" /><circle cx="154" cy="40" r="17" fill="#fff" stroke="#c93a34" strokeWidth="4" /><circle cx="109" cy="42" r="8" fill="#26303a" /><circle cx="151" cy="42" r="8" fill="#26303a" />
+    <path d="M108 126C120 140 140 140 152 126" fill="none" stroke="#7c1f1c" strokeWidth="6" strokeLinecap="round" /><circle cx="84" cy="122" r="10" fill="#ff9a8f" /><circle cx="176" cy="122" r="10" fill="#ff9a8f" />
   </svg>
 );
 
@@ -47,7 +58,10 @@ const Letter = ({ letter }: { letter: string }) => (
   </svg>
 );
 
-const ART: Record<string, ReactNode> = { apple: <Apple />, ant: <Ant />, bear: <Bear />, rabbit: <Rabbit />, bird: <Bird color="#4a90e2" wing="#2f6fbd" />, snowball: <Snowball />, snowflake: <Snowflake /> };
+const ART: Record<string, ReactNode> = { apple: <Apple />, ant: <Ant />, bear: <Bear />, rabbit: <Rabbit />, bird: <Bird color="#4a90e2" wing="#2f6fbd" />, snowball: <Snowball />, snowflake: <Snowflake />,
+  redfish: <Fish color="#e8434f" fin="#b92c38" />, bluefish: <Fish color="#2b55d9" fin="#1c3da8" />, yellowfish: <Fish color="#ffd02e" fin="#e3a912" />, greenfish: <Fish color="#43b457" fin="#2c8a3e" />,
+  fish: <Fish />, whale: <Whale />, crab: <Crab />, cat: <StationCat />,
+};
 
 /** Everything a quiz can ask for; a single character is a letter. */
 export const Picture = ({ id }: { id: PictureId }) => (id.length === 1 ? <Letter letter={id} /> : ART[id]);

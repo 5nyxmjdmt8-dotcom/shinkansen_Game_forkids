@@ -214,7 +214,12 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
   }, [journey, episode, double]);
   const launchers = useMemo(() => journey.routes.seoul.beats.flatMap(({ cue = 0, gate: question }) =>
     (question?.balloons ?? []).map((color, i) => ({ question: question!, color, x: cue + LAUNCH_SPOTS[i] }))), [journey]);
-  const quizzes = useMemo(() => (route ? journey.routes[route].beats : []).flatMap(({ cue = 0, gate: question }) => (question?.choices ? [{ question, cue }] : [])), [journey, route]);
+  const quizzes = useMemo(() => (route ? journey.routes[route].beats : []).reduce<{ questions: Gate[]; cue: number }[]>((all, { cue, gate: question }) => {
+    // A question without a place of its own is asked about the choices of the one before.
+    if (question?.choices && cue === undefined) all[all.length - 1].questions.push(question);
+    else if (question?.choices) all.push({ questions: [question], cue: cue! });
+    return all;
+  }, []), [journey, route]);
   const missions = useMemo(() => (route ? journey.routes[route].beats : []).flatMap(({ gate: question }) => (question?.mission ? [question] : [])), [journey, route]);
   const [earned, setEarned] = useState(0);
   const tracks = useMemo(() => Object.fromEntries((Object.keys(journey.routes) as RouteId[]).map((id) => [id, routeTrack(journey, id)])) as Record<RouteId, Track>, [journey]);
@@ -582,7 +587,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       const inside = bridge ? ramp(x, TUNNEL.from + 100, TUNNEL.from + 600) * (1 - ramp(x, TUNNEL.to - 260, TUNNEL.to + 300)) : 0;
       dark.style.opacity = String(inside * (0.55 + 0.42 * ramp(x, TUNNEL.from + 450, TUNNEL.from + 850) - 0.72 * lit));
       dark.style.transform = `translate3d(${x - 130 - DARK_SIZE / 2}px, ${-height - 80 - DARK_SIZE / 2}px, 0)`;
-      const depth = bridge ? ramp(-height, 60, 260) : 0;
+      const depth = bridge || ride.route === 'undersea' ? ramp(-height, 60, 260) : 0;
       beam.style.opacity = String(Math.max(inside * lit, depth * 0.55));
       scope.style.transform = `scaleY(${depth})`;
       const open = bridge ? ramp(x, TUNNEL.from - 450, TUNNEL.from + 60) * (1 - ramp(x, TUNNEL.to + 250, TUNNEL.to + 800)) : 0;
@@ -669,6 +674,7 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
       once('goat', ride.route === 'farm' && x > 16250, sfx.baa);
       once('points', !!episode && !double && x > journey.fork.at - 200, sfx.points);
       once('sea', bridge && x > SEA.from + 200, sfx.splash);
+      once('dive', ride.route === 'undersea' && x > 4750, () => { sfx.splash(); sfx.bubbles(); });
       once('whale', bridge && x > 10420, sfx.whale);
       once('breeze', valley && x > CANYON.from + 150, sfx.whoosh);
       once('bird', valley && x > 12850, () => sfx.note(3));
@@ -903,15 +909,18 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
               ))}
             </>
           )}
-          {quizzes.map(({ question, cue }) => {
+          {quizzes.map(({ questions, cue }) => {
+            const done = (q: Gate) => answered.filter((a) => a.question === q).length >= (q.taps ?? 1);
+            const question = questions.find((q) => !done(q)) ?? questions[questions.length - 1];
+            const base = route ? tracks[route].heightAt(cue) : 0;
             const { choices, answers, match, place, build, taps = 1 } = question;
-            const got = answered.filter((a) => a.question === question).map((a) => a.choice);
-            const over = got.length >= taps;
-            const next = over ? -1 : choices!.findIndex((c, i) => answers!.includes(c) && !got.includes(i));
+            const got = answered.filter((a) => questions.includes(a.question)).map((a) => a.choice);
+            const over = questions.every(done);
+            const next = choices!.findIndex((c, i) => answers!.includes(c) && !got.includes(i));
             return (
               <Fragment key={cue}>
-                {match && <div className="match" style={{ left: cue + MATCH_BOARD.x, top: -MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
-                {build && <div className="build" data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -BUILD_AT.y }}><Snowman parts={got.length} /></div>}
+                {match && <div className="match" style={{ left: cue + MATCH_BOARD.x, top: -base - MATCH_BOARD.y }}><MatchBoard from={match} to={answers![0]} done={over} /></div>}
+                {build && <div className="build" data-done={over || undefined} style={{ left: cue + BUILD_AT.x, top: -base - BUILD_AT.y }}><Snowman parts={got.length} /></div>}
                 {choices!.map((id, i) => {
                   const spot = QUIZ_SPOTS[place ?? (match ? 'match' : 'slope')][i];
                   const right = answers!.includes(id);
@@ -927,9 +936,9 @@ export const JourneyScene = memo(function JourneyScene({ journey, train, friend,
                       data-found={found || undefined}
                       data-used={(found && !!build) || undefined}
                       data-over={(over && !found && !(right && taps === 1)) || undefined}
-                      style={{ left: cue + spot.x, top: -spot.y, '--to-build': `${BUILD_AT.x - spot.x}px` } as CSSProperties}
+                      style={{ left: cue + spot.x, top: -base - spot.y, '--to-build': `${BUILD_AT.x - spot.x}px` } as CSSProperties}
                       onClick={(event) => {
-                        if (gate !== question || found) return;
+                        if (gate !== question || (found && right)) return;
                         if (right) return controls.current?.answer(i);
                         event.currentTarget.animate([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '8deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], 600);
                         controls.current?.miss(pictures[id].name!);

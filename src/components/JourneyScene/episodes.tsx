@@ -6,7 +6,8 @@ import { Along, Drift, Ground, Mountain, Pines, Platform, Portal, Prop, RoundTre
 import { StationCat } from '../art';
 import { Bulldozer, DumpTruck, Excavator } from './machines';
 import { BlossomBehind, BlossomFront } from './blossom';
-import { Ant } from './pictures';
+import { Ant, Crab } from './pictures';
+import { UnderseaBehind, UnderseaFront } from './undersea';
 import { SeoulBehind, SeoulFront } from './seoul';
 import { Snowman, SnowyBehind } from './snowy';
 import { SiteBehind } from './site';
@@ -153,6 +154,11 @@ const FRIENDS: Record<RouteId, { art: ReactNode; width: number; height: number }
     { art: <Bear />, width: 106, height: 139 },
     { art: <Penguin />, width: 86, height: 118 },
     { art: <Bird color="#4a90e2" wing="#2f6fbd" />, width: 100, height: 78 },
+  ],
+  undersea: [
+    { art: <Crab />, width: 150, height: 110 },
+    { art: <Penguin />, width: 86, height: 118 },
+    { art: <Bear />, width: 106, height: 139 },
   ],
   farm: [
     { art: <Cow />, width: 156, height: 126 },
@@ -714,6 +720,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
     {route === 'farm' && <FarmBehind journey={journey} track={track} />}
     {route === 'site' && <SiteBehind journey={journey} />}
     {route === 'seoul' && <SeoulBehind journey={journey} />}
+    {route === 'undersea' && <UnderseaBehind journey={journey} track={track} />}
     {route === 'snowy' && <SnowyBehind journey={journey} />}
     {route === 'blossom' && <BlossomBehind journey={journey} />}
     {/* Two trains fill the screen behind the nose, so the station stands further back. */}
@@ -723,7 +730,7 @@ export const EpisodeBehind = ({ route, journey, track }: { route: RouteId; journ
 );
 
 export const EpisodeFront = ({ route, track }: { route: RouteId; track: Track }) =>
-  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : null;
+  route === 'bridge' ? <BridgeFront track={track} /> : route === 'hill' ? <HillFront /> : route === 'farm' ? <FarmFront /> : route === 'seoul' ? <SeoulFront /> : route === 'blossom' ? <BlossomFront /> : route === 'undersea' ? <UnderseaFront track={track} /> : null;
 
 export const ElephantFamily = () => (
   <>

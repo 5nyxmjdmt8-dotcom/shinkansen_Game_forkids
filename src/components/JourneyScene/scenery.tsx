@@ -54,7 +54,7 @@ export function Ground({ rail, grass = rail, from, to, colors, gap }: GroundProp
         }
         return (
           <svg key={x0} className="prop" data-x0={x0 - 80} data-x1={x1 + 80} style={{ left: from, top: 0 }} width="1" height="1" overflow="visible">
-            <path d={`${line(grass, x0, Math.min(to, x1 + 20))}V${2 * DEPTH}H${x0 - from}Z`} fill={colors[0]} />
+            <path d={`${line(grass, x0, Math.min(to, x1 + 20))}V${2 * DEPTH + 700}H${x0 - from}Z`} fill={colors[0]} />
             <path d={line(grass, s0, s1)} transform="translate(0 92)" fill="none" stroke={colors[1]} strokeWidth="70" />
             <path d={rails} transform="translate(0 16)" fill="none" stroke="#c9bda8" strokeWidth="32" />
             <path d={sleepers} stroke="#8d7358" strokeWidth="8" />

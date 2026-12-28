@@ -84,7 +84,7 @@ export interface Beat {
 
 /** The routes that part at the fork. */
 export type ForkRoute = 'hill' | 'bridge' | 'valley';
-export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy';
+export type RouteId = ForkRoute | 'farm' | 'site' | 'seoul' | 'blossom' | 'snowy' | 'undersea';
 
 export interface Route {
   ko: string;
@@ -119,7 +119,7 @@ export const trains = trainData as Train[];
 export const pictures = pictureData as Record<PictureId, { ko: string; name?: SentenceId }>;
 export const journey = journeyData as unknown as Journey;
 /** The adventures in the order they are numbered. */
-export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy'];
+export const EPISODES: RouteId[] = ['bridge', 'hill', 'valley', 'farm', 'site', 'seoul', 'blossom', 'snowy', 'undersea'];
 /** How many stars an adventure gives; the first ones have none on the way. */
 export const missionsOf = (id: RouteId) => journey.routes[id].beats.filter((b) => b.gate?.mission).length;
 

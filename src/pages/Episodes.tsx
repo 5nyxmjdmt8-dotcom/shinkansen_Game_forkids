@@ -116,8 +116,21 @@ const SnowyArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
   </>
 );
 
+const UnderseaArt = ({ train, friend }: { train: TrainId; friend: TrainId }) => (
+  <>
+    <rect width="400" height="300" fill="#55b4de" /><path d="M90 0H150L70 236H-10ZM290 0H330L270 236H210Z" fill="#fff" opacity=".15" />
+    <At x={110} y={14} width={220} height={90}><Whale /></At>
+    <At x={18} y={84} width={92} height={58}><Picture id="redfish" /></At><At x={150} y={108} width={92} height={58}><Picture id="yellowfish" /></At>
+    <path d="M0 176C90 160 300 170 400 172V300H0Z" fill="#f3e2b0" />
+    <At x={270} y={92} width={118} height={88}><Picture id="crab" /></At>
+    <path d="M28 184C10 160 40 150 26 128M46 184C62 160 38 146 52 118" fill="none" stroke="#2f9a72" strokeWidth="8" strokeLinecap="round" />
+    <path d="M0 236H400V300H0Z" fill="#ecd9a0" /><path d="M0 238H400" stroke="#5e6b76" strokeWidth="5" />
+    <At x={-420} y={174} width={800} height={64}><TrainSet trains={[friend, train]} /></At>
+  </>
+);
+
 /** The adventures for two. */
-const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt };
+const DOUBLE_ART = { farm: FarmArt, site: SiteArt, seoul: SeoulArt, blossom: BlossomArt, snowy: SnowyArt, undersea: UnderseaArt };
 const Art = ({ id, ...pair }: { id: RouteId; train: TrainId; friend: TrainId }) => {
   if (id !== 'bridge' && id !== 'hill' && id !== 'valley') {
     const Picture = DOUBLE_ART[id];

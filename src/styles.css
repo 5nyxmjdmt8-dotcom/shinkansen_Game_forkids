@@ -293,6 +293,14 @@ svg { display: block; }
 .petals i + i { animation-duration: 14s; background-position: 200px 170px; }
 @keyframes petals { to { transform: translate(-420px, 420px); } }
 
+/* Under the sea */
+.ocean { width: 100%; height: 100%; background: linear-gradient(#86d6ee, #55b4de 420px, #3f9fd0); }
+.ocean svg { width: 100%; height: 100%; }
+.choice[data-choice='whale'] { width: 550px; margin-left: -275px; }
+.choice[data-choice$='fish'] > svg { animation: float 1.5s ease-in-out infinite alternate; }
+.choice[data-choice$='fish'][data-ready] > svg { animation: glowing .5s ease-in-out infinite alternate; }
+.choice[data-choice$='fish'][data-found] > svg { animation: spin 1s ease-out, float 1.5s ease-in-out 1s infinite alternate; }
+
 /* Snow village */
 .scene[data-route='snowy'] { background: linear-gradient(#7ea6d6, #d3e3f3 70%); }
 .flakes i {

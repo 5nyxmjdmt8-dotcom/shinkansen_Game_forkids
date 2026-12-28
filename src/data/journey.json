@@ -197,6 +197,24 @@
         {"say": ["you_got_three_stars"], "cue": 15800, "holdAt": 16300},
         {"say": ["were_at_rainbow_station"], "cue": 17300}
       ]
+    },
+    "undersea": {"ko": "바닷속 세계", "letter": "C", "double": true, "endX": 19500, "track": [[4300, 0], [5900, -640], [16700, -640], [18200, 0]], "auto": [], "beats": [
+        {"say": ["here_comes_a_friend"], "cue": 2600, "holdAt": 3050},
+        {"say": ["lets_connect_the_trains"], "cue": 3400, "gate": {"action": "connect", "word": "lets_connect_the_trains", "heard": ["connect", "train"], "cheer": ["click", "were_together"]}},
+        {"say": ["were_under_the_sea"], "cue": 5500, "holdAt": 5900},
+        {"say": ["look_at_the_colorful_fish"], "cue": 6300, "holdAt": 6700},
+        {"say": ["the_fish_are_swimming_around"], "cue": 7000, "holdAt": 7400},
+        {"say": ["find_the_red_fish"], "cue": 8400, "gate": {"action": "quiz", "word": "find_the_red_fish", "heard": ["red", "read"], "choices": ["bluefish", "yellowfish", "redfish", "greenfish"], "answers": ["redfish"], "place": "sky", "cheer": ["good_job"]}},
+        {"say": ["find_the_blue_fish"], "gate": {"action": "quiz", "word": "find_the_blue_fish", "heard": ["blue", "blew"], "choices": ["bluefish", "yellowfish", "redfish", "greenfish"], "answers": ["bluefish"], "place": "sky", "cheer": ["wow"]}},
+        {"say": ["find_the_yellow_fish"], "gate": {"action": "quiz", "mission": true, "word": "find_the_yellow_fish", "heard": ["yellow"], "choices": ["bluefish", "yellowfish", "redfish", "greenfish"], "answers": ["yellowfish"], "place": "sky", "cheer": ["yay"]}},
+        {"say": ["lets_count_the_fish"], "cue": 10100, "gate": {"action": "quiz", "word": "lets_count_the_fish", "heard": ["fish", "five", "count"], "choices": ["fish", "fish", "fish", "fish", "fish"], "answers": ["fish"], "place": "sky", "taps": 5, "each": ["one", "two", "three", "four", "five"], "cheer": ["five_fish"]}},
+        {"say": ["can_you_find_the_big_whale"], "cue": 11700, "gate": {"action": "quiz", "mission": true, "word": "can_you_find_the_big_whale", "heard": ["whale", "wale", "big"], "choices": ["crab", "whale", "fish"], "answers": ["whale"], "cheer": ["hello_whale"]}},
+        {"say": ["find_the_big_c"], "cue": 13300, "gate": {"action": "quiz", "word": "find_the_big_c", "heard": ["big", "see", "sea"], "choices": ["C", "O", "B"], "answers": ["C"], "cheer": ["its_a_big_c", "good_job"]}},
+        {"say": ["find_the_little_c"], "cue": 14850, "gate": {"action": "quiz", "word": "find_the_little_c", "heard": ["little", "see", "sea"], "choices": ["a", "b", "c"], "answers": ["c"], "match": "C", "cheer": ["its_a_little_c", "yay"]}},
+        {"say": ["what_starts_with_c"], "cue": 16350, "gate": {"action": "quiz", "mission": true, "word": "what_starts_with_c", "heard": ["crab", "cat"], "choices": ["crab", "fish", "cat"], "answers": ["crab", "cat"], "taps": 2, "right": {"crab": "c_is_for_crab", "cat": "c_is_for_cat"}, "cheer": ["good_job"]}},
+        {"say": ["you_got_three_stars"], "cue": 17300, "holdAt": 17700},
+        {"say": ["were_at_rainbow_station"], "cue": 18700}
+      ]
     }
   }
 }
