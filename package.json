@@ -9,7 +9,8 @@
     "dev": "npm run gen:offline && vite",
     "build": "tsc && npm run gen:offline && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:ipad": "npm run build && rm -rf docs && cp -r dist docs && touch docs/.nojekyll"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -42,6 +42,13 @@ npm run build     # type-check and build to dist/
 npm run preview   # serve dist/ on http://127.0.0.1:4173
 ```
 
+## Putting it on an iPad
+
+`npm run build:ipad` puts the finished game in `docs/`, which GitHub Pages can serve as it is:
+repository Settings → Pages → Deploy from a branch → this branch, folder `/docs`. Open the address in
+Safari on the iPad, then Share → Add to Home Screen. It opens full screen, and after the first opening
+it plays without internet. Run the command again and push to update; installed copies follow.
+
 ## Changing content
 
 Content lives in `src/data/*.json`, separate from the components.

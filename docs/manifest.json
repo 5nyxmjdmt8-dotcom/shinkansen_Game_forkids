@@ -1,0 +1,31 @@
+{
+  "name": "Super Shinkansen Adventure",
+  "short_name": "Shinkansen",
+  "description": "신칸센을 직접 이끌며 쉬운 영어로 모험하는 유아 게임 (만 3–4세)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#bfe6f5",
+  "theme_color": "#00865f",
+  "categories": [
+    "education",
+    "kids",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
